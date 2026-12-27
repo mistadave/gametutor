@@ -10,25 +10,34 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { Constants } from '@core/database.types';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { FilterGroupComponent } from '../../components/filter-group/filter-group.component';
 import { GameTileComponent } from '../../components/game-tile/game-tile.component';
 import { GameStore } from '../../data/game.store';
 import {
   filterGames,
   GameFilter,
   isFilterActive,
+  offeredGenres,
+  offeredPlatforms,
   readFilter,
   toQueryParams,
 } from '../../model/filter-games';
+
+/** The selection with the value added or taken out, in the order of the database. */
+const toggle = <T extends string>(all: readonly T[], selected: readonly T[], value: string): T[] =>
+  all.filter((item) => selected.includes(item) !== (item === value));
 
 @Component({
   selector: 'app-catalogue-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ButtonComponent,
+    FilterGroupComponent,
     GameTileComponent,
     IconComponent,
     InputFieldComponent,
@@ -50,6 +59,8 @@ export class CataloguePageComponent {
   // The address is the only place where the filter is kept (D-14).
   protected readonly filter = computed(() => readFilter(this.params()));
   private readonly loaded = computed(() => (this.games.hasValue() ? this.games.value() : []));
+  protected readonly genres = computed(() => offeredGenres(this.loaded(), this.filter()));
+  protected readonly platforms = computed(() => offeredPlatforms(this.loaded(), this.filter()));
   protected readonly visible = computed(() => filterGames(this.loaded(), this.filter()));
   protected readonly active = computed(() => isFilterActive(this.filter()));
   protected readonly count = computed(() => {
@@ -76,6 +87,14 @@ export class CataloguePageComponent {
       replaceUrl: true,
       scroll: 'manual',
     });
+  }
+
+  protected toggleGenre(value: string): void {
+    this.change({ genres: toggle(Constants.public.Enums.genre, this.filter().genres, value) });
+  }
+
+  protected togglePlatform(value: string): void {
+    this.change({ platforms: toggle(Constants.public.Enums.platform, this.filter().platforms, value) });
   }
 
   protected clearFilters(): void {

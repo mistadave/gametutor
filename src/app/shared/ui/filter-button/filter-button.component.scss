@@ -1,0 +1,37 @@
+@use 'mixins' as *;
+
+:host {
+  @include hard-edge;
+  @include motion;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: var(--control-height);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+:host(:hover) {
+  border-color: var(--color-accent);
+}
+
+// Pushed in as well as filled, so that the state does not rest on colour alone.
+:host([aria-pressed='true']) {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+:host(:active),
+:host([aria-pressed='true']) {
+  box-shadow: none;
+  transform: translate(var(--push), var(--push));
+}

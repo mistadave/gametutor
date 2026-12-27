@@ -22,6 +22,21 @@
     <app-icon name="search" />
   </app-input-field>
 
+  <div class="filters">
+    <app-filter-group
+      label="Genre"
+      [options]="genres()"
+      [selected]="filter().genres"
+      (toggled)="toggleGenre($event)"
+    />
+    <app-filter-group
+      label="Platform"
+      [options]="platforms()"
+      [selected]="filter().platforms"
+      (toggled)="togglePlatform($event)"
+    />
+  </div>
+
   <div class="result">
     <p aria-live="polite">{{ count() }}</p>
     @if (active()) {
