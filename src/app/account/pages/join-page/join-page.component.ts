@@ -97,7 +97,6 @@ export class JoinPageComponent {
       if (error instanceof AccountError && error.problem === 'linkDead') {
         this.view.set({ step: 'dead' });
       } else {
-        console.error(error);
         this.view.set({ ...view, checking: false, unreachable: true });
       }
     }

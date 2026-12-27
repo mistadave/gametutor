@@ -1,13 +1,19 @@
 import { inject, Injectable } from '@angular/core';
+import type { AuthError } from '@supabase/supabase-js';
 
+import { withDeadline } from '@core/deadline';
+import { GUIDELINES_VERSION } from '@core/guidelines';
 import { SupabaseService } from '@core/supabase.service';
-import { AccountError } from './account-error';
+import { normalisePseudonym } from '../model/credentials';
+import { AccountError, AccountProblem } from './account-error';
 
 export interface AcceptedLink {
   email: string;
   /** Whether the account has already finished joining. */
   joined: boolean;
 }
+
+type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 
 /** What the auth server answers for a used, expired, replaced or made-up token. */
 const DEAD_LINK_CODES = ['otp_expired', 'validation_failed'];
@@ -18,27 +24,85 @@ export class AccountApi {
   private readonly supabase = inject(SupabaseService);
 
   /** Uses the one-time token of an invite or recovery link, which signs its account in. */
-  async acceptLink(tokenHash: string, type: 'invite' | 'recovery'): Promise<AcceptedLink> {
-    try {
-      const client = await this.supabase.getClient(AbortSignal.timeout(10_000));
-      const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
-      if (error) {
-        const dead = DEAD_LINK_CODES.includes(error.code ?? '');
-        throw new AccountError(dead ? 'linkDead' : 'unreachable');
+  acceptLink(tokenHash: string, type: 'invite' | 'recovery'): Promise<AcceptedLink> {
+    return this.run(async (client) => {
+      const { data, error } = await withDeadline(client.auth.verifyOtp({ token_hash: tokenHash, type }));
+      if (error && !DEAD_LINK_CODES.includes(error.code ?? '')) {
+        throw new AccountError('unreachable');
       }
-      const account = await client
+      // A used link may be our own: an earlier try signed in and then failed or answered too late.
+      const user = error ? (await client.auth.getSession()).data.session?.user : data.user;
+      if (!user) {
+        throw new AccountError('linkDead');
+      }
+      const { data: accounts } = await client
         .rpc('my_account')
         .abortSignal(AbortSignal.timeout(10_000))
         .retry(false)
-        .single()
         .throwOnError();
-      return { email: data.user?.email ?? '', joined: account.data.joined };
-    } catch (error) {
-      throw error instanceof AccountError ? error : new AccountError('unreachable', );
-    }
+      // No row: the account of a stored session has been removed.
+      if (!accounts[0]) {
+        throw new AccountError('linkDead');
+      }
+      return { email: user.email ?? '', joined: accounts[0].joined };
+    });
   }
 
-  async setPassword(password: string): Promise<void> {}
+  /** A password that is already set counts as saved, so sending the form again works. */
+  setPassword(password: string): Promise<void> {
+    return this.run(async (client) => {
+      const { error } = await withDeadline(client.auth.updateUser({ password }));
+      if (error && error.code !== 'same_password') {
+        throw new AccountError(passwordRefusal(error));
+      }
+    });
+  }
 
-  async joinPortal(pseudonym: string): Promise<void> {}
+  joinPortal(pseudonym: string): Promise<void> {
+    return this.run(async (client) => {
+      const { error, status } = await withDeadline(
+        client
+          .rpc('join_portal', {
+            p_pseudonym: normalisePseudonym(pseudonym),
+            p_guidelines_version: GUIDELINES_VERSION,
+          })
+          .retry(false),
+      );
+      if (error) {
+        throw new AccountError(joinRefusal(error, status));
+      }
+    });
+  }
+
+  private async run<T>(work: (client: Client) => Promise<T>): Promise<T> {
+    try {
+      return await work(await this.supabase.getClient(AbortSignal.timeout(10_000)));
+    } catch (error) {
+      throw error instanceof AccountError ? error : new AccountError('unreachable');
+    }
+  }
+}
+
+function passwordRefusal(error: AuthError & { reasons?: string[] }): AccountProblem {
+  if (error.status === 429) return 'tooMany';
+  switch (error.code) {
+    case 'weak_password':
+      return error.reasons?.includes('length') ? 'passwordShort' : 'passwordWeak';
+    case 'validation_failed':
+      return 'passwordLong';
+    case 'user_not_found':
+    case 'session_not_found':
+    case 'refresh_token_not_found':
+      return 'linkDead';
+    default:
+      // What auth-js throws instead of session_not_found, and without a session.
+      return error.name === 'AuthSessionMissingError' ? 'linkDead' : 'unreachable';
+  }
+}
+
+function joinRefusal(error: { code: string; message: string }, status: number): AccountProblem {
+  if (status === 429) return 'tooMany';
+  if (error.code === '23505') return 'nameTaken';
+  if (error.code === '23514' && error.message.includes('profiles_pseudonym_check')) return 'nameInvalid';
+  return error.code === 'P0001' && error.message === 'account_removed' ? 'linkDead' : 'unreachable';
 }
