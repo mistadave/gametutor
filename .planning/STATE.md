@@ -1,6 +1,13 @@
 ---
-gsd_state_version: '1.0'
+gsd_state_version: "1.0"
+current_phase: 1
+current_phase_name: Public Game Catalogue
 status: planning
+stopped_at: Phase 1 context gathered
+last_updated: "2026-12-27T10:21:08.797Z"
+last_activity: 2026-12-27
+last_activity_desc: Roadmap created, 43 of 43 v1 requirements mapped
+state_head: b85176648fcca316904055bacee2ea82a6eae733
 progress:
   total_phases: 6
   completed_phases: 0
@@ -57,6 +64,7 @@ Recent decisions affecting current work:
 - [Roadmap]: The starting games carry their IGDB ID, cover and link, so IGDB is credited from Phase 1 (PRP-05) and duplicate checks work in Phase 5
 - [Roadmap]: Guidelines, privacy notice and a tested backup come in Phase 2, before real members are invited
 - [Roadmap]: Proposals come before the admin queue, because the queue and the notifications cover both reports and proposals
+- [Phase 1]: Wikidata replaces IGDB as game data source; each game stores its provider and ID. This supersedes the earlier roadmap note on IGDB IDs and covers
 
 ### Pending Todos
 
@@ -65,13 +73,12 @@ None yet.
 ### Blockers/Concerns
 
 - [Phase 1]: Visual style (colours, genre, fonts) is open; decide with the user in `/gsd-ui-phase 1`
-- [Phase 1]: Hosting for the Angular app is undecided; invite and recovery links depend on its address
-- [Phase 1]: The user must create the Supabase project (region is hard to change later) and decide how to handle the free plan pausing after 7 days of low activity
-- [Phase 1]: IGDB data for the starting games needs a Twitch account with 2FA and a registered app, unless the games are entered by hand
 - [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
 - [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
-- [Phase 5]: Which IGDB entries may be proposed (DLC, editions, bundles) is undecided
 - [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
+- [Phase 1]: Server or web provider and domain for the public portal are open; needed for the last step of Phase 1
+- [Phase 1]: The user must create the Supabase project (region is hard to change later)
+- [Phase 5]: Which Wikidata entries may be proposed (DLC, editions, bundles) is undecided
 
 ## Deferred Items
 
@@ -83,6 +90,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27 11:08
-Stopped at: Roadmap approved, ready for Phase 1
-Resume file: None
+Last session: 2026-12-27T10:21:08.774Z
+Stopped at: Phase 1 context gathered
+Resume file: .planning/phases/01-public-game-catalogue/01-CONTEXT.md
