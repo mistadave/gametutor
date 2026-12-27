@@ -27,7 +27,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CAT-04**: Visitor can filter games by platform and genre
 - [ ] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
 - [ ] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
-- [ ] **CAT-07**: Visitor can open a game's page showing its name, platforms and genre
+- [x] **CAT-07**: Visitor can open a game's page showing its name, platforms and genre
 - [ ] **CAT-08**: Admin can hide a game from the public without losing its links
 
 ### Links
@@ -55,7 +55,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **PRP-02**: Member sees when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
 - [ ] **PRP-03**: Admin can approve a proposal, which makes the game public, or reject it with a required reason
 - [ ] **PRP-04**: Member can see the status of their own proposals, including the rejection reason
-- [ ] **PRP-05**: Visitor sees Wikidata credited as the data source, with a link to the game on Wikidata
+- [x] **PRP-05**: Visitor sees Wikidata credited as the data source, with a link to the game on Wikidata
 
 ### Moderation
 
@@ -128,7 +128,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CAT-04 | Phase 1 | Complete |
 | CAT-05 | Phase 4 | Pending |
 | CAT-06 | Phase 4 | Pending |
-| CAT-07 | Phase 1 | Pending |
+| CAT-07 | Phase 1 | Complete |
 | CAT-08 | Phase 6 | Pending |
 | LNK-01 | Phase 3 | Pending |
 | LNK-02 | Phase 3 | Pending |
@@ -147,7 +147,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRP-02 | Phase 5 | Pending |
 | PRP-03 | Phase 5 | Pending |
 | PRP-04 | Phase 5 | Pending |
-| PRP-05 | Phase 1 | Pending |
+| PRP-05 | Phase 1 | Complete |
 | MOD-01 | Phase 2 | Pending |
 | MOD-02 | Phase 6 | Pending |
 | MOD-03 | Phase 6 | Pending |

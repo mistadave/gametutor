@@ -38,7 +38,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
   6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
-**Plans:** 10/11 plans executed
+**Plans:** 11/11 plans executed
 
 Plans:
 **Wave 1**
@@ -58,7 +58,7 @@ Plans:
 
 **Wave 4** *(after Wave 3, two plans in parallel)*
 - [x] 01-10-PLAN.md — Loading and failure messages, search, genre and platform filters, kept in the address
-- [ ] 01-11-PLAN.md — Game page with Wikidata link; direct links on an Apache web host and in Docker
+- [x] 01-11-PLAN.md — Game page with Wikidata link; direct links on an Apache web host and in Docker
 
 **UI hint**: yes
 
@@ -151,7 +151,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Public Game Catalogue | 10/11 | In Progress | - |
+| 1. Public Game Catalogue | 11/11 | In Progress | - |
 | 2. Members by Invitation | 0/TBD | Not started | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |

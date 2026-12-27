@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
-status: executing
-stopped_at: Completed 01-10-PLAN.md
-last_updated: "2026-12-27T19:07:07.029Z"
+status: verifying
+stopped_at: Completed 01-11-PLAN.md
+last_updated: "2026-12-27T19:15:46.261Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: d5c15779e01a3aeaec76fed6c9260a43dc54c51d
+state_head: ef1dcfab42acdcd20da9279f8f5c39ec119cfeb9
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 12
-  completed_plans: 10
+  completed_plans: 11
   percent: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
 Plan: 11 of 11
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-27 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -66,6 +66,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P08 | 5 min | 2 tasks | 15 files |
 | Phase 01 P09 | 7min | 2 tasks | 37 files |
 | Phase 01 P10 | 13 min active (5h 16min wall clock) | 3 tasks | 14 files |
+| Phase 01 P11 | 8 min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -97,6 +98,8 @@ Recent decisions affecting current work:
 - [Phase 01]: node scripts/check-architecture.mjs guards D-15 to D-20 (rules R1 to R6), locally and in CI; a folder under src/app other than core, shared and not-found counts as a feature
 - [Phase 01]: Plan 10: the address of /games (q, genre, platform) is the only place of filter state; values pass only if the generated Constants contain them
 - [Phase 01]: Plan 10: Clear filters moves the focus to the search field; the genre filter counts an unknown genre as Other, as the tile does
+- [Phase 01]: Plan 11: the game page asks for loading before failure, because a reloading resource still reports the old error
+- [Phase 01]: Plan 11: both hosting variants (nginx image, Apache with public/.htaccess) must pass the same scripts/smoke.sh
 
 ### Roadmap Evolution
 
@@ -126,6 +129,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T19:07:06.991Z
-Stopped at: Completed 01-10-PLAN.md
+Last session: 2026-12-27T19:15:46.215Z
+Stopped at: Completed 01-11-PLAN.md
 Resume file: None
