@@ -96,6 +96,7 @@ None yet.
 
 ### Blockers/Concerns
 
+- [Phase 1]: User instruction 2026-12-27: test only locally with the local Supabase instance for now. Plan 01-12 (hosted project, publishing) waits until the user says otherwise
 - [Phase 1]: Visual style (colours, genre, fonts) is open; decide with the user in `/gsd-ui-phase 1`
 - [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
 - [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
@@ -115,5 +116,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-27T13:22:27.734Z
-Stopped at: Completed 01-07-PLAN.md
-Resume file: None
+Stopped at: Paused by the user after plan 01-07 (usage limit). Next: plan 01-08, via /gsd-execute-phase 1
+Resume file: .planning/phases/01-public-game-catalogue/01-08-PLAN.md

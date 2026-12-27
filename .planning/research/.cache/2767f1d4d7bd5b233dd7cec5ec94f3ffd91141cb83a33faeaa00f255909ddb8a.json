@@ -1,0 +1,1 @@
+{"content":"Supabase default SMTP sends only to team members, 2/hour. auth.admin.generateLink invite creates user and sends no email. Deleting a user does not revoke issued access tokens. Documented profiles example cascades from auth.users.","source":"web","provider":"webfetch","confidence":"LOW","fetched_at":"2026-12-27T10:00:13.705Z","ttl":86400000,"kind":"docs"}

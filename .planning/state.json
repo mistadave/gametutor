@@ -1,0 +1,43 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "Public Game Catalogue",
+      "status": "in_progress"
+    },
+    {
+      "number": "2",
+      "name": "Members by Invitation",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Tutorial Links",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Upvotes and Ranking",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Game Proposals",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "Reports and Admin Queue",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 6 · 0% · executing"
+  },
+  "updated_at": "2026-12-27T13:22:27.146Z"
+}
