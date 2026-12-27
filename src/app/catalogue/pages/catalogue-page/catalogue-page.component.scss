@@ -1,3 +1,14 @@
+// The parts of the page from top to bottom, evenly spaced.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+h1 {
+  margin: 0;
+}
+
 // As many columns as fit; the gap is wider than the shadow of a lifted tile.
 ul {
   display: grid;
