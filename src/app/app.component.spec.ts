@@ -169,6 +169,10 @@ describe('AppTitleStrategy', () => {
     expect(await titleAt('/no-such-page')).toBe('Page not found · Gametutor');
   });
 
+  it('names the privacy notice', async () => {
+    expect(await titleAt('/privacy')).toBe('Privacy notice · Gametutor');
+  });
+
   it('adds the app name to any title', () => {
     expect(withAppName('Elden Ring')).toBe('Elden Ring · Gametutor');
   });
