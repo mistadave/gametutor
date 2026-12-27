@@ -1,0 +1,105 @@
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import { withAppName } from '@core/title.strategy';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { AccountError } from '../../data/account-error';
+import { AccountApi } from '../../data/account.api';
+
+interface Link {
+  tokenHash: string;
+  type: 'invite' | 'recovery';
+}
+
+type View =
+  | { step: 'invite'; link: Link; checking: boolean; unreachable: boolean }
+  | { step: 'dead' }
+  | { step: 'incomplete' }
+  | { step: 'accepted'; email: string };
+
+/** The page behind an invite link. Opening it does nothing with the token; only the click does. */
+@Component({
+  selector: 'app-join-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ButtonComponent, RouterLink, StatusMessageComponent],
+  templateUrl: './join-page.component.html',
+  styleUrl: './join-page.component.scss',
+})
+export class JoinPageComponent {
+  private readonly account = inject(AccountApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly fragment = toSignal(this.route.fragment, { requireSync: true });
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  /** The one-time token of the address, or null if it holds none the page accepts. */
+  private readonly link = computed<Link | null>(() => {
+    const params = new URLSearchParams(this.fragment() ?? '');
+    const tokenHash = params.get('token_hash');
+    const type = params.get('type');
+    return tokenHash && (type === 'invite' || type === 'recovery') ? { tokenHash, type } : null;
+  });
+
+  /** Starts over when the address brings another link. An accepted one stays without it. */
+  protected readonly view = linkedSignal<Link | null, View>({
+    source: this.link,
+    computation: (link, previous) => {
+      if (link) {
+        return { step: 'invite', link, checking: false, unreachable: false };
+      }
+      return previous?.value.step === 'accepted' ? previous.value : { step: 'incomplete' };
+    },
+  });
+
+  constructor() {
+    // The heading of the second step takes the focus from the button that disappeared.
+    afterRenderEffect(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+    const title = inject(Title);
+    // Set here and not by the route: one path has two titles.
+    effect(() => {
+      const accepted = this.view().step === 'accepted';
+      title.setTitle(withAppName(accepted ? 'Create your account' : 'Accept invitation'));
+    });
+  }
+
+  protected async accept(): Promise<void> {
+    const view = this.view();
+    if (view.step !== 'invite' || view.checking) {
+      return;
+    }
+    const pending: View = { ...view, checking: true, unreachable: false };
+    this.view.set(pending);
+    try {
+      const { email } = await this.account.acceptLink(view.link.tokenHash, view.link.type);
+      // Another link may have been opened meanwhile: its step stays.
+      if (this.view() === pending) {
+        this.view.set({ step: 'accepted', email });
+        // The used token leaves the address bar and the history.
+        await this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+      }
+    } catch (error) {
+      if (this.view() !== pending) {
+        return;
+      }
+      if (error instanceof AccountError && error.problem === 'linkDead') {
+        this.view.set({ step: 'dead' });
+      } else {
+        console.error(error);
+        this.view.set({ ...view, checking: false, unreachable: true });
+      }
+    }
+  }
+}

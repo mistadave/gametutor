@@ -37,13 +37,40 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"profiles": {
+                  Row: {
+                    "id": string,"pseudonym": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": string,"pseudonym"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"pseudonym"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "change_pseudonym":
+{ Args: { "p_pseudonym": string }; Returns: undefined
+                           },
+"join_portal":
+{ Args: { "p_guidelines_version": number,"p_pseudonym": string }; Returns: undefined
+                           },
+"my_account":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "is_admin": boolean,"joined": boolean,"pseudonym": string,"suspension_reason": string
+            }[]
+                           },
+"set_admin":
+{ Args: { "p_user": string }; Returns: boolean
+                           }
           }
           Enums: {
             "game_status": "proposed"|"approved"|"rejected","genre": "action"|"adventure"|"mmo"|"moba"|"platformer"|"puzzle"|"racing"|"rpg"|"sandbox"|"shooter"|"simulation"|"sports"|"strategy"|"other","platform": "pc"|"playstation"|"xbox"|"nintendo"|"mobile"

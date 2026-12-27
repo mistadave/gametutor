@@ -209,7 +209,7 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    "minimum_password_length": 10,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
@@ -269,7 +269,8 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      // Also how long an invite or recovery link is valid: 24 hours.
+      "otp_expiry": 86400,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -334,6 +335,15 @@
     //   // Force log out if the user has been inactive longer than the specified duration.
     //   "inactivity_timeout": "8h"
     // },
+
+    // The portal sends no email: this function refuses every mail, and with it the public
+    // requests that would replace an invite or recovery link.
+    "hook": {
+      "send_email": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/private/refuse_email"
+      }
+    },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
     // "hook": {

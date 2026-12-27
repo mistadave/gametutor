@@ -3,6 +3,8 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   { path: '', redirectTo: 'games', pathMatch: 'full' },
   { path: 'games', loadChildren: () => import('./catalogue').then((m) => m.CATALOGUE_ROUTES) },
+  // No title here: the page sets it itself.
+  { path: 'join', loadComponent: () => import('./account').then((m) => m.JoinPageComponent) },
   {
     path: '**',
     title: 'Page not found',
