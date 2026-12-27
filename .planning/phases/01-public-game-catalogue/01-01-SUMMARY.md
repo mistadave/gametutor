@@ -124,6 +124,7 @@ status: complete
 | `! node scripts/render.mjs /games "No game has this name"` | exit 0, render reported FAIL for the missing text |
 | `npx supabase issues` | no issues (security, performance); health checks unavailable locally |
 | Rows with status `approved` | 15 |
+| `npx supabase db push` (run by the orchestrator, target: local stack 127.0.0.1:54322) | up to date, `db reset` had already applied the migration. No hosted project exists yet; the hosted push is plan 01-12 |
 | Dead backend (`SUPABASE_URL=http://127.0.0.1:59999`) | page shows "Games can't be loaded" |
 
 The tracer feedback gate (automated verify only, `end-of-phase` mode) was rerun after the commit and passed.
