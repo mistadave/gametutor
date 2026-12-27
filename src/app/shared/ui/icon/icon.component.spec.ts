@@ -14,6 +14,7 @@ describe('IconComponent', () => {
       fixture.componentRef.setInput('size', size);
     }
     await fixture.whenStable();
+    fixture.detectChanges();
     return fixture.nativeElement;
   }
 
