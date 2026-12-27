@@ -21,6 +21,7 @@ Inferred from the existing code (runs on mock data only):
 
 ### Active
 
+- [ ] The whole interface has a gaming-inspired visual design
 - [ ] Games are displayed as tiles, with cover images
 - [ ] A game's page lists its real tutorial links, best-voted first
 - [ ] Anyone can browse games and links without an account
@@ -92,6 +93,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
 | IGDB as lookup when proposing a game | Provides covers and metadata with little upkeep; storage permitted by the IGDB FAQ | — Pending |
 | Supabase as backend | Database, login and access rules as a ready service | — Pending |
+| Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
 | Vertical MVP phases | Each phase delivers something usable | — Pending |
 | Comments deferred to v2 | Finish the core loop first | — Pending |
