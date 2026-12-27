@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '../game';
 import { GameLink, IGameLink } from '../game-links';
@@ -9,6 +9,7 @@ import { GameService } from '../game.service';
     selector: 'app-game-detail',
     templateUrl: './game-detail.component.html',
     styleUrls: ['./game-detail.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class GameDetailComponent implements OnInit {
