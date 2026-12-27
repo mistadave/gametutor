@@ -1,13 +1,16 @@
 // Addresses and keys of the local Supabase stack, read at run time and never written anywhere.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url);
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-export function stackEnv() {
+/** @param workdir the folder with supabase/, by default this repository */
+export function stackEnv(workdir = ROOT) {
   let status;
   try {
-    status = execFileSync('npx', ['--no-install', 'supabase', 'status', '-o', 'env'], {
+    status = execFileSync('npx', ['--no-install', 'supabase', 'status', '--workdir', workdir, '-o', 'env'], {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -16,7 +19,7 @@ export function stackEnv() {
     throw new Error('the local stack does not answer, start it with "npx supabase start"');
   }
   const values = Object.fromEntries([...status.matchAll(/^(\w+)="(.*)"$/gm)].map(([, name, value]) => [name, value]));
-  const config = readFileSync(new URL('supabase/config.jsonc', ROOT), 'utf8');
+  const config = readFileSync(join(workdir, 'supabase/config.jsonc'), 'utf8');
   return {
     url: values.API_URL,
     publishableKey: values.PUBLISHABLE_KEY,

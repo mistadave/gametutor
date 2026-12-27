@@ -6,3 +6,5 @@ coverage
 .planning
 supabase/.temp
 .env*
+backups
+supabase/functions/.env

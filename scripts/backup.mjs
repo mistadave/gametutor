@@ -1,0 +1,54 @@
+// Saves the games and accounts of the local stack to backups/<date and time>.sql.
+//
+//   npm run backup [-- --workdir <folder with supabase/>]
+//
+// The file holds email addresses and password hashes, so only its owner can read it.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { stackEnv } from './stack.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// Sessions and one-time tokens stay out: they must not come back with a restore.
+const LEFT_OUT = ['sessions', 'refresh_tokens', 'mfa_amr_claims', 'one_time_tokens', 'audit_log_entries', 'flow_state']
+  .map((table) => `auth.${table}`)
+  .join(',');
+
+try {
+  backUp();
+} catch (error) {
+  console.log(`FAIL: ${error.message.split('\n')[0]}`);
+  process.exitCode = 1;
+}
+
+function backUp() {
+  const { values } = parseArgs({ options: { workdir: { type: 'string', default: ROOT } } });
+  const workdir = resolve(values.workdir);
+  const { databaseContainer } = stackEnv(workdir);
+  console.log(`Target: the local stack, database container ${databaseContainer}`);
+
+  process.umask(0o077);
+  const folder = join(workdir, 'backups');
+  mkdirSync(folder, { recursive: true });
+  const file = join(folder, `${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.sql`);
+  const partial = `${file}.partial`;
+  try {
+    execFileSync(
+      'npx',
+      ['--no-install', 'supabase', 'db', 'dump', '--workdir', workdir, '--data-only',
+        '--schema', 'auth,public,private', '-x', LEFT_OUT, '-f', partial],
+      { cwd: ROOT, stdio: 'ignore' },
+    );
+    if (!readFileSync(partial, 'utf8').trimEnd().endsWith('\nRESET ALL;')) throw new Error('the dump is incomplete');
+    renameSync(partial, file);
+  } catch {
+    rmSync(partial, { force: true });
+    throw new Error('no backup was written, "npx supabase db dump" failed');
+  }
+
+  console.log(`Backup written: ${file} (${Math.ceil(statSync(file).size / 1024)} KB)
+It contains email addresses and password hashes, keep it private.`);
+}

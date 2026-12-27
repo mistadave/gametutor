@@ -7,6 +7,8 @@
     "build": "ng build",
     "watch": "ng serve --watch --configuration development",
     "admin": "node scripts/admin.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
     "test": "ng test",
     "test:ci": "ng test --watch=false --no-progress --browsers=ChromeHeadlessNoSandbox",
     "test:stack": "node --test --test-concurrency=1 'tests/**/*.test.mjs'"
