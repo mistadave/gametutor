@@ -3,7 +3,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-    name: 'nameFilter'
+    name: 'nameFilter',
+    standalone: false
 })
 export class NameFilterPipe implements PipeTransform {
     transform(objects: any[], searchText: string): any[] {
