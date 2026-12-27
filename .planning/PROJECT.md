@@ -84,6 +84,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - **Security**: Member and admin permissions are enforced in the database, not only in the UI — the frontend talks to Supabase directly
 - **Modularity**: Features are self-contained modules and the interface is built from reusable components — applies to every phase; rules are D-15 to D-20 in `.planning/phases/01-public-game-catalogue/01-CONTEXT.md`
 - **Game data**: Wikidata, with the provider stored per game — IGDB may be added later; its terms and server-side credentials apply only then
+- **Simplicity (KISS)**: Build the simplest thing that meets the requirement. No abstraction, option, dependency or test tool without a present need. Not a reason to cut database access rules, protection of accounts and links, or tested backups — requested by the user; applies to all phases
 
 ## Key Decisions
 

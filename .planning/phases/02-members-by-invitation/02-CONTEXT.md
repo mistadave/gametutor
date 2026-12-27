@@ -30,6 +30,9 @@ Friends join through a personal invite link from the admin, sign in under a pseu
 ### Technical approval
 - **D-13:** The Edge Function for the links uses `@supabase/server` pinned to exactly 1.10.0, with its dependency `jose`. The user approved this on 2026-12-27 after the automatic check had flagged both only for their recent release. No further checkpoint is needed for them.
 
+### Simplicity
+- **D-14:** KISS applies to the plans and the code: the simplest solution that meets the requirement. Tests in a real browser cover only the main paths (joining, sign-in, creating an invite); everything else is covered by unit, database and integration tests. The pseudonym rules stay as in the UI-SPEC, including `0`/`o`, `1`/`i`/`l` and reserved former names (confirmed by the user on 2026-12-27).
+
 ### Backup
 - **D-07:** Backup is one command run by hand that saves games and accounts to a file; a second command restores it. The restore is tested locally, including that members can sign in afterwards. No schedule.
 

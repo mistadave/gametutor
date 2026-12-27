@@ -73,7 +73,45 @@ Plans:
   3. Visitor can read the user guidelines and the privacy notice without an account, and a new member is asked to accept the guidelines before contributing
   4. Admin can see the member list and suspend or reinstate a member; a suspended member can still browse and sees that they cannot contribute
   5. Admin can restore a backup and find the games and member accounts as they were, with members able to sign in
-**Plans**: TBD
+**Plans:** 14 plans
+
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md — Tracer: a command creates the admin's link and the join page accepts it
+
+**Wave 2** *(after Wave 1)*
+- [ ] 02-02-PLAN.md — Access rules, pseudonyms and links tested against strangers; check for secret keys
+
+**Wave 3** *(after Wave 2)*
+- [ ] 02-03-PLAN.md — User guidelines and privacy notice for everyone, with a contact setting
+
+**Wave 4** *(after Wave 3, two plans without shared files)*
+- [ ] 02-04-PLAN.md — Backup and restore commands, proven up to a member signing in again
+- [ ] 02-05-PLAN.md — Shared form parts: text field, checkbox, button states, messages, time limit
+
+**Wave 5** *(after Wave 4, two plans without shared files)*
+- [ ] 02-06-PLAN.md — The invitee joins with password, pseudonym and accepted guidelines
+- [ ] 02-07-PLAN.md — The portal knows who is signed in; a rejected sign-in never hides the games
+
+**Wave 6** *(after Wave 5)*
+- [ ] 02-08-PLAN.md — Sign-in, staying signed in, sign-out; header and suspended notice
+
+**Wave 7** *(after Wave 6, two plans without shared files)*
+- [ ] 02-09-PLAN.md — Account page with pseudonym change; protected addresses explain themselves
+- [ ] 02-10-PLAN.md — Links, member list, suspension and removal for the admin only, in database and Edge Function
+
+**Wave 8** *(after Wave 7)*
+- [ ] 02-11-PLAN.md — Interrupted joining, and a new password through a recovery link
+
+**Wave 9** *(after Waves 7 and 8)*
+- [ ] 02-12-PLAN.md — The admin invites a friend in the app and copies the link
+
+**Wave 10** *(after Wave 9)*
+- [ ] 02-13-PLAN.md — Member list: renew, recover, remove invites, suspend and reinstate
+
+**Wave 11** *(after Waves 4 and 10)*
+- [ ] 02-14-PLAN.md — Automatic checks, instructions for the admin, full run in both hosting variants
+
 **UI hint**: yes
 
 ### Phase 3: Tutorial Links
@@ -152,7 +190,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
-| 2. Members by Invitation | 0/TBD | Not started | - |
+| 2. Members by Invitation | 0/14 | Not started | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
 | 5. Game Proposals | 0/TBD | Not started | - |
