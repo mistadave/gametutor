@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
 status: executing
-stopped_at: Phase 2 UI-SPEC approved
-last_updated: "2026-12-27T21:21:50.067Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-12-27T21:28:04.716Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: b026e4e85ad464d6f6faa39c5a4037a132b2170b
+state_head: 28ec8c11fcd6bcd16f1ab9b7f19ea1d3a745b8d9
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 11
+  completed_plans: 12
   percent: 14
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 1 of 14
-Status: Executing Phase 02
+Plan: 2 of 14
+Status: Ready to execute
 Last activity: 2026-12-27 — Phase 02 execution started
 
 Progress: [█░░░░░░░░░] 14%
@@ -67,6 +67,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 01 P09 | 7min | 2 tasks | 37 files |
 | Phase 01 P10 | 13 min active (5h 16min wall clock) | 3 tasks | 14 files |
 | Phase 01 P11 | 8 min | 3 tasks | 13 files |
+| Phase 02 P01 | 4min | 1 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Plan 10: Clear filters moves the focus to the search field; the genre filter counts an unknown genre as Other, as the tile does
 - [Phase 01]: Plan 11: the game page asks for loading before failure, because a reloading resource still reports the old error
 - [Phase 01]: Plan 11: both hosting variants (nginx image, Apache with public/.htaccess) must pass the same scripts/smoke.sh
+- [Phase 02]: /join sets its own title; removing the token is a navigation that would reset a route title
+- [Phase 02]: Members write only through security definer functions; the admin link comes from npm run admin on the local stack
 
 ### Roadmap Evolution
 
@@ -128,6 +131,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T19:53:36.402Z
-Stopped at: Phase 2 UI-SPEC approved
-Resume file: .planning/phases/02-members-by-invitation/02-UI-SPEC.md
+Last session: 2026-12-27T21:28:04.601Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
