@@ -24,7 +24,7 @@ export class AccountApi {
       const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
       if (error) {
         const dead = DEAD_LINK_CODES.includes(error.code ?? '');
-        throw new AccountError(dead ? 'linkDead' : 'unreachable', { cause: error });
+        throw new AccountError(dead ? 'linkDead' : 'unreachable');
       }
       const account = await client
         .rpc('my_account')
@@ -34,7 +34,11 @@ export class AccountApi {
         .throwOnError();
       return { email: data.user?.email ?? '', joined: account.data.joined };
     } catch (error) {
-      throw error instanceof AccountError ? error : new AccountError('unreachable', { cause: error });
+      throw error instanceof AccountError ? error : new AccountError('unreachable', );
     }
   }
+
+  async setPassword(password: string): Promise<void> {}
+
+  async joinPortal(pseudonym: string): Promise<void> {}
 }
