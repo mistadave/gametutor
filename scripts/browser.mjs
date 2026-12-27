@@ -88,11 +88,24 @@ export async function openBrowser(base) {
     close,
     open: (path) => send('Page.navigate', { url: new URL(path, base).href }),
     waitForText: (text) => until(`document.body.innerText.includes(${JSON.stringify(text)})`, `"${text}"`),
-    /** Clicks the button or link with this text, as soon as there is one. */
+    /** Types into the field with this label, as soon as there is one. */
+    type: async (label, text) => {
+      await until(
+        `(() => {
+          const found = [...document.querySelectorAll('label')]
+            .find((element) => element.innerText.trim() === ${JSON.stringify(label)});
+          found?.control.focus();
+          return !!found;
+        })()`,
+        `the field "${label}"`,
+      );
+      await send('Input.insertText', { text });
+    },
+    /** Clicks the button, link or label with this text, as soon as there is one. */
     click: (name) =>
       until(
         `(() => {
-          const found = [...document.querySelectorAll('button, a')]
+          const found = [...document.querySelectorAll('button, a, label')]
             .find((element) => element.innerText.trim() === ${JSON.stringify(name)});
           found?.click();
           return !!found;

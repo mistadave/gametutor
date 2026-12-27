@@ -18,7 +18,7 @@
   </div>
 } @else if (current.step === 'accepted') {
   <h1 #heading tabindex="-1">Create your account</h1>
-  <p>You are joining as {{ current.email }}.</p>
+  <app-join-form [email]="current.email" (joined)="enter()" (linkDead)="showDeadLink()" />
 } @else {
   <app-status-message
     kind="empty"

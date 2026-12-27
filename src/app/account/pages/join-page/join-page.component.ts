@@ -16,6 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { withAppName } from '@core/title.strategy';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { JoinFormComponent } from '../../components/join-form/join-form.component';
 import { AccountError } from '../../data/account-error';
 import { AccountApi } from '../../data/account.api';
 
@@ -34,7 +35,7 @@ type View =
 @Component({
   selector: 'app-join-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, RouterLink, StatusMessageComponent],
+  imports: [ButtonComponent, JoinFormComponent, RouterLink, StatusMessageComponent],
   templateUrl: './join-page.component.html',
   styleUrl: './join-page.component.scss',
 })
@@ -83,9 +84,13 @@ export class JoinPageComponent {
     const pending: View = { ...view, checking: true, unreachable: false };
     this.view.set(pending);
     try {
-      const { email } = await this.account.acceptLink(view.link.tokenHash, view.link.type);
+      const { email, joined } = await this.account.acceptLink(view.link.tokenHash, view.link.type);
       // Another link may have been opened meanwhile: its step stays.
       if (this.view() === pending) {
+        if (joined) {
+          await this.enter();
+          return;
+        }
         this.view.set({ step: 'accepted', email });
         // The used token leaves the address bar and the history.
         await this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
@@ -100,5 +105,14 @@ export class JoinPageComponent {
         this.view.set({ ...view, checking: false, unreachable: true });
       }
     }
+  }
+
+  /** A member: the used token must not stay in the history. */
+  protected enter(): Promise<boolean> {
+    return this.router.navigate(['/games'], { replaceUrl: true });
+  }
+
+  protected showDeadLink(): void {
+    this.view.set({ step: 'dead' });
   }
 }
