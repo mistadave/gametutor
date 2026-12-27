@@ -1,18 +1,40 @@
-@if (games.isLoading()) {
-  <p>Loading game…</p>
-} @else if (games.error()) {
-  <p>This game can't be loaded</p>
-} @else if (game(); as found) {
-  <app-game-header [game]="found" />
-  <section>
-    <h2>Tutorials</h2>
-    <app-status-message
-      kind="empty"
-      heading="No tutorials yet"
-      text="Adding tutorial links is not available yet."
-      [headingLevel]="3"
-    />
-  </section>
+@if (game() === null) {
+  <app-status-message
+    kind="empty"
+    icon="search"
+    heading="Game not found"
+    text="This game is not in the catalogue."
+    [headingLevel]="1"
+  >
+    <a appButton variant="primary" routerLink="/games">Back to games</a>
+  </app-status-message>
 } @else {
-  <p>Game not found</p>
+  <button appButton class="back" type="button" (click)="back()">
+    <app-icon name="arrow-left" />
+    Back to games
+  </button>
+
+  <!-- Loading first: while "Reload game" runs, the old failure is still reported. -->
+  @if (games.isLoading()) {
+    <app-status-message kind="loading" text="Loading game…" />
+  } @else if (games.error()) {
+    <app-status-message
+      kind="error"
+      heading="This game can't be loaded"
+      text="The game database is not responding. It may be paused after a quiet period. Try again in a few minutes. If it still fails, tell the group's admin."
+    >
+      <button appButton variant="primary" type="button" (click)="games.reload()">Reload game</button>
+    </app-status-message>
+  } @else if (game(); as found) {
+    <app-game-header [game]="found" />
+    <section>
+      <h2>Tutorials</h2>
+      <app-status-message
+        kind="empty"
+        heading="No tutorials yet"
+        text="Adding tutorial links is not available yet."
+        [headingLevel]="3"
+      />
+    </section>
+  }
 }

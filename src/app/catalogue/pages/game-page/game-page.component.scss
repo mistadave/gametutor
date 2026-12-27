@@ -3,6 +3,11 @@
   flex-direction: column;
 }
 
+.back {
+  align-self: flex-start;
+  margin-bottom: var(--space-lg);
+}
+
 section {
   display: flex;
   flex-direction: column;
