@@ -3,7 +3,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(25);
 
 insert into public.games (slug, name, provider, provider_id, status)
 values
@@ -128,6 +128,16 @@ select throws_ok(
   $$insert into public.games (slug, name, main_genre, extra_genres, provider, provider_id)
     values ('zz-genre', 'zz genre', 'rpg', '{action,rpg}', 'wikidata', 'Q900000017')$$,
   '23514', null, 'an extra genre equal to the main genre is refused'
+);
+select throws_ok(
+  $$insert into public.games (slug, name, extra_genres, provider, provider_id)
+    values ('zz-null-genre', 'zz null genre', '{null}', 'wikidata', 'Q900000020')$$,
+  '23514', null, 'an empty element among the extra genres is refused'
+);
+select throws_ok(
+  $$insert into public.games (slug, name, platforms, provider, provider_id)
+    values ('zz-null-platform', 'zz null platform', '{pc,null}', 'wikidata', 'Q900000021')$$,
+  '23514', null, 'an empty element among the platforms is refused'
 );
 -- The visitor tests above only mean something if the hidden rows exist.
 select results_eq(

@@ -25,7 +25,11 @@ create table public.games (
   created_at   timestamptz not null default now(),
   unique (provider, provider_id),
   constraint games_wikidata_id check (provider <> 'wikidata' or provider_id ~ '^Q[1-9][0-9]*$'),
-  constraint games_main_not_extra check (not (main_genre = any (extra_genres)))
+  constraint games_main_not_extra check (not (main_genre = any (extra_genres))),
+  -- "not null" above covers the array only, and a NULL element would pass the check before this one.
+  constraint games_no_null_elements check (
+    array_position(extra_genres, null) is null and array_position(platforms, null) is null
+  )
 );
 
 alter table public.games enable row level security;
