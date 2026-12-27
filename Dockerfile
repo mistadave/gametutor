@@ -2,7 +2,7 @@
 # The backend address and public key are not part of the build, they are given at start:
 #   docker run -p 8080:8080 -e SUPABASE_URL=... -e SUPABASE_PUBLISHABLE_KEY=... gametutor
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
