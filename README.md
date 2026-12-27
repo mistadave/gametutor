@@ -95,6 +95,39 @@ npx supabase test db
 npx supabase gen types --lang=typescript > src/app/core/database.types.ts
 ```
 
+## Back up and restore
+
+With the local stack running:
+
+```bash
+# save games and accounts to backups/<date and time>.sql
+npm run backup
+
+# replace games and accounts with those of a file
+npm run restore -- backups/<date and time>.sql
+```
+
+A backup holds the games and the accounts: email addresses, password hashes, pseudonyms, the admin
+role and suspensions with their reasons. Sessions and invite or recovery links are not in it, and
+neither is the database structure, which comes from `supabase/migrations/`. So restore with the same
+or a newer version of this repository.
+
+The file is not encrypted. It can be read only by your own user and is ignored by Git and Docker.
+Copy it to a private place outside this computer, and never send it by chat or email.
+
+A restore **replaces** all games and accounts: what was added after the backup is gone. It asks you
+to type `restore` first. Afterwards everybody signs in again with the password of that time, and
+open links no longer work. A file that is cut off or not a backup changes nothing.
+
+Both commands work on the local stack only. Backing up a hosted database comes with the release.
+
+To check that a backup really restores, on a second, temporary stack that leaves your data alone
+(needs the ports 55320 to 55329 and 8084):
+
+```bash
+node --test tests/integration/restore.test.mjs
+```
+
 ## Angular Tutorial
 
 * [Best Practice Organize](https://medium.com/dev-jam/5-tips-best-practices-to-organize-your-angular-project-e900db08702e)
