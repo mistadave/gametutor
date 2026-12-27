@@ -4,7 +4,8 @@
 #   bash scripts/smoke.sh <base address>
 #
 # Prints one PASS or FAIL line per check and exits 1 if any check failed.
-# Needs curl, Node 22 and CHROME_BIN (for the rendered page, see render.mjs).
+# Needs curl, Node 22 and CHROME_BIN (for the rendered page, see render.mjs), and for the check for
+# secret keys a build in dist/gametutor ("npm run build", see check-secrets.sh).
 # Nothing is stored: the only write it tries has a slug the database never accepts.
 
 set -u
@@ -151,5 +152,7 @@ render /games 'Elden Ring'
 render /games/elden-ring 'Elden Ring'
 render /games/no-such-game 'Game not found'
 render /no-such-page 'Page not found'
+
+bash "$(dirname "$0")/check-secrets.sh" || failed=1
 
 exit "$failed"

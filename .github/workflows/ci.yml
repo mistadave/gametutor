@@ -29,6 +29,7 @@ jobs:
       - run: node scripts/check-architecture.mjs
       - run: node --test scripts/check-architecture.test.mjs
       - run: npm run build
+      - run: bash scripts/check-secrets.sh
       - run: npm run test:ci
 
   # The access rules are the only protection of the data, so every change runs their tests.
