@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { createClient } from '@supabase/supabase-js';
 
-import { SupabaseService } from '@core/supabase.service';
+import { SESSION_STORAGE_KEY, SupabaseService } from '@core/supabase.service';
 import { GamesApi, GAMES_TIMEOUT_MS } from './games.api';
 import { EXAMPLE_GAMES } from './games.testing';
 
@@ -35,17 +35,29 @@ let clients = 0;
 
 /** A real supabase-js client whose requests end in `respond`, so no backend is reached. */
 function setup(
-  respond: (url: URL, signal: AbortSignal | null | undefined) => Promise<Response>,
+  respond: (url: URL, signal: AbortSignal | null | undefined, hasSession: boolean) => Promise<Response>,
   timeoutMs = 5_000,
+  persistSession = false,
 ) {
+  if (persistSession) {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+      access_token: 'fixture', refresh_token: 'fixture', user: { id: 'member-1' },
+      expires_at: Math.floor(Date.now() / 1_000) + 3_600,
+    }));
+  }
   const fetchSpy = jasmine
     .createSpy('fetch')
     .and.callFake((input: RequestInfo | URL, init?: RequestInit) =>
-      respond(new URL(String(input)), init?.signal),
+      respond(new URL(String(input)), init?.signal, new Headers(init?.headers).get('Authorization') === 'Bearer fixture'),
     );
   const client = createClient('https://backend.test', 'test-key', {
     // Its own storage key: supabase-js warns about two clients sharing one.
-    auth: { persistSession: false, autoRefreshToken: false, storageKey: `spec-${++clients}` },
+    auth: {
+      persistSession,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: persistSession ? SESSION_STORAGE_KEY : `spec-${++clients}`,
+    },
     global: { fetch: fetchSpy },
   });
   TestBed.configureTestingModule({
@@ -54,7 +66,7 @@ function setup(
       { provide: GAMES_TIMEOUT_MS, useValue: timeoutMs },
     ],
   });
-  return { api: TestBed.inject(GamesApi), fetchSpy };
+  return { api: TestBed.inject(GamesApi), fetchSpy, client };
 }
 
 function load(api: GamesApi) {
@@ -62,6 +74,40 @@ function load(api: GamesApi) {
 }
 
 describe('GamesApi', () => {
+  beforeEach(() => localStorage.removeItem(SESSION_STORAGE_KEY));
+  afterEach(() => localStorage.removeItem(SESSION_STORAGE_KEY));
+
+  it('retries as a visitor once when the stored session is refused', async () => {
+    const { api, fetchSpy, client } = setup((_url, _signal, hasSession) =>
+      hasSession ? json({ message: 'Session refused' }, 401) : json([row('elden-ring', 'Elden Ring')]),
+      5_000, true,
+    );
+    try {
+      const games = await load(api).catch(() => []);
+      expect(games.map((game) => game.slug)).toEqual(['elden-ring']);
+      expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      await client.auth.dispose();
+    }
+  });
+
+  it('rejects a 401 for a visitor without retrying', async () => {
+    const { api, fetchSpy } = setup(() => json({ message: 'Unauthorised' }, 401));
+    await expectAsync(load(api)).toBeRejected();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects if the visitor retry also answers 401', async () => {
+    const { api, fetchSpy, client } = setup(() => json({ message: 'Unauthorised' }, 401), 5_000, true);
+    try {
+      await expectAsync(load(api)).toBeRejected();
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      await client.auth.dispose();
+    }
+  });
+
   it('rejects a 503 answer after exactly one request', async () => {
     const { api, fetchSpy } = setup(() => json({ message: 'Service unavailable' }, 503));
 
