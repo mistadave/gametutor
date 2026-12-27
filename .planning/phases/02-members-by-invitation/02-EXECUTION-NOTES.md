@@ -1,7 +1,7 @@
 # Phase 2: execution notes
 
 ## Resume here
-- Plans 02-01 to 02-09 are done. Run plans 02-10 to 02-14 in order in the main working copy.
+- Plans 02-01 to 02-10 are done. The user asked to stop at this boundary. Resume with 02-11, then continue in order in the main working copy.
 - Run the remaining test suites at the end of Phase 2, as requested by the user.
 - User's choices: one plan at a time, no parallel lanes; commit always, push only on request; local only; stop when the user says the allowance is nearly used up.
 - Before dispatching an executor: `gsd-tools query dispatch-isolation --raw --phase 02 --plan 02-NN --force-isolation none`.
