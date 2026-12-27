@@ -1,9 +1,9 @@
-dist: trusty
+dist: jammy
 sudo: false
 
 language: node_js
 node_js:
-  - "16"
+  - "22"
 
 addons:
   chrome: stable

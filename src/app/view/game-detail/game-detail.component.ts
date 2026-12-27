@@ -6,9 +6,10 @@ import { GameLink, IGameLink } from '../game-links';
 import { GameService } from '../game.service';
 
 @Component({
-  selector: 'app-game-detail',
-  templateUrl: './game-detail.component.html',
-  styleUrls: ['./game-detail.component.scss']
+    selector: 'app-game-detail',
+    templateUrl: './game-detail.component.html',
+    styleUrls: ['./game-detail.component.scss'],
+    standalone: false
 })
 export class GameDetailComponent implements OnInit {
   game: Game | undefined;

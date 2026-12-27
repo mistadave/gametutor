@@ -1,5 +1,7 @@
-<div *ngIf="game">
+@if (game) {
+  <div>
     <a routerLink="{{game.id}}" class="card">
-        <h1>{{game.name}}</h1>
+      <h1>{{game.name}}</h1>
     </a>
-</div>
+  </div>
+}
