@@ -8,6 +8,8 @@ services:
   portal:
     image: gametutor
     build: .
+    # Back up again after a reboot or a restart of the Docker daemon.
+    restart: unless-stopped
     ports:
       # Plain HTTP, so only this machine reaches it unless PORTAL_BIND says otherwise.
       - '${PORTAL_BIND:-127.0.0.1}:8080:8080'
