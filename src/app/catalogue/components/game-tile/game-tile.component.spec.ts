@@ -7,6 +7,7 @@ import { ICONS } from '@shared/ui/icon/icons';
 import { EXAMPLE_GAMES } from '../../data/games.testing';
 import { Game, Genre } from '../../model/game';
 import { genreInfo, genreLabels, GENRES } from '../../model/genres';
+import { platformInfos, PLATFORMS } from '../../model/platforms';
 import { GameTileComponent } from './game-tile.component';
 
 function example(slug: string): Game {
@@ -41,6 +42,23 @@ describe('genres', () => {
     const game = { ...example('celeste'), extraGenres: ['platformer', 'x', 'y', 'action'] as Genre[] };
 
     expect(genreLabels(game)).toBe('Platformer, Action, Other');
+  });
+});
+
+describe('platforms', () => {
+  it('describes every platform of the database, in the same order', () => {
+    expect(PLATFORMS.map((platform) => platform.value)).toEqual([...Constants.public.Enums.platform]);
+    expect(PLATFORMS.map((platform) => platform.label)).toEqual(['PC', 'PlayStation', 'Xbox', 'Nintendo', 'Mobile']);
+  });
+
+  it('gives the platforms of a game in the fixed order and leaves unknown values out', () => {
+    const platforms = ['mobile', 'amiga', 'xbox', 'pc'] as Game['platforms'];
+
+    expect(platformInfos({ ...example('celeste'), platforms }).map((platform) => platform.label)).toEqual([
+      'PC',
+      'Xbox',
+      'Mobile',
+    ]);
   });
 });
 
@@ -124,6 +142,39 @@ describe('GameTileComponent', () => {
 
     expect(tile.querySelector('h2')?.textContent).toBe('<b>Celeste</b>');
     expect(tile.querySelector('b')).toBeNull();
+  });
+
+  /** The texts of the tags of a tile. */
+  function tags(tile: HTMLElement): (string | null)[] {
+    return [...tile.querySelectorAll('app-tag')].map((tag) => tag.textContent);
+  }
+
+  it('names the platforms in the fixed order, whatever order the data has', () => {
+    const platforms: Game['platforms'] = ['mobile', 'nintendo', 'xbox', 'playstation', 'pc'];
+    const tile = render({ ...example('celeste'), platforms });
+
+    expect(tags(tile)).toEqual(['PC', 'PlayStation', 'Xbox', 'Nintendo', 'Mobile']);
+  });
+
+  it('has no tag row for a game without platforms', () => {
+    const tile = render(example('mystery-game'));
+
+    expect(tile.querySelector('h2')?.textContent).toBe('Mystery Game');
+    expect(tile.querySelector('ul')).toBeNull();
+    expect(tags(tile)).toEqual([]);
+  });
+
+  it('leaves out a platform it does not know', () => {
+    const tile = render({ ...example('celeste'), platforms: ['amiga', 'pc'] as Game['platforms'] });
+
+    expect(tags(tile)).toEqual(['PC']);
+  });
+
+  it('shows the platforms as plain text that cannot be focused', () => {
+    const tile = render(example('baldurs-gate-3'));
+
+    expect(tags(tile)).toEqual(['PC', 'PlayStation', 'Xbox']);
+    expect(tile.querySelectorAll('a a, a button, a input, [tabindex]').length).toBe(0);
   });
 
   it('wraps a very long word inside the tile, without cutting it', () => {

@@ -69,4 +69,19 @@ describe('CataloguePageComponent', () => {
     expect(new Set(heights).size).toBe(1);
     page.remove();
   });
+
+  it('keeps the tags of every tile on its bottom edge', async () => {
+    const page = await render();
+    document.body.appendChild(page);
+    page.style.display = 'block';
+    page.style.width = '2400px';
+    const gaps = [...page.querySelectorAll('li a')]
+      .filter((tile) => tile.querySelector('app-tag'))
+      .map((tile) => tile.getBoundingClientRect().bottom - tile.querySelector('ul')!.getBoundingClientRect().bottom);
+
+    expect(gaps.length).toBeGreaterThan(1);
+    // The body padding of 16px and the border of 2px.
+    expect(new Set(gaps.map(Math.round))).toEqual(new Set([18]));
+    page.remove();
+  });
 });
