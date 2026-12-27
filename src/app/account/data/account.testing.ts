@@ -2,7 +2,7 @@
 import { AccountError, AccountProblem } from './account-error';
 import { AcceptedLink } from './account.api';
 
-type Method = 'acceptLink' | 'setPassword' | 'joinPortal';
+type Method = 'acceptLink' | 'setPassword' | 'joinPortal' | 'signIn';
 
 export class FakeAccountApi {
   /** The calls in order: method name, then its arguments. */
@@ -35,6 +35,10 @@ export class FakeAccountApi {
 
   joinPortal(pseudonym: string): Promise<void> {
     return this.run('joinPortal', undefined, pseudonym);
+  }
+
+  signIn(email: string, password: string): Promise<void> {
+    return this.run('signIn', undefined, email, password);
   }
 
   private run<T>(method: Method, result: T, ...args: string[]): Promise<T> {

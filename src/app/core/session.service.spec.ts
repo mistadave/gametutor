@@ -212,6 +212,16 @@ describe('SessionService', () => {
     expect(reply).toHaveBeenCalledTimes(1);
   }));
 
+  it('lets an explicit sign-in refresh use one account request', fakeAsync(() => {
+    const { service, reply, authChange } = setup();
+    flushMicrotasks();
+    reply.calls.reset();
+    authChange('SIGNED_IN', { ...SESSION, user: { ...SESSION.user, id: 'member-2' } });
+    void service.refresh();
+    tick();
+    expect(reply).toHaveBeenCalledTimes(1);
+  }));
+
   it('ignores an account answer arriving after sign-out', fakeAsync(() => {
     const { service, reply } = setup();
     let answer: (value: ReturnType<typeof account>) => void = () => undefined;

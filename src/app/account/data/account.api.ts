@@ -23,6 +23,8 @@ const DEAD_LINK_CODES = ['otp_expired', 'validation_failed'];
 export class AccountApi {
   private readonly supabase = inject(SupabaseService);
 
+  async signIn(_email: string, _password: string): Promise<void> {}
+
   /** Uses the one-time token of an invite or recovery link, which signs its account in. */
   acceptLink(tokenHash: string, type: 'invite' | 'recovery'): Promise<AcceptedLink> {
     return this.run(async (client) => {

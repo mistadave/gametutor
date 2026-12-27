@@ -1,5 +1,6 @@
 /** Why an account action failed, as far as a page needs to tell the cases apart. */
 export type AccountProblem =
+  | 'wrongCredentials'
   | 'linkDead'
   | 'unreachable'
   | 'tooMany'

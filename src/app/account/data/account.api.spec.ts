@@ -33,6 +33,7 @@ type Answer = () => Response | Promise<Response>;
 
 interface Backend {
   verify: Answer;
+  token: Answer;
   myAccount: Answer;
   user: Answer;
   join: Answer;
@@ -42,9 +43,10 @@ let clients = 0;
 
 /** A real supabase-js client whose requests end in the answers given, so no backend is reached. */
 function setup(answers: Partial<Backend> = {}) {
-  const backend: Backend = { verify: session, myAccount: account, user, join: joinedNow, ...answers };
+  const backend: Backend = { verify: session, token: session, myAccount: account, user, join: joinedNow, ...answers };
   const paths: Record<string, keyof Backend> = {
     '/auth/v1/verify': 'verify',
+    '/auth/v1/token': 'token',
     '/auth/v1/user': 'user',
     '/rest/v1/rpc/my_account': 'myAccount',
     '/rest/v1/rpc/join_portal': 'join',
@@ -84,6 +86,36 @@ async function afterTenSeconds(call: () => Promise<unknown>, fetchSpy: jasmine.S
 }
 
 describe('AccountApi', () => {
+  describe('signIn', () => {
+    it('signs in with the supplied email and password', async () => {
+      const { api, fetchSpy } = setup();
+      await api.signIn('kim@example.com', 'fixture password');
+
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [url, request] = fetchSpy.calls.mostRecent()?.args ?? [];
+      expect(String(url)).toContain('/auth/v1/token?grant_type=password');
+      expect(JSON.parse(String(request?.body ?? '{}'))).toEqual(jasmine.objectContaining({
+        email: 'kim@example.com', password: 'fixture password',
+      }));
+    });
+
+    it('uses one problem for invalid credentials', async () => {
+      const { api } = setup({ token: () => refused('invalid_credentials', 400) });
+      await expectAsync(api.signIn('kim@example.com', 'fixture password')).toBeRejectedWith(problem('wrongCredentials'));
+    });
+
+    it('recognises a rate limit', async () => {
+      const { api } = setup({ token: () => refused('over_request_rate_limit', 429) });
+      await expectAsync(api.signIn('kim@example.com', 'fixture password')).toBeRejectedWith(problem('tooMany'));
+    });
+
+    it('reports a connection problem after ten seconds', async () => {
+      const { api, fetchSpy } = setup({ token: silent });
+      const outcome = await afterTenSeconds(() => api.signIn('kim@example.com', 'fixture password'), fetchSpy);
+      expect(outcome).toEqual(problem('unreachable'));
+    });
+  });
+
   describe('acceptLink', () => {
     it('sends the token, then asks for the account of the new session', async () => {
       const { api, fetchSpy } = setup();

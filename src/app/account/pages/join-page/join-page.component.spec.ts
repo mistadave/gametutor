@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { SessionService } from '@core/session.service';
+import { FakeSessionService } from '@core/session.testing';
+import { ShellMessages } from '@core/shell-messages.service';
 import { AccountApi } from '../../data/account.api';
 import { FakeAccountApi } from '../../data/account.testing';
 import { JoinPageComponent } from './join-page.component';
@@ -10,14 +13,17 @@ const LINK = '/join#token_hash=secret-hash&type=invite';
 
 describe('JoinPageComponent', () => {
   let fake: FakeAccountApi;
+  let session: FakeSessionService;
   let harness: RouterTestingHarness;
   let element: HTMLElement;
 
   beforeEach(async () => {
     fake = new FakeAccountApi();
+    session = new FakeSessionService();
     TestBed.configureTestingModule({
       providers: [
         { provide: AccountApi, useValue: fake },
+        { provide: SessionService, useValue: session },
         provideRouter([
           { path: 'join', component: JoinPageComponent },
           { path: 'games', children: [] },
@@ -121,5 +127,26 @@ describe('JoinPageComponent', () => {
     await accept();
 
     expect(TestBed.inject(Router).url).toBe('/games');
+  });
+
+  it('refreshes the session and queues a welcome notice after joining', async () => {
+    await open(LINK);
+    await accept();
+    for (const [name, value] of [['Pseudonym', 'Alex'], ['Password', 'fixture password']]) {
+      const field = [...element.querySelectorAll('label')].find((label) => label.textContent?.trim() === name);
+      const input = field?.control as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    const agreement = [...element.querySelectorAll('label')]
+      .find((label) => label.textContent?.trim() === 'I accept the user guidelines');
+    agreement?.click();
+    await accept();
+
+    expect(session.refreshCalls).toBeGreaterThan(0);
+    expect(TestBed.inject(Router).url).toBe('/games');
+    const messages = TestBed.inject(ShellMessages);
+    messages.pageOpened();
+    expect(messages.notice()).toBe('Welcome, Alex. You are signed in.');
   });
 });
