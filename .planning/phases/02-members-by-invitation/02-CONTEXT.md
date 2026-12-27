@@ -27,6 +27,9 @@ Friends join through a personal invite link from the admin, sign in under a pseu
 - **D-11:** A suspended member cannot change their pseudonym. This limits D-04.
 - **D-12:** The admin can remove an open invite, for example after a typing mistake. Its link then stops working. Finished members cannot be removed this way.
 
+### Technical approval
+- **D-13:** The Edge Function for the links uses `@supabase/server` pinned to exactly 1.10.0, with its dependency `jose`. The user approved this on 2026-12-27 after the automatic check had flagged both only for their recent release. No further checkpoint is needed for them.
+
 ### Backup
 - **D-07:** Backup is one command run by hand that saves games and accounts to a file; a second command restores it. The restore is tested locally, including that members can sign in afterwards. No schedule.
 

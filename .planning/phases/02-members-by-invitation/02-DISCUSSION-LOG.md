@@ -19,6 +19,7 @@
 | Remove an open invite? (asked after the UI draft) | Yes (recommended); no | Yes |
 | Characters in pseudonyms? (asked after the UI draft) | Also umlauts (recommended); only A–Z and digits | Also umlauts |
 | May a suspended member change their pseudonym? (asked after the UI draft) | No (recommended); yes | No |
+| Use the package `@supabase/server` 1.10.0, flagged only as recent? (asked after the research) | Yes (recommended); no | Yes |
 
 ## Claude's Discretion
 

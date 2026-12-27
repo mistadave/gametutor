@@ -341,7 +341,7 @@ If the link belongs to an account that has not finished joining, show join step 
 | Uniqueness | Ignores case, accents and umlauts (`ü` counts as `u`, `ß` as `ss`, `æ` as `ae`, `œ` as `oe`), `_` and `-`; `0` counts as `o`, and `1`, `i`, `l` count as the same |
 | Reserved | admin, administrator, moderator, gametutor |
 | Old pseudonyms | Stay reserved for their former owner for good, so nobody can pose as them |
-| Password | 10 to 72 characters, no composition rules. The backend minimum must be set to the same value |
+| Password | At least 10 characters and at most 72 bytes in UTF-8 (the backend limit, so letters like ä count twice), no composition rules. The backend minimum must be set to the same value |
 
 The database enforces these rules; the page only explains them.
 
@@ -513,7 +513,7 @@ The texts are drafted during execution, in plain short English, checked against 
 | Sign-in failed | "Email or password is wrong." |
 | Too many attempts | "Too many attempts. Wait a few minutes and try again." |
 | Email field | "Enter your email address." (sign-in) / "Enter a valid email address, like name@example.com." |
-| Password field | "Enter your password." / "Use at least 10 characters." / "Use at most 72 characters." / "This password is too easy to guess. Choose another one." (only if the backend says so) |
+| Password field | "Enter your password." / "Use at least 10 characters." / "Use at most 72 characters. Letters like ä or é count twice." / "This password is too easy to guess. Choose another one." (only if the backend says so) |
 | Pseudonym field | "Enter a pseudonym." / "Use 3 to 24 characters." / "Use only letters (also ä, ö, ü or é), digits, _ and -, starting with a letter or digit." / "That pseudonym is taken or too close to another one. Choose a different one." |
 | Guidelines checkbox | "Accept the user guidelines to join." |
 | Reason field | "Enter a reason. The member will see it." |
