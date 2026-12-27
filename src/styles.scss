@@ -92,6 +92,11 @@ a {
   }
 }
 
+// Text projected into a notice belongs to the page, so the notice cannot reach it with its styles.
+app-notice p {
+  margin: 0;
+}
+
 // Read by screen readers, not shown. The skip link is shown as soon as it has the focus.
 .visually-hidden,
 .skip-link:not(:focus, :active) {

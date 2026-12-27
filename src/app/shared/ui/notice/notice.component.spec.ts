@@ -67,6 +67,13 @@ describe('NoticeComponent', () => {
     expect(heading && getComputedStyle(heading).fontSize).toBe('16px');
   });
 
+  it('gives a projected paragraph no margin of its own', () => {
+    const style = getComputedStyle(render().querySelector('p')!);
+
+    expect(style.marginTop).toBe('0px');
+    expect(style.marginBottom).toBe('0px');
+  });
+
   it('keeps the projected text and action, and sets no role', () => {
     const notice = render();
 
