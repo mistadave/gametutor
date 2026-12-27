@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 
 import { SupabaseService } from '@core/supabase.service';
 import { GamesApi, GAMES_TIMEOUT_MS } from './games.api';
+import { EXAMPLE_GAMES } from './games.testing';
 
 /** A row as the Data API answers it. */
 function row(slug: string, name: string) {
@@ -99,7 +100,7 @@ describe('GamesApi', () => {
       return json([row('elden-ring', 'Elden Ring')]);
     });
 
-    const games: unknown = await load(api);
+    const games = await load(api);
 
     expect(asked as string | null).toBe(
       'slug,name,main_genre,extra_genres,platforms,provider,provider_id',
@@ -115,6 +116,21 @@ describe('GamesApi', () => {
         providerId: 'Q1',
       },
     ]);
+  });
+
+  it('returns the example games as they are, so tests can rely on their order', async () => {
+    const rows = EXAMPLE_GAMES.map((game) => ({
+      slug: game.slug,
+      name: game.name,
+      main_genre: game.mainGenre,
+      extra_genres: game.extraGenres,
+      platforms: game.platforms,
+      provider: game.provider,
+      provider_id: game.providerId,
+    }));
+    const { api } = setup(() => json([...rows].reverse()));
+
+    expect(await load(api)).toEqual(EXAMPLE_GAMES);
   });
 
   it('sorts by name without regard to case', async () => {
