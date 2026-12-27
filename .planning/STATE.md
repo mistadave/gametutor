@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
 status: executing
-stopped_at: Completed 02-08-PLAN.md
-last_updated: "2026-12-27T22:24:17.856Z"
+stopped_at: Completed 02-09-PLAN.md
+last_updated: "2026-12-27T22:33:08.520Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: c1fb42c1ac5198cb0871caf1a3bdac99ad26db1d
+state_head: 7f3c1c7e03e1df6d853a1f33f3615b2f36fad80d
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 19
+  completed_plans: 20
   percent: 14
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 9 of 14 (plans 1 to 8 are complete)
+Plan: 10 of 14 (plans 1 to 9 are complete)
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 02 execution started
 
@@ -72,6 +72,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 02 P04 | 6min | 2 tasks | 9 files |
 | Phase 02 P07 | 5 min | 2 tasks | 7 files |
 | Phase 02 P08 | 9 min | 2 tasks | 25 files |
+| Phase 02 P09 | 5 min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,7 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-06: a dead link continues with an existing session whose account exists; account errors carry no cause
 - [Phase 02]: 02-07: A rejected catalogue request clears the refused session if it is still current and retries within the same deadline.
 - [Phase 02]: 02-08: Sign-in returns to the last eligible portal route from router memory.
+- [Phase 02]: 02-09: The access gate leaves the requested route in place and creates the child only after the session qualifies.
 
 ### Roadmap Evolution
 
@@ -140,6 +142,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T22:24:17.749Z
-Stopped at: Completed 02-08-PLAN.md
+Last session: 2026-12-27T22:33:08.409Z
+Stopped at: Completed 02-09-PLAN.md
 Resume file: None

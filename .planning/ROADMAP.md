@@ -73,7 +73,7 @@ Plans:
   3. Visitor can read the user guidelines and the privacy notice without an account, and a new member is asked to accept the guidelines before contributing
   4. Admin can see the member list and suspend or reinstate a member; a suspended member can still browse and sees that they cannot contribute
   5. Admin can restore a backup and find the games and member accounts as they were, with members able to sign in
-**Plans:** 8/14 plans executed
+**Plans:** 9/14 plans executed
 
 Plans:
 **Wave 1**
@@ -97,7 +97,7 @@ Plans:
 - [x] 02-08-PLAN.md — Sign-in, staying signed in, sign-out; header and suspended notice
 
 **Wave 7** *(after Wave 6, two plans without shared files)*
-- [ ] 02-09-PLAN.md — Account page with pseudonym change; protected addresses explain themselves
+- [x] 02-09-PLAN.md — Account page with pseudonym change; protected addresses explain themselves
 - [ ] 02-10-PLAN.md — Links, member list, suspension and removal for the admin only, in database and Edge Function
 
 **Wave 8** *(after Wave 7)*
@@ -190,7 +190,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
-| 2. Members by Invitation | 8/14 | In Progress | - |
+| 2. Members by Invitation | 9/14 | In Progress | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
 | 5. Game Proposals | 0/TBD | Not started | - |
