@@ -83,6 +83,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - **Backend**: Supabase for database, login and access rules — no server of our own to run
 - **Hosting**: The Angular build runs from a Docker image or at any web provider — no provider-specific features
 - **Security**: Member and admin permissions are enforced in the database, not only in the UI — the frontend talks to Supabase directly
+- **Modularity**: Features are self-contained modules and the interface is built from reusable components — applies to every phase; rules are D-15 to D-20 in `.planning/phases/01-public-game-catalogue/01-CONTEXT.md`
 - **Game data**: Wikidata, with the provider stored per game — IGDB may be added later; its terms and server-side credentials apply only then
 
 ## Key Decisions
@@ -98,6 +99,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Accept pauses of the free Supabase project | No cost or extra job; the portal shows a clear message | — Pending |
 | Supabase as backend | Database, login and access rules as a ready service | — Pending |
 | Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | — Pending |
+| Modular app with reusable UI components | Requested by the user; later phases build on the same parts instead of repeating them | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
 | Vertical MVP phases | Each phase delivers something usable | — Pending |
 | Comments deferred to v2 | Finish the core loop first | — Pending |
@@ -120,4 +122,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-27 after Phase 1 discussion*
+*Last updated: 2026-12-27 after adding the modularity constraint*

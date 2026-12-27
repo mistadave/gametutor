@@ -8,7 +8,7 @@
 
 Visitors browse, search, filter and open the group's games at a public web address, without an account, in a consistent gaming-inspired design. Game data is real and stored in Supabase. Tutorial links, accounts and proposals belong to later phases.
 
-**Superseded documents:** the user chose Wikidata instead of IGDB in this discussion. `.planning/research/*.md` and `.claude/CLAUDE.md` still describe IGDB, Twitch credentials, IGDB covers and an IGDB Edge Function. Where they conflict with this file, this file wins. Their Supabase and Angular guidance still applies.
+**Superseded documents:** the user chose Wikidata instead of IGDB in this discussion. `.planning/research/*.md` and `.claude/CLAUDE.md` still describe IGDB, Twitch credentials, IGDB covers and an IGDB Edge Function. Where they conflict with this file, this file wins. Their Supabase and Angular guidance still applies, except that `ARCHITECTURE.md` recommends keeping NgModules; D-19 replaces that.
 
 </domain>
 
@@ -35,7 +35,18 @@ Visitors browse, search, filter and open the group's games at a public web addre
 - **D-13:** Platform and genre filters are clickable buttons allowing several values: "or" within a group, "and" between genre and platform.
 - **D-14:** Search text and filters are part of the address (e.g. `/games?genre=rpg`), so a filtered view can be shared and survives going back from a game page.
 
+### Modularity (binding for all phases)
+The user asked for an app that is as modular as possible, with reusable UI components. D-15 to D-20 are Claude's translation of that request into rules.
+
+- **D-15:** Three layers under `src/app/`: `core/` (app-wide services such as the Supabase client and session), `shared/` (reusable UI components, pipes, helpers) and one folder per feature (catalogue, later account, links, proposals, moderation). Dependencies point one way: features use `shared` and `core`; `shared` and `core` never import a feature.
+- **D-16:** Each feature is lazy-loaded where it has its own routes and keeps its pages, components, services and models together. Another feature may use only what its `index.ts` exports, for example the game page showing the link list in Phase 3.
+- **D-17:** Shared UI components only display: data comes in through inputs, actions go out through outputs or content projection. They know no services, routes or Supabase. Pages load the data and pass it on.
+- **D-18:** Colours, spacing, fonts and radii are design tokens (CSS custom properties) defined in one place. Components use the tokens, never fixed values.
+- **D-19:** New components are standalone, with OnPush and signal inputs and outputs. The few existing NgModule components are converted in Phase 1, when they are reworked anyway. — **Reversibility:** costly — every later component follows this pattern
+- **D-20:** Basic UI parts (button, filter button, tag, tile frame, input field, loading/empty/error message) start in `shared/ui/`. Anything else stays in its feature until a second feature needs it, then moves to `shared`. No component is built for a use that is not planned.
+
 ### Claude's Discretion
+- **Enforcing the import rules:** the project has no linter. The planner decides whether an automatic check of D-15 and D-16 is worth adding.
 - **Platform grouping:** not discussed. Wikidata lists up to 27 platforms per game (Minecraft), too many for buttons. Suggested: map to a short list as for genres (e.g. PC, PlayStation, Xbox, Nintendo, Mobile).
 - **Game page before links exist (Phase 3), and the form of its address:** the user chose not to discuss this. A readable name in the address is suggested.
 - **Supabase region:** not discussed. Suggest a European region and confirm with the user when the project is created, as it is hard to change later.
@@ -69,10 +80,11 @@ No external specs or ADRs were referenced by the user.
 ### Reusable Assets
 - `src/app/view/home/`, `src/app/view/game/`, `src/app/view/game-detail/`: existing list, tile and detail components to rework
 - `src/app/shared/name-filter.pipe.ts`: name search, active from two characters; does not cover filters or address state
+- `src/app/shared/button/`: empty generated stub, not exported; becomes the shared button (D-20)
 - `src/app/page-not-found/`: exists, but its template is empty
 
 ### Established Patterns
-- NgModules with `standalone: false`, lazy-loaded feature modules, SCSS per component, Karma/Jasmine tests
+- NgModules with `standalone: false` (replaced by D-19), lazy-loaded feature modules, SCSS per component, Karma/Jasmine tests
 - Existing components are marked `ChangeDetectionStrategy.Eager`; new ones default to OnPush, so async data belongs in signals or `resource()`
 - `angular.json` limits component styles to 2 kB (warning) and 4 kB (error), relevant for the new design
 

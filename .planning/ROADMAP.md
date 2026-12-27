@@ -6,6 +6,8 @@ Gametutor starts as a small Angular app on mock data. Phase 1 puts a real game c
 
 Each phase delivers something people can use, from database to screen. Permissions are enforced in the database in the same phase as the feature they protect. Admin tools ship with the feature they serve: link removal comes with links, proposal approval with proposals.
 
+The app is modular in every phase. Phase 1 creates the shared UI components and design tokens; later phases reuse and extend them, and each adds its feature as a self-contained module. The rules are D-15 to D-20 in `.planning/phases/01-public-game-catalogue/01-CONTEXT.md` and bind the plans of all phases.
+
 ## Phases
 
 **Phase Numbering:**
@@ -34,6 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Visitor can open a game's page showing its name, platforms and genre, and the same page opens again on reload or from a shared direct link
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
+  6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
 **Plans**: TBD
 **UI hint**: yes
 
