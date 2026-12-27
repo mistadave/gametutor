@@ -18,6 +18,7 @@ failed=0
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
 body=$work/body
+headers=$work/headers
 
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; failed=1; }
@@ -27,9 +28,10 @@ request() {
   local address=$1
   shift
   : > "$body"
+  : > "$headers"
   status=$(curl --silent --globoff --max-time 20 \
     --retry 10 --retry-delay 1 --retry-max-time 10 --retry-connrefused \
-    --output "$body" --write-out '%{http_code}' "$@" "$address") || status=000
+    --dump-header "$headers" --output "$body" --write-out '%{http_code}' "$@" "$address") || status=000
 }
 
 # json <file> <JavaScript expression over "d">: succeeds if the file is JSON and the expression is true.
@@ -39,6 +41,31 @@ json() {
     process.exit(eval(process.argv[2]) ? 0 : 1);
   ' "$1" "$2" 2>/dev/null
 }
+
+
+# header <name>: the values of this header in the last answer, in lower case.
+header() {
+  tr -d '\r' < "$headers" 2>/dev/null | tr '[:upper:]' '[:lower:]' | sed -n "s/^$1: *//p"
+}
+
+# Each variant sets these itself: nginx in its template, Apache in .htaccess.
+for path in /games /config.json; do
+  request "$base$path"
+  if [ "$(header x-content-type-options)" = nosniff ] &&
+     [ "$(header referrer-policy)" = strict-origin-when-cross-origin ] &&
+     [ "$(header content-security-policy)" = "frame-ancestors 'none'" ]; then
+    pass "$path sends the three protective headers"
+  else
+    fail "$path lacks a protective header (status $status)"
+  fi
+done
+
+# The last answer is /config.json. New backend values must arrive at once.
+if [[ $(header cache-control) =~ ^no-(store|cache)$ ]]; then
+  pass "/config.json is not served from a cache"
+else
+  fail "/config.json may be cached (Cache-Control: $(header cache-control))"
+fi
 
 for path in /games /games/elden-ring; do
   request "$base$path"
@@ -116,7 +143,11 @@ else
   fail "sign-up is closed: not checked, no usable config.json"
 fi
 
-# The rendered page, in a real browser: also proves that nothing comes from a foreign host.
-node "$(dirname "$0")/render.mjs" "$base/games" "Elden Ring" || failed=1
+# Every page of the app, rendered in a real browser: also proves that nothing comes from a foreign host.
+render() { node "$(dirname "$0")/render.mjs" "$base$1" "$2" || failed=1; }
+render /games 'Elden Ring'
+render /games/elden-ring 'Elden Ring'
+render /games/no-such-game 'Game not found'
+render /no-such-page 'Page not found'
 
 exit "$failed"

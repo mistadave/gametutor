@@ -19,3 +19,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  # The same build on an ordinary Apache web host, to check public/.htaccess. Only on request:
+  #   npm run build && docker compose --profile webhost up --detach --wait webhost
+  webhost:
+    image: httpd:2.4
+    profiles: [webhost]
+    ports:
+      - '8081:80'
+    volumes:
+      - ./dist/gametutor:/usr/local/apache2/htdocs:ro
+    # As a web host would have it: rewrite rules on, and .htaccess files obeyed.
+    command:
+      - sh
+      - -c
+      - >-
+        sed -i -e 's/^#\(LoadModule rewrite_module\)/\1/' -e 's/AllowOverride None/AllowOverride All/' conf/httpd.conf
+        && exec httpd-foreground
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/80']
+      interval: 2s
+      timeout: 3s
+      retries: 5

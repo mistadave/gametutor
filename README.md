@@ -37,6 +37,49 @@ The browser talks to the backend itself, so the backend address must be one the 
 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
 ```
 
+## Put the portal on a web server
+
+The portal is static files plus the Supabase project that holds the games. Either way below needs the address of that project and its publishable key (`sb_publishable_...`). Both are public. Never put a secret key or the database password anywhere near the portal.
+
+### Web host
+
+For an ordinary web host with Apache. The portal must be at the root of a domain with HTTPS (not in a subfolder), and the host must allow rewrite rules in `.htaccess` files.
+
+1. Build: `npm ci && npm run build`
+2. In `dist/gametutor/config.json`, replace the two values with your own. Every build writes the local ones back.
+3. Upload everything in `dist/gametutor/`, including `.htaccess`. Its name starts with a dot, so many file programs hide it. Without it, links such as `/games/elden-ring` do not open.
+
+To try the Apache rules on your own machine, with the local stack running:
+
+```bash
+npm run build
+docker compose --profile webhost up --detach --wait webhost
+bash scripts/smoke.sh http://localhost:8081
+docker compose --profile webhost rm --stop --force webhost
+```
+
+### Docker server
+
+The server needs Docker and a copy of this repository. `compose.yaml` takes two variables, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; without them it points at a local stack. They can also go into a `.env` file next to it, which Git ignores.
+
+```bash
+SUPABASE_URL=https://<project>.supabase.co \
+SUPABASE_PUBLISHABLE_KEY=<publishable key> \
+docker compose up --build --detach --wait
+```
+
+The container serves plain HTTP on port 8080. Put a reverse proxy with HTTPS in front of it, and do not open port 8080 to the internet.
+
+### Check the result
+
+From any machine with a copy of this repository, Node 22 and Chrome or Chromium (`CHROME_BIN`):
+
+```bash
+bash scripts/smoke.sh https://<your domain>
+```
+
+Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, and that sign-up is closed.
+
 ## Database
 
 With the local stack running:

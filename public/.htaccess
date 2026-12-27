@@ -1,0 +1,24 @@
+# The portal on an Apache web host, at the root of a domain. Needs mod_rewrite and, for the
+# headers, mod_headers. deploy/nginx/default.conf.template does the same in the Docker image.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Existing files and folders are served as they are.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  # A missing file is missing. Every other address is a page of the app.
+  RewriteRule \.(?:js|css|map|json|woff2?|svg|ico|txt)$ - [R=404,L]
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Content-Security-Policy "frame-ancestors 'none'"
+
+  # A new build or new backend values must arrive at once.
+  <FilesMatch "^(index\.html|config\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
