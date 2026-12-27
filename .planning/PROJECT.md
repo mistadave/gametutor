@@ -12,24 +12,23 @@ For any game in the catalogue, a visitor quickly finds the tutorial links the gr
 
 ### Validated
 
-Inferred from the existing code (runs on mock data only):
-
-- ✓ Games are listed on a home page — existing
-- ✓ Games can be filtered by name — existing
-- ✓ A game has a detail page showing platform and genre — existing
-- ✓ Unknown routes show a not-found page — existing
+- ✓ The whole interface has a gaming-inspired visual design — Phase 1
+- ✓ Games are displayed as designed tiles with name, genre and platforms — Phase 1
+- ✓ Anyone can browse games without an account — Phase 1 (links follow in Phase 3)
+- ✓ Games can be filtered by name, platform and genre, and the filtered view can be shared as a link — Phase 1
+- ✓ A game has its own page with platforms, genre and a link to Wikidata — Phase 1
+- ✓ Unknown addresses show a not-found page — Phase 1
 
 ### Active
 
-- [ ] The whole interface has a gaming-inspired visual design
-- [ ] Games are displayed as designed tiles with name, genre and platforms
 - [ ] A game's page lists its real tutorial links, best-voted first
-- [ ] Anyone can browse games and links without an account
+- [ ] The portal is reachable at a public web address (Phase 7, at a time the user picks)
+- [ ] Anyone can browse links without an account
 - [ ] Accounts are available only through a personal invite link created by the admin
 - [ ] Members act under a pseudonym; anonymous posting is impossible
 - [ ] Members can add a link with URL, title, type, tags, short description and language
 - [ ] Links can be filtered by type and language
-- [ ] Games can be filtered by platform and genre, and sorted by popular and trending
+- [ ] Games can be sorted by popular and trending
 - [ ] Members can edit and delete their own links
 - [ ] Members can upvote links
 - [ ] Members can report broken or unsuitable links to the admin
@@ -94,12 +93,13 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | — Pending |
 | Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
 | Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
-| Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | — Pending |
-| Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | — Pending |
+| Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | ✓ Good (Phase 1) |
+| Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | ✓ Good (Phase 1) |
 | Accept pauses of the free Supabase project | No cost or extra job; the portal shows a clear message | — Pending |
 | Supabase as backend | Database, login and access rules as a ready service | — Pending |
-| Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | — Pending |
-| Modular app with reusable UI components | Requested by the user; later phases build on the same parts instead of repeating them | — Pending |
+| Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | ✓ Good (Phase 1) |
+| Modular app with reusable UI components | Requested by the user; later phases build on the same parts instead of repeating them | ✓ Good (Phase 1) |
+| Public release as its own Phase 7 | The user tests locally for now and publishes at a time of their choice; invites to real friends need it | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
 | Vertical MVP phases | Each phase delivers something usable | — Pending |
 | Comments deferred to v2 | Finish the core loop first | — Pending |
@@ -122,4 +122,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-27 after adding the modularity constraint*
+*Last updated: 2026-12-27 after Phase 1*

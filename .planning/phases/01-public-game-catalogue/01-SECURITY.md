@@ -1,7 +1,7 @@
 ---
 phase: "01"
 slug: "public-game-catalogue"
-status: draft
+status: verified
 # threats_open = count of OPEN threats at or above workflow.security_block_on severity (the blocking gate)
 threats_open: 0
 asvs_level: 1
@@ -14,7 +14,7 @@ created: "2026-12-27"
 
 Audited at commit `54322dd`, ASVS level 1, `block_on: high`. The register comes from the `<threat_model>` blocks of plans 01-01 to 01-11. T-01-21 to T-01-26 belong to plan 07-01 (Phase 7) and are not covered here.
 
-**Result:** 28 threats, 25 closed, 3 open. The 3 open ones are low severity and do not block. Each is declared `accept`, its rationale holds in the code, and only the user's acceptance is missing.
+**Result:** 28 threats, 28 closed. The audit left 3 low ones open that only lacked the user's acceptance; the user accepted them on 2026-12-27 (see Accepted Risks Log).
 
 ---
 
@@ -47,15 +47,15 @@ Audited at commit `54322dd`, ASVS level 1, `block_on: high`. The register comes 
 | T-01-05 | Elevation of privilege | Database functions callable by everyone | medium | mitigate | `alter default privileges ... revoke execute on functions from public` (migration `:4`), together with `auto_expose_new_tables: false`. See note 1 | closed |
 | T-01-06 | Information disclosure | Fonts, icons, scripts and favicon | medium | mitigate | Fonts bundled (`angular.json:43-45`), icons and favicon in the app, foreign-host check in `scripts/render.mjs:60-63`. Live: all four kinds of page on nginx and Apache, no foreign host | closed |
 | T-01-07 | Tampering | Icon markup | medium | mitigate | `[attr.d]` binding (`src/app/shared/ui/icon/icon.component.ts:20`); all 24 paths in `icons.ts` hold path data only; no sanitizer bypass in `src/` | closed |
-| T-01-08 | Tampering | Footer link opening another site | low | accept | Rationale holds: plain link without `target` (`src/app/app.component.html:15`). Not yet accepted by the user | open — below high threshold (non-blocking) |
+| T-01-08 | Tampering | Footer link opening another site | low | accept | Rationale holds: plain link without `target` (`src/app/app.component.html:15`). Accepted by the user on 2026-12-27 | closed |
 | T-01-09 | Information disclosure | Technical error details on the page | low | mitigate | Fixed copy (`catalogue-page.component.html:5-9`, `game-page.component.html:21-25`); details only through `console.error` (`catalogue-page.component.ts:74-79`, `game-page.component.ts:48-53`) | closed |
 | T-01-10 | Denial of service | Slow or paused backend blocks the page | medium | mitigate | One 10 second signal for settings and query, `.retry(false)` (`src/app/catalogue/data/games.api.ts:7-10,18-24`) | closed |
-| T-01-11 | Denial of service | Repeated reloads by one visitor | low | accept | Rationale holds: the loading state replaces the button (`catalogue-page.component.html:2`, `game-page.component.html:18`). Not yet accepted by the user | open — below high threshold (non-blocking) |
+| T-01-11 | Denial of service | Repeated reloads by one visitor | low | accept | Rationale holds: the loading state replaces the button (`catalogue-page.component.html:2`, `game-page.component.html:18`). Accepted by the user on 2026-12-27 | closed |
 | T-01-12 | Tampering | Game names and genres in the tile | medium | mitigate | Interpolation only (`game-tile.component.html:9,11`); colour and symbol from the fixed map with fallback (`src/app/catalogue/model/genres.ts:15-42`) | closed |
 | T-01-13 | Denial of service | Very long name breaks the layout | low | mitigate | Limit of 200 characters (migration `:18`); `overflow-wrap: anywhere` in tile (`game-tile.component.scss:18`) and header (`game-header.component.scss:17`). See note 2 | closed |
 | T-01-14 | Tampering | `genre` and `platform` parameters | medium | mitigate | `readFilter` keeps only values of the generated `Constants` lists (`src/app/catalogue/model/filter-games.ts:56-62`) | closed |
 | T-01-15 | Tampering | `q` parameter as script injection | medium | mitigate | Bound as input value (`catalogue-page.component.html:19`, `input-field.component.ts:16`), compared with `includes` (`filter-games.ts:32`); no HTML binding, no pattern built from it | closed |
-| T-01-16 | Information disclosure | Search text in the address | low | accept | Rationale holds: only the typed text is stored (`filter-games.ts:65-69`), without history entries (`catalogue-page.component.ts:87`); the referrer policy keeps it from other sites. Not yet accepted by the user | open — below high threshold (non-blocking) |
+| T-01-16 | Information disclosure | Search text in the address | low | accept | Rationale holds: only the typed text is stored (`filter-games.ts:65-69`), without history entries (`catalogue-page.component.ts:87`); the referrer policy keeps it from other sites. Accepted by the user on 2026-12-27 | closed |
 | T-01-17 | Tampering | Wikidata link | medium | mitigate | Fixed base and `encodeURIComponent` (`game-header.component.ts:28-31`); constraint `games_wikidata_id` (migration `:27`); no sanitizer bypass | closed |
 | T-01-18 | Tampering | Opened tab controls the portal tab | low | mitigate | `rel="noopener noreferrer"` on the only link with `target="_blank"` (`game-header.component.html:15`) | closed |
 | T-01-19 | Spoofing | Portal embedded in a foreign page | low | mitigate | `frame-ancestors 'none'` in `deploy/nginx/default.conf.template:9,16,25` and `public/.htaccess:18`; checked by `scripts/smoke.sh:52-61`. Live: sent by both hosts | closed |
@@ -96,16 +96,9 @@ No summary has a "Threat Flags" section. One known limit has no threat ID:
 
 | Risk ID | Threat Ref | Rationale | Accepted By | Date |
 |---------|------------|-----------|-------------|------|
-
-No accepted risks. The files hold no record of an acceptance by the user, and the audit does not accept risks on the user's behalf.
-
-**Proposed by the plans, waiting for the user.** On acceptance, move the row into the table above and set the threat to closed.
-
-| Threat Ref | Proposed In | Rationale |
-|------------|-------------|-----------|
-| T-01-08 | 01-06-PLAN.md | Plain link in the same tab to wikidata.org, no `target`, so no opener exists |
-| T-01-11 | 01-10-PLAN.md | The button is gone while a request runs; the platform limits requests, and the audience is a small group |
-| T-01-16 | 01-10-PLAN.md | Intended so that views can be shared; it contains game names, no personal data |
+| AR-01-01 | T-01-08 | Plain link in the same tab to wikidata.org, no `target`, so no opener exists | David Stäheli | 2026-12-27 |
+| AR-01-02 | T-01-11 | The button is gone while a request runs; the platform limits requests, and the audience is a small group | David Stäheli | 2026-12-27 |
+| AR-01-03 | T-01-16 | Intended so that views can be shared; it contains game names, no personal data | David Stäheli | 2026-12-27 |
 
 *Accepted risks do not resurface in future audit runs.*
 
@@ -124,8 +117,8 @@ Checks run in this audit, against local addresses only: `scripts/smoke.sh` on ht
 ## Sign-Off
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
-- [ ] Accepted risks documented in Accepted Risks Log
+- [x] Accepted risks documented in Accepted Risks Log
 - [x] `threats_open: 0` confirmed
-- [ ] `status: verified` set in frontmatter
+- [x] `status: verified` set in frontmatter
 
-**Approval:** pending
+**Approval:** 2026-12-27

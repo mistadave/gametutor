@@ -16,7 +16,7 @@ The app is modular in every phase. Phase 1 creates the shared UI components and 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design
+- [x] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design (completed 2026-12-27)
 - [ ] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym
 - [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
 - [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
@@ -38,7 +38,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
   6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
-**Plans:** 11/11 plans executed
+**Plans:** 11/11 plans complete
 
 Plans:
 **Wave 1**
@@ -151,7 +151,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Public Game Catalogue | 11/11 | In Progress | - |
+| 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
 | 2. Members by Invitation | 0/TBD | Not started | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |

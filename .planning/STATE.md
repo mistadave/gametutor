@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 01
-current_phase_name: Public Game Catalogue
-status: verifying
-stopped_at: Completed 01-11-PLAN.md
-last_updated: "2026-12-27T19:15:46.261Z"
+current_phase: 2
+current_phase_name: Members by Invitation
+status: planning
+stopped_at: Phase 01 complete, ready to plan Phase 2
+last_updated: "2026-12-27T19:41:37.948Z"
 last_activity: 2026-12-27
-last_activity_desc: Phase 01 execution started
-state_head: ef1dcfab42acdcd20da9279f8f5c39ec119cfeb9
+last_activity_desc: Phase 01 complete, transitioned to Phase 2
+state_head: 399ac799d9a275de66031183c57f173bc53ee75a
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 12
   completed_plans: 11
-  percent: 0
+  percent: 14
 ---
 
 # Project State
@@ -23,21 +23,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-27)
 
 **Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
-**Current focus:** Phase 01 — Public Game Catalogue
+**Current focus:** Phase 02 — Members by Invitation
 
 ## Current Position
 
-Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 11 of 11
-Status: Phase complete — ready for verification
-Last activity: 2026-12-27 — Phase 01 execution started
+Phase: 2 — Members by Invitation
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-27 — Phase 01 complete, transitioned to Phase 2
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 14%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
+- Total plans completed: 11
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -45,7 +45,7 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01 | 11 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -111,7 +111,6 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: Visual style (colours, genre, fonts) is open; decide with the user in `/gsd-ui-phase 1`
 - [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
 - [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
 - [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
@@ -130,5 +129,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-27T19:15:46.215Z
-Stopped at: Phase 1 executed and verified locally, 3 human checks open. Next: /gsd-verify-work 1
+Stopped at: Phase 01 complete, ready to plan Phase 2
 Resume file: .planning/phases/01-public-game-catalogue/01-UAT.md
