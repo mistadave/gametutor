@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { GamesApi } from '../../data/games.api';
 import { EXAMPLE_GAMES, FakeGamesApi } from '../../data/games.testing';
+import type { Game } from '../../model/game';
 import { CataloguePageComponent } from './catalogue-page.component';
 
 describe('CataloguePageComponent', () => {
@@ -11,7 +13,10 @@ describe('CataloguePageComponent', () => {
   beforeEach(() => {
     api = new FakeGamesApi();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: GamesApi, useValue: api }],
+      providers: [
+        provideRouter([{ path: 'games', component: CataloguePageComponent }]),
+        { provide: GamesApi, useValue: api },
+      ],
     });
   });
 
@@ -173,6 +178,174 @@ describe('CataloguePageComponent', () => {
       expect(message(page)).toBeNull();
       expect(page.querySelectorAll('app-game-tile').length).toBe(EXAMPLE_GAMES.length);
       expect(api.calls).toBe(2);
+    });
+  });
+
+  describe('search and address', () => {
+    /** Fifteen games, three of them with "ring" in the name. */
+    const FIFTEEN: Game[] = Array.from({ length: 15 }, (_, i) => ({
+      ...EXAMPLE_GAMES[2],
+      slug: `game-${i}`,
+      name: i < 3 ? `Ring ${i}` : `Game ${i}`,
+    }));
+
+    async function visit(url = '/games') {
+      const harness = await RouterTestingHarness.create(url);
+      const router = TestBed.inject(Router);
+      const settle = async () => {
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+      };
+      await settle();
+      const page = harness.routeNativeElement as HTMLElement;
+
+      const input = () => page.querySelector('input') as HTMLInputElement;
+      const type = async (text: string) => {
+        input().value = text;
+        input().dispatchEvent(new Event('input'));
+        await settle();
+      };
+      const names = () => [...page.querySelectorAll('app-game-tile h2')].map((h2) => h2.textContent);
+      const count = () => page.querySelector('[aria-live="polite"]')?.textContent?.trim();
+      const clearButtons = () =>
+        [...page.querySelectorAll('button')].filter((b) => b.textContent?.trim() === 'Clear filters');
+      const query = () => router.parseUrl(router.url).queryParams;
+
+      return { page, router, settle, input, type, names, count, clearButtons, query };
+    }
+
+    it('offers a labelled search field with the search symbol once the games are there', async () => {
+      const { page, input } = await visit();
+
+      expect(page.querySelector('label')?.textContent?.trim()).toBe('Search games');
+      expect(input().type).toBe('search');
+      expect(input().placeholder).toBe('Game name');
+      expect(input().value).toBe('');
+      expect(page.querySelector('app-input-field app-icon')).not.toBeNull();
+    });
+
+    it('offers no search while there is nothing to search', async () => {
+      api.answer([]);
+      const { page } = await visit('/games?q=zelda');
+
+      expect(page.querySelector('input')).toBeNull();
+      expect(page.querySelector('[aria-live]')).toBeNull();
+      expect(page.querySelector('app-status-message h2')?.textContent).toBe('No games yet');
+    });
+
+    it('narrows the tiles while typing and writes the text into the address', async () => {
+      const { router, type, names } = await visit();
+      const navigate = spyOn(router, 'navigate').and.callThrough();
+
+      await type('d');
+      expect(names()).toEqual(["Baldur's Gate 3", 'Doom', 'Doom', 'The Legend of Zelda: Breath of the Wild']);
+      await type('doo');
+      expect(names()).toEqual(['Doom', 'Doom']);
+      expect(router.url).toBe('/games?q=doo');
+      expect(navigate.calls.mostRecent().args[1]).toEqual(
+        jasmine.objectContaining({ replaceUrl: true, scroll: 'manual' }),
+      );
+    });
+
+    it('removes q from the address when the field is emptied', async () => {
+      const { router, type, names } = await visit('/games?q=doo');
+
+      await type('');
+
+      expect(router.url).toBe('/games');
+      expect(names().length).toBe(EXAMPLE_GAMES.length);
+    });
+
+    it('keeps the spaces of what is typed', async () => {
+      const { type, input, query } = await visit();
+
+      await type('age of ');
+
+      expect(query()['q']).toBe('age of ');
+      expect(input().value).toBe('age of ');
+    });
+
+    it('shows the text and the matching tiles of a shared address', async () => {
+      const { input, names } = await visit('/games?q=zelda');
+
+      expect(input().value).toBe('zelda');
+      expect(names()).toEqual(['The Legend of Zelda: Breath of the Wild']);
+    });
+
+    it('shows a search text from the address only as text', async () => {
+      const text = '<img src=x>';
+      const { page, input } = await visit(`/games?q=${encodeURIComponent(text)}`);
+
+      expect(input().value).toBe(text);
+      expect(page.querySelector('img')).toBeNull();
+    });
+
+    it('leaves the focus in the search field while typing', async () => {
+      const { input, type } = await visit();
+      input().focus();
+
+      await type('d');
+      await type('do');
+
+      expect(document.activeElement).toBe(input());
+    });
+
+    it('counts the games, and says of how many while something is active', async () => {
+      api.answer(FIFTEEN);
+      const { type, count, clearButtons } = await visit();
+
+      expect(count()).toBe('15 games');
+      expect(clearButtons().length).toBe(0);
+      await type('   ');
+      expect(count()).toBe('15 games');
+      expect(clearButtons().length).toBe(0);
+      await type('ring');
+      expect(count()).toBe('3 of 15 games');
+      expect(clearButtons().length).toBe(1);
+      expect(clearButtons()[0].classList).not.toContain('primary');
+      await type('game');
+      expect(count()).toBe('12 of 15 games');
+    });
+
+    it('counts a single game in the singular', async () => {
+      api.answer(EXAMPLE_GAMES.slice(0, 1));
+      const { count } = await visit();
+
+      expect(count()).toBe('1 game');
+    });
+
+    it('says that nothing was found and brings all games back with Clear filters', async () => {
+      const { page, router, type, names, count, clearButtons, settle } = await visit();
+
+      await type('nothing like this');
+
+      const box = page.querySelector('app-status-message') as HTMLElement;
+      expect(box.getAttribute('role')).toBe('status');
+      expect(box.querySelector('h2')?.textContent).toBe('No games found');
+      expect(box.querySelector('p')?.textContent).toBe('No game matches your search and filters.');
+      expect(page.querySelector('ul')).toBeNull();
+      expect(count()).toBe(`0 of ${EXAMPLE_GAMES.length} games`);
+
+      const button = box.querySelector('button') as HTMLButtonElement;
+      expect(button.textContent?.trim()).toBe('Clear filters');
+      expect(button.classList).toContain('primary');
+      button.click();
+      await settle();
+
+      expect(router.url).toBe('/games');
+      expect(names().length).toBe(EXAMPLE_GAMES.length);
+      expect(clearButtons().length).toBe(0);
+    });
+
+    it('moves the focus to the search field when Clear filters takes its own button away', async () => {
+      const { input, clearButtons, settle } = await visit('/games?q=doo');
+      clearButtons()[0].focus();
+
+      clearButtons()[0].click();
+      await settle();
+
+      expect(document.activeElement).toBe(input());
+      expect(input().value).toBe('');
     });
   });
 });
