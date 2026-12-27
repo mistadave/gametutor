@@ -50,6 +50,7 @@ export class CataloguePageComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly search = viewChild<InputFieldComponent, ElementRef<HTMLElement>>(
     InputFieldComponent,
     { read: ElementRef },
@@ -90,16 +91,35 @@ export class CataloguePageComponent {
   }
 
   protected toggleGenre(value: string): void {
+    this.keepFocus(offeredGenres(this.loaded(), { ...this.filter(), genres: [] }), value);
     this.change({ genres: toggle(Constants.public.Enums.genre, this.filter().genres, value) });
   }
 
   protected togglePlatform(value: string): void {
+    this.keepFocus(offeredPlatforms(this.loaded(), { ...this.filter(), platforms: [] }), value);
     this.change({ platforms: toggle(Constants.public.Enums.platform, this.filter().platforms, value) });
   }
 
   protected clearFilters(): void {
     this.change({ q: '', genres: [], platforms: [] });
     // The pressed button disappears with the filters, so the focus would be lost.
+    this.focusSearch();
+  }
+
+  protected reload(): void {
+    // The pressed button disappears with the error box. The heading stays in every state.
+    this.heading().nativeElement.focus({ preventScroll: true });
+    this.games.reload();
+  }
+
+  /** A value that no game has is offered only while selected, so releasing it removes its button. */
+  private keepFocus(ofTheGames: readonly { value: string }[], pressed: string): void {
+    if (!ofTheGames.some((option) => option.value === pressed)) {
+      this.focusSearch();
+    }
+  }
+
+  private focusSearch(): void {
     this.search()?.nativeElement.querySelector('input')?.focus({ preventScroll: true });
   }
 }

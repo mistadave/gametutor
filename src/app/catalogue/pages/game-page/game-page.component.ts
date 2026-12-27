@@ -1,5 +1,14 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,6 +32,11 @@ export class GamePageComponent {
   private readonly location = inject(Location);
   protected readonly games = inject(GameStore).games;
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  /** The button "Back to games", or the link of the same name if there is no such game. */
+  private readonly wayBack = viewChild<string, ElementRef<HTMLElement>>('wayBack', {
+    read: ElementRef,
+  });
+  private reloaded = false;
 
   /**
    * The game of the address; null if the loaded games have none, undefined while there are no games.
@@ -38,6 +52,13 @@ export class GamePageComponent {
   });
 
   constructor() {
+    // A reload can end in "Game not found": the focused button then gives way to the link.
+    afterRenderEffect(() => {
+      const wayBack = this.wayBack()?.nativeElement;
+      if (this.reloaded && document.activeElement === document.body) {
+        wayBack?.focus({ preventScroll: true });
+      }
+    });
     const title = inject(Title);
     // The route has no title of its own: only the page knows the name.
     effect(() => {
@@ -51,6 +72,13 @@ export class GamePageComponent {
         console.error(error);
       }
     });
+  }
+
+  protected reload(): void {
+    // The pressed button disappears with the error box. The way back stays.
+    this.reloaded = true;
+    this.wayBack()?.nativeElement.focus({ preventScroll: true });
+    this.games.reload();
   }
 
   protected back(): void {

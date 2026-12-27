@@ -163,6 +163,36 @@ describe('GamePageComponent', () => {
       expect(heading(harness)).toBe('Celeste');
       expect(api.calls).toBe(2);
     });
+
+    it('moves the focus to "Back to games" when "Reload game" takes its own button away', async () => {
+      const harness = await open('/games/celeste');
+      api.answer(EXAMPLE_GAMES);
+      const reload = control(harness, 'Reload game');
+      reload?.focus();
+
+      reload?.click();
+      harness.detectChanges();
+
+      expect(document.activeElement).toBe(control(harness, 'Back to games')!);
+
+      await settle(harness);
+
+      expect(document.activeElement).toBe(control(harness, 'Back to games')!);
+    });
+
+    it('keeps the focus on the way back when the reload finds no such game', async () => {
+      const harness = await open('/games/no-such-game');
+      api.answer(EXAMPLE_GAMES);
+      const reload = control(harness, 'Reload game');
+      reload?.focus();
+
+      reload?.click();
+      harness.detectChanges();
+      await settle(harness);
+
+      expect(heading(harness)).toBe('Game not found');
+      expect(document.activeElement).toBe(control(harness, 'Back to games')!);
+    });
   });
 
   describe('for an address without a game', () => {
@@ -185,6 +215,12 @@ describe('GamePageComponent', () => {
         expect(links[0]?.classList).toContain('primary');
       });
     }
+
+    it('leaves the focus alone on a direct visit', async () => {
+      await open('/games/no-such-game');
+
+      expect(document.activeElement).toBe(document.body);
+    });
 
     it('says the same when the catalogue is empty', async () => {
       api.answer([]);

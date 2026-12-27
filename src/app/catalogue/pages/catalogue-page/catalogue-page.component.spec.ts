@@ -179,6 +179,25 @@ describe('CataloguePageComponent', () => {
       expect(page.querySelectorAll('app-game-tile').length).toBe(EXAMPLE_GAMES.length);
       expect(api.calls).toBe(2);
     });
+
+    it('moves the focus to the heading when Reload games takes its own button away', async () => {
+      spyOn(console, 'error');
+      api.fail();
+      const { fixture, page, settle } = open();
+      await settle();
+      const button = page.querySelector('button') as HTMLButtonElement;
+      button.focus();
+
+      api.answer(EXAMPLE_GAMES);
+      button.click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(page.querySelector('h1'));
+
+      await settle();
+
+      expect(document.activeElement).toBe(page.querySelector('h1'));
+    });
   });
 
   describe('search and address', () => {
@@ -473,6 +492,23 @@ describe('CataloguePageComponent', () => {
       );
       expect(document.activeElement).toBe(rpg);
     });
+
+    for (const [url, name] of [
+      ['/games?genre=puzzle', 'Puzzle'],
+      ['/games?platform=mobile', 'Mobile'],
+    ]) {
+      it(`moves the focus to the search field when releasing "${name}" takes its button away`, async () => {
+        // No game is a puzzle, and the only game left has no mobile version.
+        api.answer(EXAMPLE_GAMES.slice(0, 1));
+        const { button, press, page } = await visit(url);
+        button(name).focus();
+
+        await press(name);
+
+        expect(button(name)).toBeUndefined();
+        expect(document.activeElement).toBe(page.querySelector('input'));
+      });
+    }
 
     it('shows the pressed buttons and tiles of a shared address', async () => {
       const { pressed, slugs } = await visit('/games?genre=rpg&genre=shooter&platform=pc');
