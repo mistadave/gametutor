@@ -99,12 +99,14 @@ else
   fail "the backend address is missing or a loopback address although the portal is not on one"
 fi
 
-request "$base/smoke-missing-file.js"
-if [ "$status" = 404 ]; then
-  pass "a missing script answers 404"
-else
-  fail "a missing script answers $status instead of 404"
-fi
+for kind in js:script json:'JSON file'; do
+  request "$base/smoke-missing-file.${kind%%:*}"
+  if [ "$status" = 404 ]; then
+    pass "a missing ${kind#*:} answers 404"
+  else
+    fail "a missing ${kind#*:} answers $status instead of 404"
+  fi
+done
 
 # 404 from nginx, 403 from Apache.
 request "$base/.htaccess"

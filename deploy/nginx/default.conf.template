@@ -16,7 +16,7 @@ server {
         add_header Content-Security-Policy "frame-ancestors 'none'" always;
         return 200 '{"supabaseUrl":"${SUPABASE_URL}","supabasePublishableKey":"${SUPABASE_PUBLISHABLE_KEY}"}';
     }
-    location ~* \.(?:js|css|map|woff2?|svg|ico|txt)$ { try_files $uri =404; }
+    location ~* \.(?:js|css|map|json|woff2?|svg|ico|txt)$ { try_files $uri =404; }
     location = /.htaccess { return 404; }
     location / {
         add_header Cache-Control "no-cache";
