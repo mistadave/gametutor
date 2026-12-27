@@ -1,0 +1,120 @@
+# Roadmap: Gametutor
+
+## Overview
+
+Gametutor starts as a small Angular app on mock data. Phase 1 puts a real game catalogue online at a public address, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from IGDB. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals.
+
+Each phase delivers something people can use, from database to screen. Permissions are enforced in the database in the same phase as the feature they protect. Admin tools ship with the feature they serve: link removal comes with links, proposal approval with proposals.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games online, in the new gaming design
+- [ ] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym
+- [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
+- [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
+- [ ] **Phase 5: Game Proposals** - Members propose missing games from IGDB and the admin decides
+- [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
+
+## Phase Details
+
+### Phase 1: Public Game Catalogue
+**Goal:** As a visitor, I want to browse, search and open the group's games online, so that I can find the game I need help with.
+**Mode:** mvp
+**Depends on**: Nothing (first phase)
+**Requirements**: UI-01, CAT-01, CAT-02, CAT-04, CAT-07, PRP-05, REL-01
+**Success Criteria** (what must be TRUE):
+  1. Visitor can open the portal at a public web address, without an account, and see the approved games as tiles with name and cover, or a placeholder where there is no cover
+  2. Visitor can narrow the tiles by name, platform and genre
+  3. Visitor can open a game's page showing its cover, platforms and genre, and the same page opens again on reload or from a shared direct link
+  4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
+  5. Visitor sees IGDB credited as the data source and can follow a link from a game's page to that game on IGDB
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 2: Members by Invitation
+**Goal:** As a friend of the group, I want to join through a personal invite, so that I can take part under my own pseudonym.
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: ACC-01, ACC-02, ACC-03, ACC-04, ACC-05, ACC-06, MOD-01, REL-02, REL-03
+**Success Criteria** (what must be TRUE):
+  1. Admin can create an invite link for an email address and copy it; the invitee opens it, sets a password and an unused pseudonym, and is signed in. Without an invite nobody can get an account
+  2. Member is still signed in after closing and reopening the browser, can sign out, and can set a new password through a recovery link the admin created
+  3. Visitor can read the user guidelines and the privacy notice without an account, and a new member is asked to accept the guidelines before contributing
+  4. Admin can see the member list and suspend or reinstate a member; a suspended member can still browse and sees that they cannot contribute
+  5. Admin can restore a backup and find the games and member accounts as they were, with members able to sign in
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Tutorial Links
+**Goal:** As a member, I want to add and manage tutorial links for a game, so that everyone can find useful material about it.
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: LNK-01, LNK-02, LNK-03, LNK-04, LNK-05, LNK-06, LNK-07, LNK-08, LNK-09, LNK-10, CAT-03, MOD-04
+**Success Criteria** (what must be TRUE):
+  1. Member can add a link with URL, title, type and language, plus optional tags and description; a YouTube title is filled in and can be changed. Visitors then see the link with all its details and the member's pseudonym, and the game's tile counts it
+  2. An address that is not http or https is rejected, and a URL already listed for that game leads to the existing link. Visitors, suspended members and members who have not accepted the guidelines cannot add links
+  3. Visitor can filter a game's links by type and by language
+  4. Member can see all their own links on "My links", edit everything except the URL, and delete them; they cannot change anyone else's links
+  5. Admin can remove any link with a reason and restore it; a removed link disappears for visitors, and its author sees the reason on "My links"
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 4: Upvotes and Ranking
+**Goal:** As a member, I want to upvote the links that helped me, so that the most useful ones come first for everyone.
+**Mode:** mvp
+**Depends on**: Phase 3
+**Requirements**: VOT-01, VOT-02, VOT-03, CAT-05, CAT-06, ACC-07
+**Success Criteria** (what must be TRUE):
+  1. Member can upvote a link once and take the upvote back, and everyone sees the new count; members cannot upvote their own links
+  2. Visitor sees a game's links sorted by upvotes, with the newest first on ties
+  3. Visitor can sort games by popular (total upvotes on their links) and by trending (recent upvotes and new links)
+  4. After a member's account is deleted, their links are still listed as posted by "former member", and their upvotes no longer count
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 5: Game Proposals
+**Goal:** As a member, I want to find a missing game and propose it, so that the group can collect tutorials for it.
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: PRP-01, PRP-02, PRP-03, PRP-04
+**Success Criteria** (what must be TRUE):
+  1. Member can search IGDB for a missing game and propose it; name, cover, genre and platforms are taken over without typing
+  2. Member sees in the search results when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
+  3. Admin can approve a proposal, and only then does the game appear in the public catalogue, or reject it, which requires a reason
+  4. Member can see the status of each of their proposals, including the reason for a rejection
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 6: Reports and Admin Queue
+**Goal:** As a member, I want to report bad links to the admin, so that the portal stays useful and follows our guidelines.
+**Mode:** mvp
+**Depends on**: Phase 3, Phase 5
+**Requirements**: MOD-02, MOD-03, MOD-05, MOD-06, CAT-08
+**Success Criteria** (what must be TRUE):
+  1. Member can report a link by choosing a reason (broken, wrong game, spam, breaks guidelines, other) and adding an optional note
+  2. Admin sees open reports and pending proposals in one place, with a count that goes down as they are handled
+  3. Admin can settle a report from there by removing the link with a reason or by dismissing the report
+  4. Admin gets a message in the chosen chat channel when a new report or proposal comes in
+  5. Admin can hide a game, which removes it from the public catalogue, and make it visible again with all its links intact
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Public Game Catalogue | 0/TBD | Not started | - |
+| 2. Members by Invitation | 0/TBD | Not started | - |
+| 3. Tutorial Links | 0/TBD | Not started | - |
+| 4. Upvotes and Ranking | 0/TBD | Not started | - |
+| 5. Game Proposals | 0/TBD | Not started | - |
+| 6. Reports and Admin Queue | 0/TBD | Not started | - |

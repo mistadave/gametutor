@@ -66,6 +66,10 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **MOD-05**: Admin can dismiss a report
 - [ ] **MOD-06**: Admin is notified in a chat channel of a new report or proposal
 
+### Design
+
+- [ ] **UI-01**: Visitor sees a consistent gaming-inspired visual design on every page
+
 ### Release
 
 - [ ] **REL-01**: Visitor can use the portal at a public web address, including opening direct links to a game page
@@ -107,12 +111,55 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| ACC-01 | Phase 2 | Pending |
+| ACC-02 | Phase 2 | Pending |
+| ACC-03 | Phase 2 | Pending |
+| ACC-04 | Phase 2 | Pending |
+| ACC-05 | Phase 2 | Pending |
+| ACC-06 | Phase 2 | Pending |
+| ACC-07 | Phase 4 | Pending |
+| CAT-01 | Phase 1 | Pending |
+| CAT-02 | Phase 1 | Pending |
+| CAT-03 | Phase 3 | Pending |
+| CAT-04 | Phase 1 | Pending |
+| CAT-05 | Phase 4 | Pending |
+| CAT-06 | Phase 4 | Pending |
+| CAT-07 | Phase 1 | Pending |
+| CAT-08 | Phase 6 | Pending |
+| LNK-01 | Phase 3 | Pending |
+| LNK-02 | Phase 3 | Pending |
+| LNK-03 | Phase 3 | Pending |
+| LNK-04 | Phase 3 | Pending |
+| LNK-05 | Phase 3 | Pending |
+| LNK-06 | Phase 3 | Pending |
+| LNK-07 | Phase 3 | Pending |
+| LNK-08 | Phase 3 | Pending |
+| LNK-09 | Phase 3 | Pending |
+| LNK-10 | Phase 3 | Pending |
+| VOT-01 | Phase 4 | Pending |
+| VOT-02 | Phase 4 | Pending |
+| VOT-03 | Phase 4 | Pending |
+| PRP-01 | Phase 5 | Pending |
+| PRP-02 | Phase 5 | Pending |
+| PRP-03 | Phase 5 | Pending |
+| PRP-04 | Phase 5 | Pending |
+| PRP-05 | Phase 1 | Pending |
+| MOD-01 | Phase 2 | Pending |
+| MOD-02 | Phase 6 | Pending |
+| MOD-03 | Phase 6 | Pending |
+| MOD-04 | Phase 3 | Pending |
+| MOD-05 | Phase 6 | Pending |
+| MOD-06 | Phase 6 | Pending |
+| UI-01 | Phase 1 | Pending |
+| REL-01 | Phase 1 | Pending |
+| REL-02 | Phase 2 | Pending |
+| REL-03 | Phase 2 | Pending |
 
 **Coverage:**
-- v1 requirements: 42 total
-- Mapped to phases: 0
-- Unmapped: 42 ⚠️
+- v1 requirements: 43 total
+- Mapped to phases: 43
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-27*
-*Last updated: 2026-12-27 after initial definition*
+*Last updated: 2026-12-27 after roadmap creation*
