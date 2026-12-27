@@ -8,7 +8,8 @@ export type AccountProblem =
   | 'passwordLong'
   | 'passwordWeak'
   | 'nameTaken'
-  | 'nameInvalid';
+  | 'nameInvalid'
+  | 'notAllowed';
 
 /** Carries the problem name only: what the server said stays out of the console and the page. */
 export class AccountError extends Error {

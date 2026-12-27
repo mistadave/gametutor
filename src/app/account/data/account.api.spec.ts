@@ -37,19 +37,23 @@ interface Backend {
   myAccount: Answer;
   user: Answer;
   join: Answer;
+  changePseudonym: Answer;
 }
 
 let clients = 0;
 
 /** A real supabase-js client whose requests end in the answers given, so no backend is reached. */
 function setup(answers: Partial<Backend> = {}) {
-  const backend: Backend = { verify: session, token: session, myAccount: account, user, join: joinedNow, ...answers };
+  const backend: Backend = {
+    verify: session, token: session, myAccount: account, user, join: joinedNow, changePseudonym: joinedNow, ...answers,
+  };
   const paths: Record<string, keyof Backend> = {
     '/auth/v1/verify': 'verify',
     '/auth/v1/token': 'token',
     '/auth/v1/user': 'user',
     '/rest/v1/rpc/my_account': 'myAccount',
     '/rest/v1/rpc/join_portal': 'join',
+    '/rest/v1/rpc/change_pseudonym': 'changePseudonym',
   };
   const fetchSpy = jasmine
     .createSpy('fetch')
@@ -86,6 +90,34 @@ async function afterTenSeconds(call: () => Promise<unknown>, fetchSpy: jasmine.S
 }
 
 describe('AccountApi', () => {
+  describe('changePseudonym', () => {
+    it('sends only the normalised pseudonym to the account RPC', async () => {
+      const { api, fetchSpy } = setup();
+      await api.changePseudonym('  E\u0301lodie  ');
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [url, request] = fetchSpy.calls.mostRecent()?.args ?? [];
+      expect(String(url)).toContain('/rest/v1/rpc/change_pseudonym');
+      expect(JSON.parse(String(request?.body ?? '{}'))).toEqual({ p_pseudonym: 'Élodie' });
+    });
+
+    for (const [code, message, status, expected] of [
+      ['42501', 'not_allowed', 403, 'notAllowed'],
+      ['23505', 'pseudonym_taken', 409, 'nameTaken'],
+      ['23514', 'profiles_pseudonym_check', 400, 'nameInvalid'],
+    ] as const) {
+      it(`maps a ${code} response to ${expected}`, async () => {
+        const { api } = setup({ changePseudonym: () => json({ code, message }, status) });
+        await expectAsync(api.changePseudonym('Alex')).toBeRejectedWith(problem(expected));
+      });
+    }
+
+    it('reports a connection problem after ten seconds without an answer', async () => {
+      const { api, fetchSpy } = setup({ changePseudonym: silent });
+      const outcome = await afterTenSeconds(() => api.changePseudonym('Alex'), fetchSpy);
+      expect(outcome).toEqual(problem('unreachable'));
+    });
+  });
+
   describe('signIn', () => {
     it('signs in with the supplied email and password', async () => {
       const { api, fetchSpy } = setup();

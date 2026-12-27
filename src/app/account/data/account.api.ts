@@ -86,6 +86,8 @@ export class AccountApi {
     });
   }
 
+  async changePseudonym(_pseudonym: string): Promise<void> {}
+
   private async run<T>(work: (client: Client) => Promise<T>, useDeadline = false): Promise<T> {
     try {
       const result = this.supabase.getClient(AbortSignal.timeout(10_000)).then(work);
