@@ -21,10 +21,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Catalogue
 
-- [ ] **CAT-01**: Visitor can see all approved games as designed tiles with name, genre and platforms
-- [ ] **CAT-02**: Visitor can search games by name
+- [x] **CAT-01**: Visitor can see all approved games as designed tiles with name, genre and platforms
+- [x] **CAT-02**: Visitor can search games by name
 - [ ] **CAT-03**: Visitor can see on each tile how many links the game has
-- [ ] **CAT-04**: Visitor can filter games by platform and genre
+- [x] **CAT-04**: Visitor can filter games by platform and genre
 - [ ] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
 - [ ] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
 - [ ] **CAT-07**: Visitor can open a game's page showing its name, platforms and genre
@@ -122,10 +122,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ACC-05 | Phase 2 | Pending |
 | ACC-06 | Phase 2 | Pending |
 | ACC-07 | Phase 4 | Pending |
-| CAT-01 | Phase 1 | Pending |
-| CAT-02 | Phase 1 | Pending |
+| CAT-01 | Phase 1 | Complete |
+| CAT-02 | Phase 1 | Complete |
 | CAT-03 | Phase 3 | Pending |
-| CAT-04 | Phase 1 | Pending |
+| CAT-04 | Phase 1 | Complete |
 | CAT-05 | Phase 4 | Pending |
 | CAT-06 | Phase 4 | Pending |
 | CAT-07 | Phase 1 | Pending |
