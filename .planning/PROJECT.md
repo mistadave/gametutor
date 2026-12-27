@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. It is built for friends and a small group: anyone can browse, but accounts are by invitation or admin approval.
+A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. It is built for friends and a small group: anyone can browse, but accounts are by invitation only.
 
 ## Core Value
 
@@ -24,22 +24,27 @@ Inferred from the existing code (runs on mock data only):
 - [ ] Games are displayed as tiles, with cover images
 - [ ] A game's page lists its real tutorial links, best-voted first
 - [ ] Anyone can browse games and links without an account
-- [ ] Accounts are available only by invitation or admin approval
+- [ ] Accounts are available only through a personal invite link created by the admin
 - [ ] Members act under a pseudonym; anonymous posting is impossible
 - [ ] Members can add a link with URL, title, type, tags, short description and language
-- [ ] Links can be filtered by type
+- [ ] Links can be filtered by type and language
+- [ ] Games can be filtered by platform and genre, and sorted by popular and trending
+- [ ] Members can edit and delete their own links
 - [ ] Members can upvote links
 - [ ] Members can report broken or unsuitable links to the admin
 - [ ] Members can propose missing games by searching IGDB, which supplies name, cover, genre and platform
 - [ ] Admin approves or rejects proposed games
 - [ ] Admin can delete posts and links that violate the user guidelines
-- [ ] User guidelines are published in the app, as the basis for moderation
+- [ ] User guidelines are published in the app, as the basis for moderation, and accepted by each member
+- [ ] Admin is notified in a chat channel of new reports and proposals
+
+Full list with IDs: `.planning/REQUIREMENTS.md`
 
 ### Out of Scope
 
 - Comments — deferred to v2; games, links, upvotes and moderation come first
 - Downvotes — upvotes plus reporting cover ranking and bad links with a friendlier tone
-- Open self-registration — the audience is a small group, and invitation keeps spam out
+- Open self-registration or an access request form — the audience is a small group, and invitation keeps spam out
 - Importing a complete game catalogue — only games the group wants are added, which keeps maintenance low
 - Commercial use — the audience is a private group, and free IGDB access is for non-commercial use only
 
@@ -59,9 +64,15 @@ Inferred from the existing code (runs on mock data only):
 - RAWG: free non-commercial plan with 20,000 requests per month; requires an active link to RAWG on every page using its data
 - TheGamesDB: terms could not be read
 
+**Research outcome (2026-12-27, see `.planning/research/SUMMARY.md`):**
+- The IGDB FAQ permits, and prefers, storing its data in our own database. A 24-hour caching clause in the Twitch Developer Services Agreement is not reconciled with this by any official text; we rely on the FAQ
+- IGDB attribution is required. Covers are linked from IGDB, not copied, because re-hosting rights are unconfirmed
+- Supabase's built-in email only reaches project team members, so invite and recovery links are created by the admin and sent by chat
+- Free Supabase projects pause after 7 days of low activity and have no automatic backups
+
 **Open questions:**
-- Does IGDB permit storing its data and covers permanently in our own database, and does it require attribution? Unconfirmed; must be settled before building the integration. Fallback: Wikidata data with covers maintained by the group
-- Exact account flow: invitation, admin approval, or both
+- Where the Angular app is hosted
+- Which chat channel receives admin notifications (Discord assumed)
 
 ## Constraints
 
@@ -76,11 +87,13 @@ Inferred from the existing code (runs on mock data only):
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Build for friends / a small group | Reliable for real use, without the abuse handling a public site needs | — Pending |
-| Public reading, accounts by invitation or approval | Easy to share, keeps spam out | — Pending |
+| Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | — Pending |
 | Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
 | Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
-| IGDB as lookup when proposing a game | Provides covers and metadata with little upkeep; subject to the storage-terms check | — Pending |
+| IGDB as lookup when proposing a game | Provides covers and metadata with little upkeep; storage permitted by the IGDB FAQ | — Pending |
 | Supabase as backend | Database, login and access rules as a ready service | — Pending |
+| Interface in English | Matches the existing app; links carry their own language | — Pending |
+| Vertical MVP phases | Each phase delivers something usable | — Pending |
 | Comments deferred to v2 | Finish the core loop first | — Pending |
 
 ## Evolution
@@ -101,4 +114,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-27 after initialization*
+*Last updated: 2026-12-27 after requirements definition*

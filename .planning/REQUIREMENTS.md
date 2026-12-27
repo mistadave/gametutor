@@ -1,0 +1,118 @@
+# Requirements: Gametutor
+
+**Defined:** 2026-12-27
+**Core Value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
+
+"Visitor" is anyone without an account. "Member" is a signed-in, active account. "Admin" is a member with the admin role.
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### Accounts
+
+- [ ] **ACC-01**: Admin can create a personal invite link for an email address and copy it to send by chat
+- [ ] **ACC-02**: Invitee can accept the invite by setting a password and a unique pseudonym; there is no other way to get an account
+- [ ] **ACC-03**: Invitee must accept the user guidelines before first contributing
+- [ ] **ACC-04**: Member can sign in, stay signed in across browser sessions, and sign out
+- [ ] **ACC-05**: Admin can create a password recovery link for a member, who can then set a new password
+- [ ] **ACC-06**: Admin can see the member list and suspend or reinstate a member; a suspended member can read but not contribute
+- [ ] **ACC-07**: When a member's account is deleted, their links remain, shown as "former member", and their upvotes are removed
+
+### Catalogue
+
+- [ ] **CAT-01**: Visitor can see all approved games as tiles with name and cover, or a placeholder when there is no cover
+- [ ] **CAT-02**: Visitor can search games by name
+- [ ] **CAT-03**: Visitor can see on each tile how many links the game has
+- [ ] **CAT-04**: Visitor can filter games by platform and genre
+- [ ] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
+- [ ] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
+- [ ] **CAT-07**: Visitor can open a game's page showing its cover, platforms and genre
+- [ ] **CAT-08**: Admin can hide a game from the public without losing its links
+
+### Links
+
+- [ ] **LNK-01**: Visitor can see a game's links with title, domain, type, language, tags, description, pseudonym and upvote count
+- [ ] **LNK-02**: Member can add a link to a game with URL, title, type and language, plus optional tags and short description
+- [ ] **LNK-03**: Member gets the title filled in automatically when adding a YouTube link, and can change it
+- [ ] **LNK-04**: Member can only submit http or https URLs; anything else is rejected
+- [ ] **LNK-05**: Member adding a URL already listed for that game is shown the existing link instead of creating a duplicate
+- [ ] **LNK-06**: Member can edit their own link, except its URL
+- [ ] **LNK-07**: Member can delete their own link
+- [ ] **LNK-08**: Visitor can filter a game's links by type
+- [ ] **LNK-09**: Visitor can filter a game's links by language
+- [ ] **LNK-10**: Member can see all their own links on a "My links" page, including the reason when the admin removed one
+
+### Voting
+
+- [ ] **VOT-01**: Member can upvote a link once; their own links cannot be upvoted
+- [ ] **VOT-02**: Member can take back their upvote
+- [ ] **VOT-03**: Visitor sees a game's links sorted by upvotes, newest first on ties
+
+### Proposals
+
+- [ ] **PRP-01**: Member can search IGDB for a missing game and propose it, taking over name, cover, genre and platforms
+- [ ] **PRP-02**: Member sees when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
+- [ ] **PRP-03**: Admin can approve a proposal, which makes the game public, or reject it with a required reason
+- [ ] **PRP-04**: Member can see the status of their own proposals, including the rejection reason
+- [ ] **PRP-05**: Visitor sees IGDB credited as the data source, with a link to the game on IGDB
+
+### Moderation
+
+- [ ] **MOD-01**: Visitor can read the user guidelines
+- [ ] **MOD-02**: Member can report a link with a reason (broken, wrong game, spam, breaks guidelines, other) and an optional note
+- [ ] **MOD-03**: Admin can see open reports and pending proposals in one place, with a count
+- [ ] **MOD-04**: Admin can remove any link with a reason, and restore it
+- [ ] **MOD-05**: Admin can dismiss a report
+- [ ] **MOD-06**: Admin is notified in a chat channel of a new report or proposal
+
+### Release
+
+- [ ] **REL-01**: Visitor can use the portal at a public web address, including opening direct links to a game page
+- [ ] **REL-02**: Visitor can read a privacy notice describing what is stored about members
+- [ ] **REL-03**: Admin can restore the portal's data from a backup
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Community
+
+- **COM-01**: Member can comment on a link
+- **COM-02**: Visitor can see the most recently added links on the home page
+
+### Accounts
+
+- **ACC-08**: Member can reset their password themselves by email (needs an email provider)
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| Downvotes | Upvotes plus reporting cover ranking and bad links with a friendlier tone |
+| Open registration or access request form | Invitation keeps spam out and needs no email service |
+| Bulk import of a game catalogue | Only games the group wants, so upkeep stays low |
+| Showing who upvoted a link | Votes stay private |
+| Hiding links automatically after reports | In a small group one or two people could hide anything; the admin decides |
+| Hosting own articles, files or videos | The portal links to content; hosting adds storage and copyright duties |
+| Copying IGDB cover files to our own storage | Re-hosting rights are unconfirmed; covers are linked from IGDB |
+| Commercial use | Free IGDB access is non-commercial only |
+| German or multilingual interface | The interface stays English; links carry their own language |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+
+**Coverage:**
+- v1 requirements: 42 total
+- Mapped to phases: 0
+- Unmapped: 42 ⚠️
+
+---
+*Requirements defined: 2026-12-27*
+*Last updated: 2026-12-27 after initial definition*
