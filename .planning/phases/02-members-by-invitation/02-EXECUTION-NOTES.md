@@ -1,7 +1,7 @@
 # Phase 2: execution notes
 
 ## Resume here
-- Plans 02-01 to 02-06 are done. Next: 02-07, then 02-08 to 02-14 in order, all in the main working copy.
+- Plans 02-01 to 02-07 are done. Run plans 02-08 to 02-14 in order in the main working copy.
 - User's choices: one plan at a time, no parallel lanes; commit always, push only on request; local only; stop when the user says the allowance is nearly used up.
 - Before dispatching an executor: `gsd-tools query dispatch-isolation --raw --phase 02 --plan 02-NN --force-isolation none`.
 - The containers on 8080 and 8081 still run the build before 02-06: rebuild and smoke test both.
