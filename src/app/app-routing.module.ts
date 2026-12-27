@@ -4,7 +4,7 @@ import { PageNotFoundComponent } from './page-not-found/page-not-found.component
 
 const routes: Routes = [
   { path: '', redirectTo:'games', pathMatch: 'full'},
-  { path: 'games', loadChildren: () => import('./view/view.module').then(m => m.ViewModule) },
+  { path: 'games', loadChildren: () => import('./catalogue').then(m => m.CATALOGUE_ROUTES) },
   
   {
     path: 'edit', loadChildren: () => import('./edit/edit.module').then(m => m.EditModule), canActivate: [],
