@@ -22,4 +22,6 @@ export class StatusMessageComponent {
   readonly headingLevel = input<1 | 2 | 3>(2);
   /** For kind 'empty' only: an error always shows the warning sign. */
   readonly icon = input<IconName>('gamepad');
+
+  focusHeading(): void {}
 }

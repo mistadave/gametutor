@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ICONS, IconName } from '../icon/icons';
@@ -19,6 +19,7 @@ import { StatusMessageComponent } from './status-message.component';
   `,
 })
 class HostComponent {
+  readonly message = viewChild.required(StatusMessageComponent);
   readonly kind = signal<'loading' | 'empty' | 'error'>('empty');
   readonly heading = signal('No games yet');
   readonly text = signal('The catalogue is empty.');
@@ -131,4 +132,15 @@ describe('StatusMessageComponent', () => {
     expect(message.querySelector('h2')?.textContent).toBe('<b>bold</b>');
     expect(message.querySelector('p')?.textContent).toBe('<img src="x">');
   });
+
+  for (const level of [1, 2, 3] as const) {
+    it(`focuses its heading of level ${level} on focusHeading()`, async () => {
+      fixture.componentInstance.level.set(level);
+      const heading = (await render()).querySelector(`h${level}`);
+
+      fixture.componentInstance.message().focusHeading();
+
+      expect(document.activeElement).toBe(heading);
+    });
+  }
 });

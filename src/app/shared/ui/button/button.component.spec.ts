@@ -10,10 +10,12 @@ import { ButtonComponent } from './button.component';
     <button appButton type="button" class="secondary" variant="secondary">Clear filters</button>
     <button appButton type="button" class="switched" [variant]="variant()" [disabled]="disabled()">Go</button>
     <a appButton href="#games">Back to games</a>
+    <button appButton type="button" class="danger" variant="danger">Remove invite</button>
+    <a appButton href="#games" class="current" aria-current="page">Members</a>
   `,
 })
 class HostComponent {
-  readonly variant = signal<'primary' | 'secondary'>('primary');
+  readonly variant = signal<'primary' | 'secondary' | 'danger'>('primary');
   readonly disabled = signal(false);
   presses = 0;
 }
@@ -96,5 +98,51 @@ describe('ButtonComponent', () => {
 
     expect(fixture.componentInstance.presses).toBe(1);
     expect(getComputedStyle(button).cursor).toBe('default');
+  });
+
+  it('has the danger border and danger text when dangerous', async () => {
+    const danger = getComputedStyle(await element('button.danger'));
+
+    expect(danger.borderTopColor).toBe(token('--color-danger'));
+    expect(danger.color).toBe(token('--color-danger'));
+    expect(danger.backgroundColor).toBe(token('--color-surface'));
+  });
+
+  for (const variant of ['primary', 'secondary', 'danger'] as const) {
+    for (const attribute of ['aria-disabled', 'disabled']) {
+      it(`looks disabled when a ${variant} button has ${attribute}`, async () => {
+        const button = await element('button.switched');
+        fixture.componentInstance.variant.set(variant);
+        button.setAttribute(attribute, 'true');
+        const style = getComputedStyle(await element('button.switched'));
+
+        expect(style.boxShadow).toBe('none');
+        expect(style.color).toBe(token('--color-text-muted'));
+        expect(style.borderTopColor).toBe(token('--color-border'));
+        expect(style.backgroundColor).toBe(token('--color-surface'));
+        expect(style.cursor).toBe('default');
+      });
+    }
+  }
+
+  it('stays focusable with aria-disabled', async () => {
+    const button = await element('button.plain');
+    button.setAttribute('aria-disabled', 'true');
+    button.focus();
+
+    expect(document.activeElement).toBe(button);
+    expect(getComputedStyle(button).color).toBe(token('--color-text-muted'));
+  });
+
+  it('marks the current page with the accent border, pushed in', async () => {
+    const current = getComputedStyle(await element('a.current'));
+    const other = getComputedStyle(await element('a[appButton]:not(.current)'));
+
+    expect(current.borderTopColor).toBe(token('--color-accent'));
+    expect(current.boxShadow).toBe('none');
+    expect(current.transform).not.toBe('none');
+    expect(current.backgroundColor).toBe(token('--color-surface'));
+    expect(other.transform).toBe('none');
+    expect(other.borderTopColor).toBe(token('--color-border'));
   });
 });

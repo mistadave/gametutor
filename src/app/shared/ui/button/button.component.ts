@@ -9,5 +9,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   styleUrl: './button.component.scss',
 })
 export class ButtonComponent {
-  readonly variant = input<'primary' | 'secondary'>('secondary');
+  readonly variant = input<'primary' | 'secondary' | 'danger'>('secondary');
 }
