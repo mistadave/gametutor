@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-lg);
+  max-width: var(--form-width);
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+h1, dl, dd {
+  margin: 0;
+}
+
+dt {
+  font-weight: bold;
+}
+
+.help {
+  color: var(--color-text-muted);
+}
+
+a {
+  align-self: flex-start;
+}
