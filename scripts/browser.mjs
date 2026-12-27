@@ -67,8 +67,7 @@ export async function openBrowser(base) {
 
   try {
     const port = await debuggingPort(child);
-    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-    socket = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl);
+    socket = new WebSocket((await pageTarget(port)).webSocketDebuggerUrl);
     await once(socket, 'open');
   } catch (error) {
     await close();
@@ -113,6 +112,18 @@ export async function openBrowser(base) {
         `the button "${name}"`,
       ),
   };
+}
+
+/** The port can answer before the first page is listed. */
+async function pageTarget(port) {
+  const end = Date.now() + LIMIT_MS;
+  for (;;) {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    const page = targets.find((target) => target.type === 'page');
+    if (page) return page;
+    if (Date.now() > end) throw new Error('Chrome opened no page');
+    await sleep(100);
+  }
 }
 
 /** Chrome writes the address of its debugging port to stderr. */

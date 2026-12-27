@@ -17,6 +17,7 @@ import { withAppName } from '@core/title.strategy';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { JoinFormComponent } from '../../components/join-form/join-form.component';
+import { LinkStepComponent } from '../../components/link-step/link-step.component';
 import { AccountError } from '../../data/account-error';
 import { AccountApi } from '../../data/account.api';
 
@@ -26,7 +27,7 @@ interface Link {
 }
 
 type View =
-  | { step: 'invite'; link: Link; checking: boolean; unreachable: boolean }
+  | { step: 'ready' | 'checking' | 'unreachable'; link: Link }
   | { step: 'dead' }
   | { step: 'incomplete' }
   | { step: 'accepted'; email: string };
@@ -35,7 +36,7 @@ type View =
 @Component({
   selector: 'app-join-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, JoinFormComponent, RouterLink, StatusMessageComponent],
+  imports: [ButtonComponent, JoinFormComponent, LinkStepComponent, RouterLink, StatusMessageComponent],
   templateUrl: './join-page.component.html',
   styleUrl: './join-page.component.scss',
 })
@@ -45,6 +46,7 @@ export class JoinPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly fragment = toSignal(this.route.fragment, { requireSync: true });
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly message = viewChild(StatusMessageComponent);
 
   /** The one-time token of the address, or null if it holds none the page accepts. */
   private readonly link = computed<Link | null>(() => {
@@ -59,7 +61,7 @@ export class JoinPageComponent {
     source: this.link,
     computation: (link, previous) => {
       if (link) {
-        return { step: 'invite', link, checking: false, unreachable: false };
+        return { step: 'ready', link };
       }
       return previous?.value.step === 'accepted' ? previous.value : { step: 'incomplete' };
     },
@@ -68,6 +70,12 @@ export class JoinPageComponent {
   constructor() {
     // The heading of the second step takes the focus from the button that disappeared.
     afterRenderEffect(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
+    // So does the message about a dead link, which replaces the first step.
+    afterRenderEffect(() => {
+      if (this.view().step === 'dead') {
+        this.message()?.focusHeading();
+      }
+    });
     const title = inject(Title);
     // Set here and not by the route: one path has two titles.
     effect(() => {
@@ -78,10 +86,10 @@ export class JoinPageComponent {
 
   protected async accept(): Promise<void> {
     const view = this.view();
-    if (view.step !== 'invite' || view.checking) {
+    if (view.step !== 'ready' && view.step !== 'unreachable') {
       return;
     }
-    const pending: View = { ...view, checking: true, unreachable: false };
+    const pending: View = { step: 'checking', link: view.link };
     this.view.set(pending);
     try {
       const { email, joined } = await this.account.acceptLink(view.link.tokenHash, view.link.type);
@@ -102,7 +110,7 @@ export class JoinPageComponent {
       if (error instanceof AccountError && error.problem === 'linkDead') {
         this.view.set({ step: 'dead' });
       } else {
-        this.view.set({ ...view, checking: false, unreachable: true });
+        this.view.set({ step: 'unreachable', link: view.link });
       }
     }
   }
