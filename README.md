@@ -1,25 +1,104 @@
 # Gametutor
 
-[![Build Status](https://app.travis-ci.com/mistadave/gametutor.svg?branch=master)](https://app.travis-ci.com/mistadave/gametutor)
+[![CI](https://github.com/mistadave/gametutor/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mistadave/gametutor/actions/workflows/ci.yml)
 
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 
-Building with travis ci try
+
+## Run the whole portal locally
+
+You need Docker and Node 22. The smoke test also needs Chrome or Chromium, named by `CHROME_BIN`.
+
+```bash
+npm ci
+npx supabase start
+docker compose up --build --detach --wait
+```
+
+The portal is at http://localhost:8080. The first start downloads the images and takes a while.
+
+Check it from end to end:
+
+```bash
+bash scripts/smoke.sh http://localhost:8080
+```
+
+Stop both:
+
+```bash
+docker compose down
+npx supabase stop
+```
+
+The browser talks to the backend itself, so the backend address must be one the browser can reach. The default, `http://127.0.0.1:54321`, only works on this machine. The portal itself also answers on this machine only. To open it from another device, publish it with `PORTAL_BIND=0.0.0.0`, give this machine's LAN address and open the portal under the same address:
+
+```bash
+PORTAL_BIND=0.0.0.0 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
+```
+
+## Put the portal on a web server
+
+The portal is static files plus the Supabase project that holds the games. Either way below needs the address of that project and its publishable key (`sb_publishable_...`). Both are public. Never put a secret key or the database password anywhere near the portal.
+
+### Web host
+
+For an ordinary web host with Apache. The portal must be at the root of a domain with HTTPS (not in a subfolder), and the host must allow rewrite rules in `.htaccess` files.
+
+1. Build: `npm ci && npm run build`
+2. In `dist/gametutor/config.json`, replace the two values with your own. Every build writes the local ones back.
+3. Upload everything in `dist/gametutor/`, including `.htaccess`. Its name starts with a dot, so many file programs hide it. Without it, links such as `/games/elden-ring` do not open.
+
+To try the Apache rules on your own machine, with the local stack running:
+
+```bash
+npm run build
+docker compose --profile webhost up --detach --wait webhost
+bash scripts/smoke.sh http://localhost:8081
+docker compose --profile webhost rm --stop --force webhost
+```
+
+### Docker server
+
+The server needs Docker and a copy of this repository. `compose.yaml` takes two variables, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; without them it points at a local stack. They can also go into a `.env` file next to it, which Git ignores.
+
+```bash
+SUPABASE_URL=https://<project>.supabase.co \
+SUPABASE_PUBLISHABLE_KEY=<publishable key> \
+docker compose up --build --detach --wait
+```
+
+The container serves plain HTTP on port 8080, published on `127.0.0.1` only. Put a reverse proxy with HTTPS on the same server in front of it. Leave `PORTAL_BIND` unset here: `0.0.0.0` would open port 8080 to the internet, and a `ufw` rule does not close a port that Docker publishes.
+
+### Check the result
+
+From any machine with a copy of this repository, Node 22 and Chrome or Chromium (`CHROME_BIN`):
+
+```bash
+bash scripts/smoke.sh https://<your domain>
+```
+
+Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, and that sign-up is closed.
+
+## Database
+
+With the local stack running:
+
+```bash
+# rebuild the local database from the migrations (deletes local data)
+npx supabase db reset
+
+# check the access rules and the starting games
+npx supabase test db
+
+# regenerate the TypeScript types after a migration changed
+npx supabase gen types --lang=typescript > src/app/core/database.types.ts
+```
 
 ## Angular Tutorial
 
 * [Best Practice Organize](https://medium.com/dev-jam/5-tips-best-practices-to-organize-your-angular-project-e900db08702e)
 * [Managing Local Storage](https://blog.briebug.com/blog/managing-local-storage-in-angular)
-
-## CLI
-
-Angular CLI commands
-
-```bash
-# creates a route in the app routing
-ng g m my-name --route route-name --module app
-```
 
 ## Development server
 
@@ -36,10 +115,6 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
 
 ## Further help
 

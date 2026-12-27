@@ -19,6 +19,9 @@
     "@angular/platform-browser": "^22.3.4",
     "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@fontsource/jersey-10": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.1",
     "zone.js": "^0.15.1"
@@ -36,6 +39,7 @@
     "karma-coverage": "~2.2.1",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "supabase": "3.8.0",
     "typescript": "~6.0.3"
   }
 }

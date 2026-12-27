@@ -1,0 +1,21 @@
+<div appTileFrame [style.--tile-color]="genre().color">
+  <div tileBand class="genres">
+    <app-icon [name]="genre().icon" [size]="48" />
+    <span>{{ genres() }}</span>
+  </div>
+  <h1>{{ game().name }}</h1>
+  @if (platforms().length) {
+    <ul class="platforms">
+      @for (platform of platforms(); track platform.value) {
+        <li><app-tag>{{ platform.label }}</app-tag></li>
+      }
+    </ul>
+  }
+  @if (wikidataUrl(); as url) {
+    <a appButton class="source" [href]="url" target="_blank" rel="noopener noreferrer">
+      <app-icon name="external-link" />
+      View on Wikidata
+      <span class="visually-hidden">(opens in new tab)</span>
+    </a>
+  }
+</div>

@@ -1,0 +1,134 @@
+---
+gsd_state_version: "1.0"
+current_phase: 01
+current_phase_name: Public Game Catalogue
+status: verifying
+stopped_at: Completed 01-11-PLAN.md
+last_updated: "2026-12-27T19:15:46.261Z"
+last_activity: 2026-12-27
+last_activity_desc: Phase 01 execution started
+state_head: ef1dcfab42acdcd20da9279f8f5c39ec119cfeb9
+progress:
+  total_phases: 7
+  completed_phases: 0
+  total_plans: 12
+  completed_plans: 11
+  percent: 0
+---
+
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-12-27)
+
+**Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
+**Current focus:** Phase 01 — Public Game Catalogue
+
+## Current Position
+
+Phase: 01 (Public Game Catalogue) — EXECUTING
+Plan: 11 of 11
+Status: Phase complete — ready for verification
+Last activity: 2026-12-27 — Phase 01 execution started
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: -
+- Total execution time: 0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+**Recent Trend:**
+- Last 5 plans: -
+- Trend: -
+
+*Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 01 P01 | 8 min | 2 tasks | 15 files |
+| Phase 01 P02 | 6 min | 2 tasks | 9 files |
+| Phase 01 P03 | 4 min | 2 tasks | 14 files |
+| Phase 01 P04 | 4 min | 2 tasks | 12 files |
+| Phase 01 P05 | 2 min | 2 tasks | 13 files |
+| Phase 01 P06 | 4 min | 2 tasks | 4 files |
+| Phase 01 P07 | 4 min | 2 tasks | 9 files |
+| Phase 01 P08 | 5 min | 2 tasks | 15 files |
+| Phase 01 P09 | 7min | 2 tasks | 37 files |
+| Phase 01 P10 | 13 min active (5h 16min wall clock) | 3 tasks | 14 files |
+| Phase 01 P11 | 8 min | 3 tasks | 13 files |
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- [Roadmap]: The public release is Phase 7 since 2026-12-27; the user starts it at any time after Phase 1. Invite links for real friends need it, because they need a public address
+- [Roadmap]: The starting games carry their IGDB ID, cover and link, so IGDB is credited from Phase 1 (PRP-05) and duplicate checks work in Phase 5
+- [Roadmap]: Guidelines, privacy notice and a tested backup come in Phase 2, before real members are invited
+- [Roadmap]: Proposals come before the admin queue, because the queue and the notifications cover both reports and proposals
+- [Phase 1]: Wikidata replaces IGDB as game data source; each game stores its provider and ID. This supersedes the earlier roadmap note on IGDB IDs and covers
+- [Phase 01]: render.mjs fails on a network log without page requests, and searches the visible body text only
+- [Phase 01]: npm caret ranges kept for supabase-js and fontsource; the lock file pins the approved versions
+- [Phase 01]: Game names need a non-whitespace character; the unpushed games migration was edited in place
+- [Phase 01]: The image takes SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY at start; only compose.yaml has local defaults
+- [Phase 01]: Game names that differ only in case count as equal and are ordered by slug
+- [Phase 01]: The generated database.types.ts is committed as the CLI prints it, without a formatter
+- [Phase 01]: Components take colours, spacing, fonts and lengths only from src/styles/tokens.scss; static files live in public/ only
+- [Phase 01]: Global base styles set box-sizing border-box and no body margin; app-icon carries aria-hidden on its host
+- [Phase 01]: Route titles hold the page name only; AppTitleStrategy adds the app name, and a route without a title leaves the document title to its page
+- [Phase 01]: Plan 06: the shell owns the only main element; pages render inside it and add no frame of their own
+- [Phase 01]: Plan 06: focus moves to main only when the path without query changes, never on the first load; its outline is drawn inside the edge
+- [Phase 01]: A disabled primary button drops its accent fill, because muted text on accent would be unreadable
+- [Phase 01]: app-status-message carries its role on the host element and draws no heading element when the heading is empty
+- [Phase 01]: Plan 08: genre and platform labels, colours, symbols and order are described once as a Record over the database enum, ordered by Constants
+- [Phase 01]: Plan 08: the tile frame only paints the band; the content of [tileBand] sets its own layout and text colour
+- [Phase 01]: node scripts/check-architecture.mjs guards D-15 to D-20 (rules R1 to R6), locally and in CI; a folder under src/app other than core, shared and not-found counts as a feature
+- [Phase 01]: Plan 10: the address of /games (q, genre, platform) is the only place of filter state; values pass only if the generated Constants contain them
+- [Phase 01]: Plan 10: Clear filters moves the focus to the search field; the genre filter counts an unknown genre as Other, as the tile does
+- [Phase 01]: Plan 11: the game page asks for loading before failure, because a reloading resource still reports the old error
+- [Phase 01]: Plan 11: both hosting variants (nginx image, Apache with public/.htaccess) must pass the same scripts/smoke.sh
+
+### Roadmap Evolution
+
+- Phase 7 added: Public Release (plan 01-12 moved there as 07-01, with REL-01)
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- [Phase 1]: Visual style (colours, genre, fonts) is open; decide with the user in `/gsd-ui-phase 1`
+- [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
+- [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
+- [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
+- [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
+- [Phase 7]: The user must create the Supabase project (region is hard to change later)
+- [Phase 5]: Which Wikidata entries may be proposed (DLC, editions, bundles) is undecided
+
+## Deferred Items
+
+Items acknowledged and deferred at milestone close, most recent first:
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| *(none)* | | | | |
+
+## Session Continuity
+
+Last session: 2026-12-27T19:15:46.215Z
+Stopped at: Phase 1 executed and verified locally, 3 human checks open. Next: /gsd-verify-work 1
+Resume file: .planning/phases/01-public-game-catalogue/01-UAT.md

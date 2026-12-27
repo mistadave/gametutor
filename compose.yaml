@@ -1,0 +1,46 @@
+# The whole portal on this machine, next to the stack of "npx supabase start".
+# The defaults are the local values of that stack. The publishable key is public by design.
+
+# A fixed project name, so that every checkout replaces the same container.
+name: gametutor
+
+services:
+  portal:
+    image: gametutor
+    build: .
+    # Back up again after a reboot or a restart of the Docker daemon.
+    restart: unless-stopped
+    ports:
+      # Plain HTTP, so only this machine reaches it unless PORTAL_BIND says otherwise.
+      - '${PORTAL_BIND:-127.0.0.1}:8080:8080'
+    environment:
+      # The address the browser uses, not one that only containers can reach.
+      SUPABASE_URL: ${SUPABASE_URL:-http://127.0.0.1:54321}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/config.json']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # The same build on an ordinary Apache web host, to check public/.htaccess. Only on request:
+  #   npm run build && docker compose --profile webhost up --detach --wait webhost
+  webhost:
+    image: httpd:2.4
+    profiles: [webhost]
+    ports:
+      - '${PORTAL_BIND:-127.0.0.1}:8081:80'
+    volumes:
+      - ./dist/gametutor:/usr/local/apache2/htdocs:ro
+    # As a web host would have it: rewrite rules on, and .htaccess files obeyed.
+    command:
+      - sh
+      - -c
+      - >-
+        sed -i -e 's/^#\(LoadModule rewrite_module\)/\1/' -e 's/AllowOverride None/AllowOverride All/' conf/httpd.conf
+        && exec httpd-foreground
+    healthcheck:
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/80']
+      interval: 2s
+      timeout: 3s
+      retries: 5

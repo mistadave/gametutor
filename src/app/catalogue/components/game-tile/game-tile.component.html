@@ -1,0 +1,19 @@
+<a
+  appTileFrame
+  [routerLink]="['/games', game().slug]"
+  [state]="{ fromCatalogue: true }"
+  [style.--tile-color]="genre().color"
+>
+  <div tileBand class="genres">
+    <app-icon [name]="genre().icon" [size]="48" />
+    <span>{{ genres() }}</span>
+  </div>
+  <h2>{{ game().name }}</h2>
+  @if (platforms().length) {
+    <ul class="platforms">
+      @for (platform of platforms(); track platform.value) {
+        <li><app-tag>{{ platform.label }}</app-tag></li>
+      }
+    </ul>
+  }
+</a>

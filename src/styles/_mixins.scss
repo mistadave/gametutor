@@ -1,0 +1,27 @@
+// Shared rules of the hard-edge look. Use with `@use 'mixins' as *;`.
+
+// The one breakpoint. A variable, because media queries cannot read custom properties.
+$breakpoint-wide: 640px;
+
+@mixin hard-edge {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+}
+
+// Movement in two steps, none for visitors who asked for less of it.
+@mixin motion {
+  transition:
+    transform 100ms steps(2),
+    box-shadow 100ms steps(2);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@mixin wide {
+  @media (min-width: $breakpoint-wide) {
+    @content;
+  }
+}
