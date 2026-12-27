@@ -1,0 +1,104 @@
+# Gametutor
+
+## What This Is
+
+A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. It is built for friends and a small group: anyone can browse, but accounts are by invitation or admin approval.
+
+## Core Value
+
+For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
+
+## Requirements
+
+### Validated
+
+Inferred from the existing code (runs on mock data only):
+
+- ✓ Games are listed on a home page — existing
+- ✓ Games can be filtered by name — existing
+- ✓ A game has a detail page showing platform and genre — existing
+- ✓ Unknown routes show a not-found page — existing
+
+### Active
+
+- [ ] Games are displayed as tiles, with cover images
+- [ ] A game's page lists its real tutorial links, best-voted first
+- [ ] Anyone can browse games and links without an account
+- [ ] Accounts are available only by invitation or admin approval
+- [ ] Members act under a pseudonym; anonymous posting is impossible
+- [ ] Members can add a link with URL, title, type, tags, short description and language
+- [ ] Links can be filtered by type
+- [ ] Members can upvote links
+- [ ] Members can report broken or unsuitable links to the admin
+- [ ] Members can propose missing games by searching IGDB, which supplies name, cover, genre and platform
+- [ ] Admin approves or rejects proposed games
+- [ ] Admin can delete posts and links that violate the user guidelines
+- [ ] User guidelines are published in the app, as the basis for moderation
+
+### Out of Scope
+
+- Comments — deferred to v2; games, links, upvotes and moderation come first
+- Downvotes — upvotes plus reporting cover ranking and bad links with a friendlier tone
+- Open self-registration — the audience is a small group, and invitation keeps spam out
+- Importing a complete game catalogue — only games the group wants are added, which keeps maintenance low
+- Commercial use — the audience is a private group, and free IGDB access is for non-commercial use only
+
+## Context
+
+**Existing code (brownfield, not mapped with `/gsd-map-codebase`):**
+- Small Angular 22 app using NgModules (`standalone: false`), lazy-loaded `games` and `edit` routes, Karma/Jasmine tests, recently migrated to `@angular/build`
+- `GameService` returns four hard-coded games from `mock-games.ts`; there is no backend
+- The detail page generates placeholder links; `IGameLink` already has `url`, `rating` and `tags`
+- `AuthService` and `EditModule` are empty stubs; the `edit` route carries an `admin` role in its data but has no guard
+- `GameService.remove` calls `splice(index)` without a count, so it removes every game from that index onward
+- The `category` route is declared after `:id`, so it is unreachable
+
+**Game catalogue research (2026-12-27):**
+- Wikidata: structured data is CC0, so storing and reuse are allowed. Images are licensed separately and are not reliably available as covers
+- IGDB: free for non-commercial use under the Twitch Developer Service Agreement; needs a Twitch account with 2FA and a registered app; 4 requests per second; no direct browser requests; provides cover art
+- RAWG: free non-commercial plan with 20,000 requests per month; requires an active link to RAWG on every page using its data
+- TheGamesDB: terms could not be read
+
+**Open questions:**
+- Does IGDB permit storing its data and covers permanently in our own database, and does it require attribution? Unconfirmed; must be settled before building the integration. Fallback: Wikidata data with covers maintained by the group
+- Exact account flow: invitation, admin approval, or both
+
+## Constraints
+
+- **Tech stack**: Angular 22 frontend — existing codebase
+- **Backend**: Supabase for database, login and access rules — no server of our own to run
+- **Security**: IGDB credentials stay server-side, called through a Supabase Edge Function — IGDB blocks browser requests and the secret must not be exposed
+- **Security**: Member and admin permissions are enforced in the database, not only in the UI — the frontend talks to Supabase directly
+- **Licensing**: Non-commercial use only while on free IGDB access — IGDB terms
+
+## Key Decisions
+
+| Decision | Rationale | Outcome |
+|----------|-----------|---------|
+| Build for friends / a small group | Reliable for real use, without the abuse handling a public site needs | — Pending |
+| Public reading, accounts by invitation or approval | Easy to share, keeps spam out | — Pending |
+| Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
+| Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
+| IGDB as lookup when proposing a game | Provides covers and metadata with little upkeep; subject to the storage-terms check | — Pending |
+| Supabase as backend | Database, login and access rules as a ready service | — Pending |
+| Comments deferred to v2 | Finish the core loop first | — Pending |
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
+---
+*Last updated: 2026-12-27 after initialization*
