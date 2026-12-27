@@ -48,3 +48,24 @@ input {
 .symbol:not(:empty) + input {
   padding-inline-start: calc(var(--space-sm) + var(--icon-sm) + var(--space-sm));
 }
+
+input:read-only {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.hint,
+.error {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--color-danger);
+}

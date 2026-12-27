@@ -80,6 +80,18 @@ a {
   }
 }
 
+// The column of every form. Fields come from shared/ui/.
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: var(--form-width);
+
+  button {
+    align-self: flex-start;
+  }
+}
+
 // Read by screen readers, not shown. The skip link is shown as soon as it has the focus.
 .visually-hidden,
 .skip-link:not(:focus, :active) {
