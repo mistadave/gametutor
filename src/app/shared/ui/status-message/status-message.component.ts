@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
 
 import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../icon/icons';
@@ -23,5 +23,10 @@ export class StatusMessageComponent {
   /** For kind 'empty' only: an error always shows the warning sign. */
   readonly icon = input<IconName>('gamepad');
 
-  focusHeading(): void {}
+  private readonly title = viewChild<ElementRef<HTMLHeadingElement>>('title');
+
+  /** For pages that replace their content: moves the focus to the new message. */
+  focusHeading(): void {
+    this.title()?.nativeElement.focus();
+  }
 }

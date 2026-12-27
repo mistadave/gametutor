@@ -4,7 +4,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'button[appButton], a[appButton]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.primary]': "variant() === 'primary'" },
+  host: {
+    '[class.primary]': "variant() === 'primary'",
+    '[class.danger]': "variant() === 'danger'",
+  },
   template: '<ng-content />',
   styleUrl: './button.component.scss',
 })
