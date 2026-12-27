@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
 status: executing
-stopped_at: Completed 01-06-PLAN.md
-last_updated: "2026-12-27T13:17:19.131Z"
+stopped_at: Completed 01-07-PLAN.md
+last_updated: "2026-12-27T13:22:27.773Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: 69a47ef7ff193a338aa13e202c5130c18c31d8f4
+state_head: e2e74c4b1d87a48e549d6b1171462a35c761c129
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 12
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 7 of 12
+Plan: 8 of 12
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
@@ -62,6 +62,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P04 | 4 min | 2 tasks | 12 files |
 | Phase 01 P05 | 2 min | 2 tasks | 13 files |
 | Phase 01 P06 | 4 min | 2 tasks | 4 files |
+| Phase 01 P07 | 4 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Route titles hold the page name only; AppTitleStrategy adds the app name, and a route without a title leaves the document title to its page
 - [Phase 01]: Plan 06: the shell owns the only main element; pages render inside it and add no frame of their own
 - [Phase 01]: Plan 06: focus moves to main only when the path without query changes, never on the first load; its outline is drawn inside the edge
+- [Phase 01]: A disabled primary button drops its accent fill, because muted text on accent would be unreadable
+- [Phase 01]: app-status-message carries its role on the host element and draws no heading element when the heading is empty
 
 ### Pending Todos
 
@@ -111,6 +114,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T13:17:19.085Z
-Stopped at: Completed 01-06-PLAN.md
+Last session: 2026-12-27T13:22:27.734Z
+Stopped at: Completed 01-07-PLAN.md
 Resume file: None
