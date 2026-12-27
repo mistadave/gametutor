@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
 status: executing
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-12-27T13:08:46.265Z"
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-12-27T13:12:04.125Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: 69880eb998da04f0cd1c5392d2147644394e3df8
+state_head: 02600dd2ebaf2a0fe649938d3928e7ba66e12a33
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 12
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 5 of 12
+Plan: 6 of 12
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P02 | 6 min | 2 tasks | 9 files |
 | Phase 01 P03 | 4 min | 2 tasks | 14 files |
 | Phase 01 P04 | 4 min | 2 tasks | 12 files |
+| Phase 01 P05 | 2 min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,7 @@ Recent decisions affecting current work:
 - [Phase 01]: The generated database.types.ts is committed as the CLI prints it, without a formatter
 - [Phase 01]: Components take colours, spacing, fonts and lengths only from src/styles/tokens.scss; static files live in public/ only
 - [Phase 01]: Global base styles set box-sizing border-box and no body margin; app-icon carries aria-hidden on its host
+- [Phase 01]: Route titles hold the page name only; AppTitleStrategy adds the app name, and a route without a title leaves the document title to its page
 
 ### Pending Todos
 
@@ -106,6 +108,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T13:08:46.226Z
-Stopped at: Completed 01-04-PLAN.md
+Last session: 2026-12-27T13:12:04.086Z
+Stopped at: Completed 01-05-PLAN.md
 Resume file: None
