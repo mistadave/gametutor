@@ -53,8 +53,9 @@ select results_eq(
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
       and has_function_privilege('authenticated', p.oid, 'execute')
     order by 1$$,
-  array['public.change_pseudonym', 'public.join_portal', 'public.my_account'],
-  'authenticated can call exactly three functions'
+  array['public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
+    'public.admin_suspend', 'public.change_pseudonym', 'public.join_portal', 'public.my_account'],
+  'authenticated can call exactly seven functions'
 );
 
 -- The members used below

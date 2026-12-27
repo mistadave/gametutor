@@ -57,7 +57,21 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "change_pseudonym":
+            "admin_list_accounts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string,"joined_at": string,"link_sent_at": string,"pseudonym": string,"role": string,"suspended_at": string,"suspension_reason": string,"user_id": string
+            }[]
+                           },
+"admin_reinstate":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"admin_remove_invite":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"admin_suspend":
+{ Args: { "p_reason": string,"p_user": string }; Returns: undefined
+                           },
+"change_pseudonym":
 { Args: { "p_pseudonym": string }; Returns: undefined
                            },
 "join_portal":
