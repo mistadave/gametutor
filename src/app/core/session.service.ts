@@ -17,7 +17,7 @@ export interface SessionState {
 
 const SIGNED_OUT: SessionState = { status: 'signedOut' };
 
-function storedSession(): string | null {
+export function readStoredSession(): string | null {
   try {
     return localStorage.getItem(SESSION_STORAGE_KEY);
   } catch {
@@ -25,11 +25,23 @@ function storedSession(): string | null {
   }
 }
 
+/** Forget only the session that failed. Other tabs receive the native storage event. */
+export function forgetStoredSession(previous: string): void {
+  try {
+    if (localStorage.getItem(SESSION_STORAGE_KEY) !== previous) return;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    // The tab that removed it does not receive a native storage event.
+    window.dispatchEvent(new StorageEvent('storage', { key: SESSION_STORAGE_KEY }));
+  } catch {
+    // Storage can be unavailable in this browser.
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly supabase = inject(SupabaseService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly current = signal<SessionState>(storedSession() === null ? SIGNED_OUT : { status: 'unknown' });
+  private readonly current = signal<SessionState>(readStoredSession() === null ? SIGNED_OUT : { status: 'unknown' });
   readonly state = this.current.asReadonly();
 
   private revision = 0;
@@ -50,7 +62,7 @@ export class SessionService {
 
   async refresh(): Promise<SessionState> {
     const revision = ++this.revision;
-    if (storedSession() === null) {
+    if (readStoredSession() === null) {
       this.markSignedOut();
       return this.state();
     }
@@ -65,7 +77,7 @@ export class SessionService {
       if (revision === this.revision) {
         // A timed-out client lookup may still complete. It must never start a later query.
         this.revision++;
-        if (storedSession() === null) this.markSignedOut();
+        if (readStoredSession() === null) this.markSignedOut();
         else this.current.set({ status: 'detailsUnavailable' });
       }
     }
@@ -73,7 +85,7 @@ export class SessionService {
   }
 
   async signOut(): Promise<void> {
-    const previous = storedSession();
+    const previous = readStoredSession();
     this.markSignedOut();
     if (previous === null) return;
 
@@ -82,11 +94,7 @@ export class SessionService {
     } catch {
       // The local sign-out still succeeds if client setup or the network fails.
     } finally {
-      try {
-        if (storedSession() === previous) localStorage.removeItem(SESSION_STORAGE_KEY);
-      } catch {
-        // Storage can be unavailable in this browser.
-      }
+      forgetStoredSession(previous);
     }
   }
 
@@ -104,7 +112,7 @@ export class SessionService {
     if (error) {
       const refused = error.status === 401 || error.code === 'session_not_found' ||
         error.code === 'refresh_token_not_found' || error.code === 'refresh_token_already_used';
-      if (refused || storedSession() === null) return SIGNED_OUT;
+      if (refused || readStoredSession() === null) return SIGNED_OUT;
       return { status: 'detailsUnavailable' };
     }
     if (!session) return SIGNED_OUT;
@@ -149,7 +157,7 @@ export class SessionService {
 
   private readonly onStorage = (event: StorageEvent): void => {
     if (event.key !== SESSION_STORAGE_KEY && event.key !== null) return;
-    if (storedSession() === null) {
+    if (readStoredSession() === null) {
       this.markSignedOut();
     } else if (!this.unsubscribe) {
       this.current.set({ status: 'unknown' });
