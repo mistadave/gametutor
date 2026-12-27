@@ -3,7 +3,7 @@
 [![Build Status](https://app.travis-ci.com/mistadave/gametutor.svg?branch=master)](https://app.travis-ci.com/mistadave/gametutor)
 
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 21.2.34.
+This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 
 Building with travis ci try
 
