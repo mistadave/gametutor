@@ -23,6 +23,10 @@ Friends join through a personal invite link from the admin, sign in under a pseu
 - **D-05:** When suspending a member, the admin enters a short reason. The member sees that they are suspended and why, can still sign in and browse, but cannot contribute. Reinstating removes the notice.
 - **D-06:** There is one admin, the user, set once by a command. There is no screen for granting the admin role. The database still stores the role so that more admins can be added the same way later.
 
+- **D-10:** Pseudonyms may contain German and French letters such as ä, ö, ü and é, besides A–Z, digits, `_` and `-`. Names that differ only in accents or case count as the same.
+- **D-11:** A suspended member cannot change their pseudonym. This limits D-04.
+- **D-12:** The admin can remove an open invite, for example after a typing mistake. Its link then stops working. Finished members cannot be removed this way.
+
 ### Backup
 - **D-07:** Backup is one command run by hand that saves games and accounts to a file; a second command restores it. The restore is tested locally, including that members can sign in afterwards. No schedule.
 

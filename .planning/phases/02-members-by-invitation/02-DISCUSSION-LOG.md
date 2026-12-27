@@ -16,6 +16,9 @@
 | How does the backup run? | Script by hand (recommended); on a schedule | Script by hand |
 | Who writes guidelines and privacy notice? | Draft by Claude (recommended); the user | Draft by Claude |
 | Which contact does the privacy notice name? | Decide later, placeholder (recommended); only "the admin" | Decide later |
+| Remove an open invite? (asked after the UI draft) | Yes (recommended); no | Yes |
+| Characters in pseudonyms? (asked after the UI draft) | Also umlauts (recommended); only A–Z and digits | Also umlauts |
+| May a suspended member change their pseudonym? (asked after the UI draft) | No (recommended); yes | No |
 
 ## Claude's Discretion
 
