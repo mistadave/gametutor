@@ -1,3 +1,5 @@
+<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
+
 <header>
   <a class="wordmark" routerLink="/games">
     <app-icon name="gamepad" />
@@ -5,7 +7,7 @@
   </a>
 </header>
 
-<main id="main">
+<main #main id="main" tabindex="-1">
   <router-outlet />
 </main>
 

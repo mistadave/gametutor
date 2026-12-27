@@ -37,6 +37,11 @@ main {
   padding: var(--space-xl) var(--space-md) var(--space-3xl);
 }
 
+// Inside the edge: on a narrow screen an outline around the whole width would not be seen.
+main:focus-visible {
+  outline-offset: calc(var(--outline-width) * -1);
+}
+
 footer {
   padding: var(--space-lg);
   background: var(--color-surface);
