@@ -1,12 +1,23 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { TileFrameComponent } from '@shared/ui/tile-frame/tile-frame.component';
 
 import { Game } from '../../model/game';
+import { genreInfo, genreLabels } from '../../model/genres';
 
+/** A game as a tile. The whole tile leads to the page of the game. */
 @Component({
   selector: 'app-game-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '',
+  imports: [IconComponent, RouterLink, TileFrameComponent],
+  templateUrl: './game-tile.component.html',
+  styleUrl: './game-tile.component.scss',
 })
 export class GameTileComponent {
   readonly game = input.required<Game>();
+
+  protected readonly genre = computed(() => genreInfo(this.game().mainGenre));
+  protected readonly genres = computed(() => genreLabels(this.game()));
 }

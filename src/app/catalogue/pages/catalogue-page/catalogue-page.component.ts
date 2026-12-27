@@ -1,26 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
+import { GameTileComponent } from '../../components/game-tile/game-tile.component';
 import { GameStore } from '../../data/game.store';
 
 @Component({
   selector: 'app-catalogue-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
-  template: `
-    <h1>Games</h1>
-    @if (games.isLoading()) {
-      <p>Loading games…</p>
-    } @else if (games.error()) {
-      <p>Games can't be loaded</p>
-    } @else {
-      <ul>
-        @for (game of games.value(); track game.slug) {
-          <li><a [routerLink]="['/games', game.slug]">{{ game.name }}</a></li>
-        }
-      </ul>
-    }
-  `,
+  imports: [GameTileComponent],
+  templateUrl: './catalogue-page.component.html',
+  styleUrl: './catalogue-page.component.scss',
 })
 export class CataloguePageComponent {
   protected readonly games = inject(GameStore).games;

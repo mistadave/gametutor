@@ -1,0 +1,14 @@
+// As many columns as fit; the gap is wider than the shadow of a lifted tile.
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min-width), 100%), 1fr));
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  min-width: 0;
+}

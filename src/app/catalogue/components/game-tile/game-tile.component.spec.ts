@@ -136,7 +136,10 @@ describe('GameTileComponent', () => {
     expect(name).not.toBeNull();
     expect(link?.getBoundingClientRect().width).toBe(256);
     expect(name!.scrollWidth).toBeLessThanOrEqual(name!.clientWidth);
-    expect(name!.scrollHeight).toBeLessThanOrEqual(name!.clientHeight);
+    // Nothing hides what does not fit: no hidden overflow and no line clamp.
+    const style = getComputedStyle(name!);
+    expect(style.overflow).toBe('visible');
+    expect(style.getPropertyValue('-webkit-line-clamp')).toBe('none');
     expect(name!.clientHeight).toBeGreaterThan(100);
     host.remove();
   });

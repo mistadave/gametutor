@@ -1,0 +1,19 @@
+// The grid stretches the tile to the height of its row.
+:host {
+  display: grid;
+  min-width: 0;
+}
+
+.genres {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

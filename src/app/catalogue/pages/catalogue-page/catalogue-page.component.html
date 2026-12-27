@@ -1,0 +1,12 @@
+<h1>Games</h1>
+@if (games.isLoading()) {
+  <p>Loading games…</p>
+} @else if (games.error()) {
+  <p>Games can't be loaded</p>
+} @else {
+  <ul>
+    @for (game of games.value(); track game.slug) {
+      <li><app-game-tile [game]="game" /></li>
+    }
+  </ul>
+}
