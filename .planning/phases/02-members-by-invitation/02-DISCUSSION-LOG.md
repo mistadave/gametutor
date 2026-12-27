@@ -28,3 +28,8 @@ Pseudonym rules, password length, placement in the header, layout of the member 
 ## Deferred Ideas
 
 Admin role by click, scheduled backups, password reset by email.
+
+## During execution
+
+- 2026-12-27: The user wants the phase done quickly. Plans run in two lanes where they do not depend on each other.
+- 2026-12-27: At the end of Phase 2 the automatic UI review is left out; code review, security review, test gap audit and verification stay.
