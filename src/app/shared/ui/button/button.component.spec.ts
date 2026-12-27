@@ -22,6 +22,7 @@ describe('ButtonComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   async function element(selector: string): Promise<HTMLElement> {
+    fixture.detectChanges();
     await fixture.whenStable();
     return (fixture.nativeElement as HTMLElement).querySelector(selector) as HTMLElement;
   }
@@ -67,7 +68,7 @@ describe('ButtonComponent', () => {
     expect(getComputedStyle(button).color).toBe(token('--color-on-accent'));
 
     fixture.componentInstance.variant.set('secondary');
-    await fixture.whenStable();
+    await element('button.switched');
 
     expect(getComputedStyle(button).backgroundColor).toBe(token('--color-surface'));
     expect(getComputedStyle(button).color).toBe(token('--color-text'));
