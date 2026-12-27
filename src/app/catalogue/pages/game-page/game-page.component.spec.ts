@@ -41,6 +41,25 @@ describe('GamePageComponent', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Celeste');
   });
 
+  it('shows the header of the game, then its tutorials', async () => {
+    const page = (await open('/games/baldurs-gate-3')).routeNativeElement as HTMLElement;
+    const headings = [...page.querySelectorAll('h1, h2, h3')].map((h) => `${h.tagName} ${h.textContent}`);
+
+    expect(headings).toEqual(["H1 Baldur's Gate 3", 'H2 Tutorials', 'H3 No tutorials yet']);
+    expect(page.querySelector('app-game-header h1')).not.toBeNull();
+  });
+
+  it('says plainly that there are no tutorials, and shows no invented links or numbers', async () => {
+    const page = (await open('/games/baldurs-gate-3')).routeNativeElement as HTMLElement;
+    const box = page.querySelector('app-status-message');
+
+    expect(box?.getAttribute('role')).toBe('status');
+    expect(box?.querySelector('p')?.textContent).toBe('Adding tutorial links is not available yet.');
+    // The Wikidata entry of the header is the only link on the page.
+    expect(page.querySelectorAll('a').length).toBe(1);
+    expect(page.querySelectorAll('section a, section button, section li').length).toBe(0);
+  });
+
   it('opens from the list without asking for the games again', async () => {
     const harness = await open('/games');
 
