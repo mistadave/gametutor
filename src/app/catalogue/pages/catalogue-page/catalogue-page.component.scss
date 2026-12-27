@@ -9,6 +9,24 @@ h1 {
   margin: 0;
 }
 
+app-input-field {
+  max-width: var(--search-width);
+}
+
+// As high as its button, so that nothing below jumps when the button appears.
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--control-height);
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+}
+
 // As many columns as fit; the gap is wider than the shadow of a lifted tile.
 ul {
   display: grid;

@@ -12,9 +12,37 @@
 } @else if (!games.value()?.length) {
   <app-status-message kind="empty" heading="No games yet" text="The catalogue is empty. Check back soon." />
 } @else {
-  <ul>
-    @for (game of games.value(); track game.slug) {
-      <li><app-game-tile [game]="game" /></li>
+  <app-input-field
+    label="Search games"
+    type="search"
+    placeholder="Game name"
+    [value]="filter().q"
+    (valueChange)="change({ q: $event })"
+  >
+    <app-icon name="search" />
+  </app-input-field>
+
+  <div class="result">
+    <p aria-live="polite">{{ count() }}</p>
+    @if (active()) {
+      <button appButton type="button" (click)="clearFilters()">Clear filters</button>
     }
-  </ul>
+  </div>
+
+  @if (visible().length) {
+    <ul>
+      @for (game of visible(); track game.slug) {
+        <li><app-game-tile [game]="game" /></li>
+      }
+    </ul>
+  } @else {
+    <app-status-message
+      kind="empty"
+      icon="search"
+      heading="No games found"
+      text="No game matches your search and filters."
+    >
+      <button appButton variant="primary" type="button" (click)="clearFilters()">Clear filters</button>
+    </app-status-message>
+  }
 }
