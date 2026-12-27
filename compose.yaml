@@ -1,0 +1,21 @@
+# The whole portal on this machine, next to the stack of "npx supabase start".
+# The defaults are the local values of that stack. The publishable key is public by design.
+
+# A fixed project name, so that every checkout replaces the same container.
+name: gametutor
+
+services:
+  portal:
+    image: gametutor
+    build: .
+    ports:
+      - '8080:8080'
+    environment:
+      # The address the browser uses, not one that only containers can reach.
+      SUPABASE_URL: ${SUPABASE_URL:-http://127.0.0.1:54321}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH}
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/config.json']
+      interval: 5s
+      timeout: 3s
+      retries: 5
