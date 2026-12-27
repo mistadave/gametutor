@@ -50,6 +50,53 @@ a {
   outline-offset: var(--outline-width);
 }
 
+// Running text, such as the legal pages: a readable line length and the space between its parts.
+.prose {
+  display: block;
+  max-width: var(--text-width);
+  overflow-wrap: anywhere;
+
+  h1 {
+    margin: 0 0 var(--space-xs);
+  }
+
+  h2 {
+    margin: var(--space-xl) 0 var(--space-md);
+  }
+
+  p,
+  ul,
+  app-notice {
+    margin: 0 0 var(--space-md);
+  }
+
+  ul {
+    padding-left: var(--space-lg);
+  }
+
+  .meta {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+  }
+}
+
+// The column of every form. Fields come from shared/ui/.
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: var(--form-width);
+
+  button {
+    align-self: flex-start;
+  }
+}
+
+// Text projected into a notice belongs to the page, so the notice cannot reach it with its styles.
+app-notice p {
+  margin: 0;
+}
+
 // Read by screen readers, not shown. The skip link is shown as soon as it has the focus.
 .visually-hidden,
 .skip-link:not(:focus, :active) {

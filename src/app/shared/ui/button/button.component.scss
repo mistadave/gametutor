@@ -36,14 +36,31 @@
   border-color: var(--color-accent-hover);
 }
 
-:host(:active) {
+:host(.danger),
+:host(.danger:hover) {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+// The current page: pushed in as well, so that the state does not rest on colour alone.
+:host([aria-current='page']) {
+  border-color: var(--color-accent);
+}
+
+:host(:active),
+:host([aria-current='page']) {
   box-shadow: none;
   transform: translate(var(--push), var(--push));
 }
 
-// Last, so that neither look nor the pointer changes a disabled button.
+// Last, so that neither look nor the pointer changes a disabled button. With aria-disabled it
+// stays focusable and still takes clicks: whoever uses it ignores repeated presses.
 :host(:disabled),
-:host(.primary:disabled) {
+:host([aria-disabled='true']),
+:host(.primary:disabled),
+:host(.primary[aria-disabled='true']),
+:host(.danger:disabled),
+:host(.danger[aria-disabled='true']) {
   background: var(--color-surface);
   border-color: var(--color-border);
   box-shadow: none;
