@@ -52,6 +52,7 @@ The user asked for an app that is as modular as possible, with reusable UI compo
 
 ### Claude's Discretion
 - **Enforcing the import rules:** the project has no linter. The planner decides whether an automatic check of D-15 and D-16 is worth adding.
+- **App shell (settled during planning):** `app.*` and `not-found/` form the shell. It is no feature and has no `index.ts`; it may import `core`, `shared` and the `index.ts` of features. `core`, `shared` and features never import from it. The automatic check covers this.
 - **Platform grouping:** not discussed. Wikidata lists up to 27 platforms per game (Minecraft), too many for buttons. Suggested: map to a short list as for genres (e.g. PC, PlayStation, Xbox, Nintendo, Mobile).
 - **Game page before links exist (Phase 3), and the form of its address:** the user chose not to discuss this. A readable name in the address is suggested.
 - **Supabase region:** not discussed. Suggest a European region and confirm with the user when the project is created, as it is hard to change later.

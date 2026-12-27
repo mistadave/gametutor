@@ -37,7 +37,31 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
   6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
-**Plans**: TBD
+**Plans:** 12 plans
+
+Plans:
+**Wave 1**
+- [ ] 01-01-PLAN.md — Walking skeleton: the 15 real games from the Supabase database in the browser
+
+**Wave 2** *(after Wave 1, four plans in parallel)*
+- [ ] 01-02-PLAN.md — Docker image, smoke test, and proof that strangers can only read approved games
+- [ ] 01-03-PLAN.md — An address for every game; typed and tested game data
+- [ ] 01-04-PLAN.md — Colours, fonts and symbols of the approved gaming look
+- [ ] 01-05-PLAN.md — App without modules, page titles, not-found page
+
+**Wave 3** *(after Wave 2, four plans in parallel)*
+- [ ] 01-06-PLAN.md — Header and footer with the Wikidata credit, keyboard navigation
+- [ ] 01-07-PLAN.md — Shared button and message box, designed not-found page
+- [ ] 01-08-PLAN.md — Designed tiles with genre colour, symbol and platform tags
+- [ ] 01-09-PLAN.md — Old app removed, module rules checked automatically
+
+**Wave 4** *(after Wave 3, two plans in parallel)*
+- [ ] 01-10-PLAN.md — Loading and failure messages, search, genre and platform filters, kept in the address
+- [ ] 01-11-PLAN.md — Game page with Wikidata link; direct links on an Apache web host and in Docker
+
+**Wave 5** *(after Wave 4, needs the user)*
+- [ ] 01-12-PLAN.md — Public release: hosted Supabase project and public address
+
 **UI hint**: yes
 
 ### Phase 2: Members by Invitation
@@ -115,7 +139,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Public Game Catalogue | 0/TBD | Not started | - |
+| 1. Public Game Catalogue | 0/12 | Not started | - |
 | 2. Members by Invitation | 0/TBD | Not started | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |

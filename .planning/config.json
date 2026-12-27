@@ -51,7 +51,8 @@
     "post_planning_gaps": true,
     "security_enforcement": true,
     "security_asvs_level": 1,
-    "security_block_on": "high"
+    "security_block_on": "high",
+    "test_command": "npm run test:ci"
   },
   "ship": {
     "pr_body_sections": [
@@ -92,5 +93,9 @@
     "source_grounding_authority": "grep"
   },
   "mode": "yolo",
-  "granularity": "standard"
+  "granularity": "standard",
+  "model_overrides": {
+    "gsd-executor": "sonnet",
+    "gsd-code-fixer": "sonnet"
+  }
 }
