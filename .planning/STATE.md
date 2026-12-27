@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-12-27T21:35:38.990Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-12-27T21:40:53.432Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: ae40c21238f01fba2e07b7c49ee0699da0c3269d
+state_head: 8de553f9b5a98546ec6856c4167366706befb628
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 13
+  completed_plans: 14
   percent: 14
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 3 of 14
+Plan: 4 of 14
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 02 execution started
 
@@ -69,6 +69,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 01 P11 | 8 min | 3 tasks | 13 files |
 | Phase 02 P01 | 4min | 1 tasks | 21 files |
 | Phase 02 P02 | 6 min | 3 tasks | 8 files |
+| Phase 02 P04 | 6min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,7 @@ Recent decisions affecting current work:
 - [Phase 02]: /join sets its own title; removing the token is a navigation that would reset a route title
 - [Phase 02]: Members write only through security definer functions; the admin link comes from npm run admin on the local stack
 - [Phase 02]: A function postgres creates is executable by nobody until granted (games migration), so the database test of callable functions catches only granted ones; hosted rights are not covered by it
+- [Phase 02]: A dump counts as ours by its pg_dump headings, not by rows; backups go below the --workdir folder
 
 ### Roadmap Evolution
 
@@ -133,6 +135,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T21:35:38.849Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-12-27T21:40:53.168Z
+Stopped at: Completed 02-04-PLAN.md
 Resume file: None
