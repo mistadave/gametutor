@@ -9,4 +9,11 @@
     <span>{{ genres() }}</span>
   </div>
   <h2>{{ game().name }}</h2>
+  @if (platforms().length) {
+    <ul class="platforms">
+      @for (platform of platforms(); track platform.value) {
+        <li><app-tag>{{ platform.label }}</app-tag></li>
+      }
+    </ul>
+  }
 </a>
