@@ -1,53 +1,55 @@
-.toolbar {
-    position: absolute;
-    display: block;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background-color: #1976d2;
-    color: white;
-    font-weight: 600;
-    .container {
-        display: flex;
-        align-items: center;
-        flex-direction: row;
-        align-content: space-between;
-        img {
-            margin: 0 16px;
-        }
+// The frame of every page. It is as high as the window, so that the footer stays at the bottom.
 
-        span {
-            align-content: space-around;
-        }
+@use 'mixins' as *;
 
-        .spacer {
-            width: 83%;
-        }
-
-        #twitter-logo {
-            height: 40px;
-            margin: 0 8px;
-        }
-        #youtube-logo {
-            height: 40px;
-            margin: 0 16px;
-        }
-
-        #twitter-logo:hover,
-        #youtube-logo:hover {
-            opacity: 0.8;
-            float: right;
-        }
-    }
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-.content {
-    position: relative;
-    display: flex;
-    margin: 82px auto auto auto;
-    // padding: 0 16px;
-    // max-width: 960px;
-    flex-direction: column;
-    align-items: center;
+header {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  padding: 0 var(--space-md);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-heading);
+  line-height: 1.125;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-md) var(--space-3xl);
+}
+
+footer {
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border-top: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  text-align: center;
+}
+
+@include wide {
+  header,
+  main {
+    padding-right: var(--space-xl);
+    padding-left: var(--space-xl);
+  }
 }
