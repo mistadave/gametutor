@@ -51,6 +51,19 @@ footer {
   text-align: center;
 }
 
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-lg);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+  }
+}
+
 @include wide {
   header,
   main {
