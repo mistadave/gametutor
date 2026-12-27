@@ -6,12 +6,20 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AppComponent } from './app.component';
 import { appConfig } from './app.config';
+import { SessionService } from './core/session.service';
+import { FakeSessionService } from './core/session.testing';
+import { ShellMessages } from './core/shell-messages.service';
 import { SupabaseService } from './core/supabase.service';
 import { withAppName } from './core/title.strategy';
 
 describe('AppComponent', () => {
+  let session: FakeSessionService;
+
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    session = new FakeSessionService();
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]), { provide: SessionService, useValue: session },
+    ] });
   });
 
   function shell(): HTMLElement {
@@ -35,7 +43,6 @@ describe('AppComponent', () => {
 
   it('leads from the wordmark to the games', () => {
     const links = shell().querySelectorAll('header a');
-    expect(links.length).toBe(1);
     expect(links[0]?.getAttribute('href')).toBe('/games');
     expect(words(links[0] ?? null)).toBe('Gametutor');
     expect(links[0]?.querySelector('app-icon svg')).not.toBeNull();
@@ -80,18 +87,39 @@ describe('AppComponent', () => {
     expect(element.querySelector('img')).toBeNull();
     expect(element.innerHTML).not.toMatch(/angular logo|twitter|youtube/i);
   });
+
+  it('shows the suspension reason as text and only while suspended', () => {
+    session.set({ status: 'suspended', pseudonym: 'Alex', suspensionReason: '<img src=x>\nReason' });
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const notice = () => element.querySelector('aside[aria-label="Account notice"]');
+    expect(words(notice())).toContain('Your account is suspended');
+    expect(words(notice())).toContain("You can still browse, but you can't contribute.");
+    expect(words(notice())).toContain('Reason: <img src=x> Reason');
+    expect(notice()?.querySelector('img, [role="alert"]')).toBeNull();
+    session.set({ status: 'member', pseudonym: 'Alex' });
+    fixture.detectChanges();
+    expect(notice()).toBeNull();
+  });
 });
 
 describe('AppComponent with the keyboard', () => {
   @Component({ template: '' })
   class PageStub {}
 
+  let session: FakeSessionService;
+
   beforeEach(() => {
+    session = new FakeSessionService();
     TestBed.configureTestingModule({
       providers: [
+        { provide: SessionService, useValue: session },
         provideRouter([
           { path: 'games', component: PageStub },
           { path: 'games/:slug', component: PageStub },
+          { path: 'account', component: PageStub },
+          { path: 'admin/members', component: PageStub },
         ]),
       ],
     });
@@ -110,6 +138,11 @@ describe('AppComponent with the keyboard', () => {
       async visit(address: string): Promise<void> {
         await router.navigateByUrl(address);
         await fixture.whenStable();
+        fixture.detectChanges();
+      },
+      settle: async () => {
+        await fixture.whenStable();
+        fixture.detectChanges();
       },
     };
   }
@@ -163,6 +196,43 @@ describe('AppComponent with the keyboard', () => {
     await visit('/games');
     expect(document.activeElement).toBe(wordmark);
   });
+
+  for (const [from, to] of [
+    ['/games?genre=rpg', '/games?genre=rpg'],
+    ['/account', '/games'],
+    ['/admin/members', '/games'],
+  ]) {
+    it(`signs out once from ${from}, announces it, and focuses content`, async () => {
+      session.set({ status: 'admin', pseudonym: 'Alex' });
+      const { element, main, router, visit, settle } = start();
+      await visit(from);
+      const button = element.querySelector<HTMLButtonElement>('header button');
+      button?.focus();
+      button?.click();
+      await settle();
+      expect(session.signOutCalls).toBe(1);
+      expect(router.url).toBe(to);
+      expect(element.querySelector('[role="status"]')?.textContent).toContain('You are signed out.');
+      expect(document.activeElement).toBe(main);
+    });
+  }
+
+  it('keeps the live region mounted and only consumes notices on path changes', async () => {
+    session.set({ status: 'member', pseudonym: 'Alex' });
+    const { element, visit } = start();
+    const messages = TestBed.inject(ShellMessages);
+    await visit('/games');
+    const status = element.querySelector('[role="status"]');
+    expect(status?.textContent?.trim()).toBe('');
+    messages.showOnNextPage('Welcome, Alex.');
+    await visit('/games?genre=rpg');
+    expect(status?.textContent?.trim()).toBe('');
+    await visit('/games/elden-ring');
+    expect(element.querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent?.trim()).toBe('Welcome, Alex.');
+    await visit('/games');
+    expect(status?.textContent?.trim()).toBe('');
+  });
 });
 
 describe('AppTitleStrategy', () => {
@@ -171,6 +241,7 @@ describe('AppTitleStrategy', () => {
     TestBed.configureTestingModule({
       providers: [
         ...appConfig.providers,
+        { provide: SessionService, useValue: new FakeSessionService() },
         {
           provide: SupabaseService,
           useValue: { getClient: () => Promise.reject(new Error('no backend in this test')) },
