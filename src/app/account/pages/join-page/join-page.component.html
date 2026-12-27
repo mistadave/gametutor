@@ -10,7 +10,7 @@
   />
 } @else if (current.step === 'accepted') {
   <h1 #heading tabindex="-1">Create your account</h1>
-  <app-join-form [email]="current.email" (joined)="enter()" (linkDead)="showDeadLink()" />
+  <app-join-form [email]="current.email" (joined)="enter($event)" (linkDead)="showDeadLink()" />
 } @else {
   <app-status-message
     kind="empty"

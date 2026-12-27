@@ -13,6 +13,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { SessionService } from '@core/session.service';
+import { ShellMessages } from '@core/shell-messages.service';
 import { withAppName } from '@core/title.strategy';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
@@ -44,6 +46,8 @@ export class JoinPageComponent {
   private readonly account = inject(AccountApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly session = inject(SessionService);
+  private readonly messages = inject(ShellMessages);
   private readonly fragment = toSignal(this.route.fragment, { requireSync: true });
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly message = viewChild(StatusMessageComponent);
@@ -100,6 +104,7 @@ export class JoinPageComponent {
           return;
         }
         this.view.set({ step: 'accepted', email });
+        void this.session.refresh();
         // The used token leaves the address bar and the history.
         await this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
       }
@@ -116,7 +121,9 @@ export class JoinPageComponent {
   }
 
   /** A member: the used token must not stay in the history. */
-  protected enter(): Promise<boolean> {
+  protected async enter(pseudonym?: string): Promise<boolean> {
+    const state = await this.session.refresh();
+    if (pseudonym) this.messages.showOnNextPage(`Welcome, ${state.pseudonym ?? pseudonym}. You are signed in.`);
     return this.router.navigate(['/games'], { replaceUrl: true });
   }
 

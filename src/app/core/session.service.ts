@@ -61,6 +61,7 @@ export class SessionService {
   }
 
   async refresh(): Promise<SessionState> {
+    clearTimeout(this.authRefresh);
     const revision = ++this.revision;
     if (readStoredSession() === null) {
       this.markSignedOut();

@@ -9,12 +9,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const LIMIT_MS = 15_000;
 
-export async function openBrowser(base) {
+export async function openBrowser(base, existingProfile) {
   const chrome = process.env.CHROME_BIN;
   if (!chrome || !existsSync(chrome)) {
     throw new Error('CHROME_BIN must point to a Chrome or Chromium binary');
   }
-  const profile = mkdtempSync(join(tmpdir(), 'browser-'));
+  const profile = existingProfile ?? mkdtempSync(join(tmpdir(), 'browser-'));
   // Its own process group, so that close() also ends the helper processes of this Chrome.
   const child = spawn(
     chrome,
@@ -25,12 +25,19 @@ export async function openBrowser(base) {
   let socket;
 
   async function close() {
-    socket?.close();
-    if (child.exitCode === null && child.signalCode === null) {
-      process.kill(-child.pid, 'SIGKILL');
-      await exited;
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      if (socket?.readyState === WebSocket.OPEN) {
+        // Let Chrome finish writing the profile before a caller opens it again.
+        socket.send(JSON.stringify({ id: 0, method: 'Browser.close' }));
+        await Promise.race([exited, sleep(3_000, undefined, { ref: false })]);
+      }
+      if (child.exitCode === null && child.signalCode === null) {
+        process.kill(-child.pid, 'SIGKILL');
+        await exited;
+      }
     }
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    socket?.close();
+    if (existingProfile === undefined) rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   }
 
   const waiting = new Map();

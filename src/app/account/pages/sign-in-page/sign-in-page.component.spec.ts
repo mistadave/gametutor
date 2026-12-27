@@ -53,6 +53,7 @@ describe('SignInPageComponent', () => {
       field.value = value;
       field.dispatchEvent(new Event('input'));
     }
+    harness.detectChanges();
   }
 
   function signInAs(status: 'member' | 'suspended' | 'joining') {

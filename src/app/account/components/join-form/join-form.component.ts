@@ -7,7 +7,7 @@ import { InputFieldComponent } from '@shared/ui/input-field/input-field.componen
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { AccountError, AccountProblem } from '../../data/account-error';
 import { AccountApi } from '../../data/account.api';
-import { passwordProblem, PSEUDONYM_LETTERS, pseudonymProblem } from '../../model/credentials';
+import { normalisePseudonym, passwordProblem, PSEUDONYM_LETTERS, pseudonymProblem } from '../../model/credentials';
 
 interface JoinData {
   pseudonym: string;
@@ -37,7 +37,7 @@ export class JoinFormComponent {
   private readonly account = inject(AccountApi);
 
   readonly email = input.required<string>();
-  readonly joined = output<void>();
+  readonly joined = output<string>();
   /** The invite was removed while the form was open. */
   readonly linkDead = output<void>();
 
@@ -70,7 +70,7 @@ export class JoinFormComponent {
     try {
       await this.account.setPassword(password);
       await this.account.joinPortal(pseudonym);
-      this.joined.emit();
+      this.joined.emit(normalisePseudonym(pseudonym));
     } catch (error) {
       const problem = error instanceof AccountError ? error.problem : 'unreachable';
       const refused = FIELD_PROBLEMS[problem];

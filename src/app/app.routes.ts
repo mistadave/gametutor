@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   { path: '', redirectTo: 'games', pathMatch: 'full' },
   { path: 'games', loadChildren: () => import('./catalogue').then((m) => m.CATALOGUE_ROUTES) },
+  { path: 'sign-in', title: 'Sign in', loadComponent: () => import('./account').then((m) => m.SignInPageComponent) },
   // No title here: the page sets it itself.
   { path: 'join', loadComponent: () => import('./account').then((m) => m.JoinPageComponent) },
   {
