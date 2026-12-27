@@ -331,7 +331,7 @@ Use RESEARCH.md and UI-SPEC.md for these.
 | nginx template, `Dockerfile`, `compose.yaml`, `.dockerignore` | RESEARCH "Hosting" (`compose.yaml` has no sample; Dockerfile is marked assumed) |
 | `scripts/check-architecture.mjs`, `smoke.sh` | RESEARCH Open Questions 4, Validation Architecture |
 
-**Not covered by CONTEXT or RESEARCH:** `.travis.yml` runs `npm run build` and `npm run test` on Node 22 and needs no change for these. `README.md` has no stated update; local-run and web-host instructions would be a natural place for it (planner's choice).
+**Not covered by CONTEXT or RESEARCH:** `.github/workflows/ci.yml` (replaced `.travis.yml`) runs `npm run build` and `npm run test:ci` on Node 26 and needs no change for these. `README.md` has no stated update; local-run and web-host instructions would be a natural place for it (planner's choice).
 
 ## Metadata
 
