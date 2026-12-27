@@ -26,5 +26,6 @@ jobs:
           node-version: 26 # same as the build stage in Dockerfile
           cache: npm
       - run: npm ci
+      - run: node scripts/check-architecture.mjs
       - run: npm run build
       - run: npm run test:ci
