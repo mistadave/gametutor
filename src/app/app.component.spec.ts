@@ -43,11 +43,36 @@ describe('AppComponent', () => {
 
   it('credits Wikidata in the footer', () => {
     const footer = shell().querySelector('footer');
-    expect(words(footer)).toBe('Game data from Wikidata (CC0).');
-    const link = footer?.querySelector('a');
-    expect(words(link ?? null)).toBe('Wikidata');
+    expect(words(footer)).toContain('Game data from Wikidata (CC0).');
+    const link = Array.from(footer?.querySelectorAll('a') ?? []).find((a) => words(a) === 'Wikidata');
     expect(link?.getAttribute('href')).toBe('https://www.wikidata.org');
     expect(link?.hasAttribute('target')).toBeFalse();
+  });
+
+  it('links to both legal texts in the footer, above the credit', () => {
+    const footer = shell().querySelector('footer');
+    const nav = footer?.firstElementChild;
+    expect(nav?.tagName).toBe('NAV');
+    expect(nav?.getAttribute('aria-label')).toBe('Legal');
+    expect(Array.from(nav?.querySelectorAll('a') ?? [], (a) => [words(a), a.getAttribute('href')])).toEqual([
+      ['User guidelines', '/guidelines'],
+      ['Privacy notice', '/privacy'],
+    ]);
+  });
+
+  it('gives the footer links a target of 44px and lets them wrap on a narrow screen', () => {
+    const element = shell();
+    // In the document, so that sizes are real.
+    document.body.appendChild(element);
+    element.style.width = '320px';
+    const links = Array.from(element.querySelectorAll('footer nav a'));
+
+    expect(links.length).toBe(2);
+    for (const link of links) {
+      expect(link.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+    expect(element.scrollWidth).toBeLessThanOrEqual(320);
+    element.remove();
   });
 
   it('keeps no logo and no social link of the old shell', () => {
@@ -171,6 +196,10 @@ describe('AppTitleStrategy', () => {
 
   it('names the privacy notice', async () => {
     expect(await titleAt('/privacy')).toBe('Privacy notice · Gametutor');
+  });
+
+  it('names the user guidelines', async () => {
+    expect(await titleAt('/guidelines')).toBe('User guidelines · Gametutor');
   });
 
   it('adds the app name to any title', () => {
