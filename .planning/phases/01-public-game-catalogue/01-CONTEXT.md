@@ -45,6 +45,11 @@ The user asked for an app that is as modular as possible, with reusable UI compo
 - **D-19:** New components are standalone, with OnPush and signal inputs and outputs. The few existing NgModule components are converted in Phase 1, when they are reworked anyway. — **Reversibility:** costly — every later component follows this pattern
 - **D-20:** Basic UI parts (button, filter button, tag, tile frame, input field, loading/empty/error message) start in `shared/ui/`. Anything else stays in its feature until a second feature needs it, then moves to `shared`. No component is built for a use that is not planned.
 
+### Seed data (decided by the user during planning, 2026-12-27)
+- **D-21:** Call of Duty: Warzone uses the Wikidata entry Q87416343 (the original 2020 game), shown as "Call of Duty: Warzone".
+- **D-22:** Extra genres: Fortnite: Sandbox; World of Warcraft: RPG; Elden Ring: Action; Baldur's Gate 3: Strategy; Minecraft: Adventure; Stardew Valley: RPG; Factorio: Strategy; Zelda: Action, RPG; Hollow Knight: Action, Adventure; Rocket League: Racing. The other five games have none.
+- **D-23:** Platform corrections to Wikidata: League of Legends is PC only; Age of Empires IV is PC, PlayStation and Xbox; Stardew Valley is on all five platform groups. The full reviewed table is in `01-RESEARCH.md` under "Seed Data".
+
 ### Claude's Discretion
 - **Enforcing the import rules:** the project has no linter. The planner decides whether an automatic check of D-15 and D-16 is worth adding.
 - **Platform grouping:** not discussed. Wikidata lists up to 27 platforms per game (Minecraft), too many for buttons. Suggested: map to a short list as for genres (e.g. PC, PlayStation, Xbox, Nintendo, Mobile).
