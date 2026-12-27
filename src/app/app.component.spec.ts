@@ -1,6 +1,7 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AppComponent } from './app.component';
@@ -53,6 +54,89 @@ describe('AppComponent', () => {
     const element = shell();
     expect(element.querySelector('img')).toBeNull();
     expect(element.innerHTML).not.toMatch(/angular logo|twitter|youtube/i);
+  });
+});
+
+describe('AppComponent with the keyboard', () => {
+  @Component({ template: '' })
+  class PageStub {}
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'games', component: PageStub },
+          { path: 'games/:slug', component: PageStub },
+        ]),
+      ],
+    });
+  });
+
+  function start() {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    return {
+      element,
+      router,
+      main: element.querySelector('main') as HTMLElement,
+      wordmark: element.querySelector('header a') as HTMLElement,
+      async visit(address: string): Promise<void> {
+        await router.navigateByUrl(address);
+        await fixture.whenStable();
+      },
+    };
+  }
+
+  function skipLink(element: HTMLElement): HTMLAnchorElement | null {
+    return element.querySelector<HTMLAnchorElement>('a.skip-link');
+  }
+
+  it('offers to skip to the content before anything else', () => {
+    const { element } = start();
+    const first = element.querySelector('a[href], button, input, select, textarea, [tabindex]');
+    expect(first?.textContent?.trim()).toBe('Skip to content');
+    expect(first?.classList).toContain('skip-link');
+  });
+
+  it('moves the focus into the content with the skip link, without leaving the page', async () => {
+    const { element, router, main, visit } = start();
+    await visit('/games?genre=rpg');
+    const link = skipLink(element);
+    expect(link).not.toBeNull();
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link?.dispatchEvent(click);
+    expect(click.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(main);
+    expect(router.url).toBe('/games?genre=rpg');
+  });
+
+  it('puts the focus in the content after a change to another page, without scrolling', async () => {
+    const { main, wordmark, visit } = start();
+    await visit('/games');
+    wordmark.focus();
+    const focus = spyOn(main, 'focus').and.callThrough();
+    await visit('/games/elden-ring');
+    expect(focus).toHaveBeenCalledOnceWith({ preventScroll: true });
+    expect(document.activeElement).toBe(main);
+  });
+
+  it('leaves the focus alone on the first page load', async () => {
+    const { wordmark, visit } = start();
+    wordmark.focus();
+    await visit('/games/elden-ring');
+    expect(document.activeElement).toBe(wordmark);
+  });
+
+  it('leaves the focus alone when only the query changes', async () => {
+    const { wordmark, visit } = start();
+    await visit('/games');
+    wordmark.focus();
+    await visit('/games?q=zelda');
+    await visit('/games?q=zelda&genre=rpg');
+    await visit('/games');
+    expect(document.activeElement).toBe(wordmark);
   });
 });
 
