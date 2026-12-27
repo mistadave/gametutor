@@ -247,7 +247,8 @@ function checkTemplate(html, offset, rawControlsAllowed, report) {
   if (rawControlsAllowed) return;
 
   const controls = /<(button|input|select|textarea)(?![\w-])((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
-  for (const [found, tag, rest] of markup.matchAll(controls)) {
+  for (const match of markup.matchAll(controls)) {
+    const [, tag, rest] = match;
     const names = [...rest.matchAll(/([^\s"'=/]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"']+))?/g)].map(
       (attribute) => attribute[1],
     );
@@ -258,7 +259,7 @@ function checkTemplate(html, offset, rawControlsAllowed, report) {
       tag === 'button'
         ? 'button without appButton or appFilterButton'
         : `${tag} element outside shared/ui/`;
-    report(offset + markup.indexOf(found), 'R5', message);
+    report(offset + match.index, 'R5', message);
   }
 }
 

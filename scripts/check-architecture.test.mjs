@@ -199,3 +199,13 @@ for (const [rule, what, file, content, line] of BREAKING) {
     assert.equal(run.lines[1], 'Checked 1 files, 1 problem');
   });
 }
+
+test('R5 reports each of two equal controls in its own line', () => {
+  const run = check({ 'catalogue/a.component.html': '<input />\n<hr>\n<input />\n' });
+
+  assert.deepEqual(
+    run.lines.slice(0, -1).map((line) => line.split(':')[1]),
+    ['1', '3'],
+    run.output,
+  );
+});
