@@ -1,0 +1,75 @@
+// Every colour, spacing, font, size, border and shadow of the portal (D-18).
+// Components use these properties and never write a value themselves.
+
+:root {
+  // Spacing
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  // Colours
+  --color-bg: #12101C;
+  --color-surface: #1E1B2E;
+  --color-surface-raised: #2A2640;
+  --color-accent: #A78BFA;
+  --color-accent-hover: #C4B5FD;
+  --color-on-accent: #12101C;
+  --color-text: #F4F1FF;
+  --color-text-muted: #B5AFD0;
+  --color-border: #7A739E;
+  --color-shadow: #000000;
+  --color-danger: #FF7A7A;
+
+  // Genre bands, in the order of the genre table
+  --genre-action: #FF6B5E;
+  --genre-adventure: #4ADE80;
+  --genre-mmo: #22D3EE;
+  --genre-moba: #F472B6;
+  --genre-platformer: #FDE047;
+  --genre-puzzle: #A5F3FC;
+  --genre-racing: #FDA4AF;
+  --genre-rpg: #FBBF24;
+  --genre-sandbox: #D9A066;
+  --genre-shooter: #FF8A3D;
+  --genre-simulation: #A3E635;
+  --genre-sports: #60A5FA;
+  --genre-strategy: #2DD4BF;
+  --genre-other: #BDB8B0;
+
+  // Fonts. The pixel font is used only at --font-size-heading or larger.
+  --font-display: 'Jersey 10', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  // Font sizes, in rem so that the browser's text size setting works
+  --font-size-label: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-heading: 2rem;
+  --font-size-display: 3rem;
+
+  // Lines and corners
+  --radius: 0;
+  --border-width: 2px;
+  --outline-width: 4px;
+
+  // Lengths
+  --control-height: 44px;
+  --content-width: 72rem;
+  --header-height: 64px;
+  --search-width: 24rem;
+  --tile-min-width: 16rem;
+  --icon-sm: 24px;
+  --icon-lg: 48px;
+  --pulse-size: 16px;
+
+  // Movement: a tile lifts on hover, a pressed control is pushed in
+  --lift: -4px;
+  --push: 4px;
+
+  // Hard shadows, without blur
+  --shadow-hard: 4px 4px 0 var(--color-shadow);
+  --shadow-lifted: 8px 8px 0 var(--color-accent);
+}
