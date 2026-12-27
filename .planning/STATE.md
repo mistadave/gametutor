@@ -9,7 +9,7 @@ last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
 state_head: 703cb03479cbaa0b8de043352a729e9c7fad5ba3
 progress:
-  total_phases: 6
+  total_phases: 7
   completed_phases: 0
   total_plans: 12
   completed_plans: 8
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 9 of 12
+Plan: 9 of 11
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
@@ -72,7 +72,7 @@ Progress: [░░░░░░░░░░] 0%
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
-- [Roadmap]: The portal goes online in Phase 1, because invite links need a real public address
+- [Roadmap]: The public release is Phase 7 since 2026-12-27; the user starts it at any time after Phase 1. Invite links for real friends need it, because they need a public address
 - [Roadmap]: The starting games carry their IGDB ID, cover and link, so IGDB is credited from Phase 1 (PRP-05) and duplicate checks work in Phase 5
 - [Roadmap]: Guidelines, privacy notice and a tested backup come in Phase 2, before real members are invited
 - [Roadmap]: Proposals come before the admin queue, because the queue and the notifications cover both reports and proposals
@@ -93,19 +93,22 @@ Recent decisions affecting current work:
 - [Phase 01]: Plan 08: genre and platform labels, colours, symbols and order are described once as a Record over the database enum, ordered by Constants
 - [Phase 01]: Plan 08: the tile frame only paints the band; the content of [tileBand] sets its own layout and text colour
 
+### Roadmap Evolution
+
+- Phase 7 added: Public Release (plan 01-12 moved there as 07-01, with REL-01)
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: User instruction 2026-12-27: test only locally with the local Supabase instance for now. Plan 01-12 (hosted project, publishing) waits until the user says otherwise
 - [Phase 1]: Visual style (colours, genre, fonts) is open; decide with the user in `/gsd-ui-phase 1`
 - [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
 - [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
 - [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
-- [Phase 1]: Server or web provider and domain for the public portal are open; needed for the last step of Phase 1
-- [Phase 1]: The user must create the Supabase project (region is hard to change later)
+- [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
+- [Phase 7]: The user must create the Supabase project (region is hard to change later)
 - [Phase 5]: Which Wikidata entries may be proposed (DLC, editions, bundles) is undecided
 
 ## Deferred Items

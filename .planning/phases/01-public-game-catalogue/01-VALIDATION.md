@@ -29,7 +29,7 @@ created: "2026-12-27"
 
 - **After every task commit:** Run `npm run test:ci` (plus `npx supabase test db` when SQL changed)
 - **After every plan wave:** Run the full suite
-- **Before `/gsd-verify-work`:** Full suite green, and `scripts/smoke.sh <base-url>` against the Docker image and the public address
+- **Before `/gsd-verify-work`:** Full suite green, and `scripts/smoke.sh <base-url>` against the Docker image (the public address is Phase 7)
 - **Max feedback latency:** 120 seconds (target)
 
 ---
@@ -64,9 +64,6 @@ The exact commands and their failure signs are in the `<verify>` blocks of the p
 | 01-11-T1 | 11 | 4 | CAT-07, PRP-05 | T-01-17, T-01-18 | Fixed Wikidata address, `rel`, hidden for other providers | component | `npm run test:ci`; `node scripts/check-architecture.mjs` | ❌ created by the task | ⬜ pending |
 | 01-11-T2 | 11 | 4 | CAT-07, D-06 | — | Loading, failure, unknown game, way back, titles | component, router harness | `npm run test:ci`; `npm run build` without budget warning | ❌ created by the task | ⬜ pending |
 | 01-11-T3 | 11 | 4 | REL-01 | T-01-06, T-01-19, T-01-20 | Direct links, headers, 404 for missing files on nginx and Apache; no foreign host on any page | smoke | `bash scripts/smoke.sh http://localhost:8080`; the same on port 8081 | ❌ created by the task | ⬜ pending |
-| 01-12-T1 | 12 | 5 | REL-01 | T-01-21, T-01-22 | Full local check on the merged state, then the user confirms project, host and release | checkpoint | none, blocking checkpoint | n/a | ⬜ pending |
-| 01-12-T2 | 12 | 5 | REL-01 | T-01-21 to T-01-24 | Exactly one migration; insert refused and sign-up closed on the hosted project | CLI, smoke | `npx supabase migration list --remote`; `bash scripts/smoke.sh http://localhost:8080` with the hosted values | ✅ after W0 | ⬜ pending |
-| 01-12-T3 | 12 | 5 | REL-01 | T-01-21, T-01-25 | No secret in the published files; https only | scan, smoke | secret scan of `dist/gametutor`; `bash scripts/smoke.sh "$PUBLIC_URL"` | ✅ after W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -94,7 +91,7 @@ Plans of one wave may run in separate worktrees, so these checks see the joint r
 | 2 and 3 | `npm run test:ci && npm run build` | the check after each merge |
 | 3 | `node scripts/check-architecture.mjs` on the new components | first step of 01-10 and 01-11 |
 | 2 and 3 | `bash scripts/smoke.sh http://localhost:8080` on the merged image | 01-11-T3 |
-| 4 | full suite, smoke test on ports 8080 and 8081 | before the question to the user in 01-12-T1 |
+| 4 | full suite, smoke test on ports 8080 and 8081 | at the end of phase 1 |
 
 ---
 
@@ -104,7 +101,6 @@ Plans of one wave may run in separate worktrees, so these checks see the joint r
 |----------|-------------|------------|-------------------|
 | Look matches the approved design; long names wrap; no horizontal scrolling | UI-01 | Visual judgement | Open the catalogue and the Zelda page at 320px, 1280px and 200% zoom |
 | Focus outline and Back restoring filters and scroll position | UI-01, CAT-07 | Browser behaviour | Use the keyboard only; open a tile from a filtered, scrolled list, then go back |
-| Public address opens without an account from another network | REL-01 | Needs the real host | Open the address and a game's direct link on a phone without Wi-Fi |
 
 ---
 

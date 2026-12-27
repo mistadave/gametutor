@@ -21,6 +21,7 @@ Visitors browse, search, filter and open the group's games at a public web addre
 - **D-03:** Direct links such as `/games/xyz` open on reload in both variants: the Docker image carries the web server configuration, and a matching file for a web provider is included (e.g. `.htaccess` for Apache).
 - **D-04:** The backend is the hosted Supabase cloud, not a self-hosted instance.
 - **D-05:** The portal goes public as the last step of Phase 1, after local testing. The server or web provider and the domain are still open and are the user's to settle before that step. — **Reversibility:** costly — invite and recovery links from Phase 2 depend on the address
+- **D-05 changed by the user on 2026-12-27:** the public release is no longer part of Phase 1. It is Phase 7, which the user starts at any time. Until then everything runs locally.
 - **D-06:** Pausing of the free Supabase project is accepted: no keep-alive job, no paid plan. When the backend is unreachable, the portal shows an understandable message, not an empty page. The user restarts the project by hand.
 
 ### Game data

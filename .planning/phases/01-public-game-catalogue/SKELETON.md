@@ -20,7 +20,7 @@ A visitor without an account opens the portal from its Docker image, sees the na
 | Failure rule | One 10 second deadline for configuration and query together, no automatic retries, errors are thrown | supabase-js defaults take up to 39 seconds to report a dead backend and never throw |
 | Auth | None in Phase 1; sign-up is switched off locally and on the hosted project | Accounts arrive in Phase 2, by invitation only |
 | Configuration | `config.json`, read by the browser at run time | One build for Docker and for any web host (D-01) |
-| Deployment target | Static files: an nginx image (`gametutor`, port 8080), or any web host through `.htaccess` | Provider-independent (D-01, D-03); the public address is chosen in plan 01-12 (D-05) |
+| Deployment target | Static files: an nginx image (`gametutor`, port 8080), or any web host through `.htaccess` | Provider-independent (D-01, D-03); the public address is chosen in plan 07-01 (D-05) |
 | Directory layout | `src/app/core`, `src/app/shared/ui`, one folder per feature with an `index.ts` as its only public entry | D-15 to D-17 and D-20, checked by `scripts/check-architecture.mjs` from plan 01-09 on |
 | Styling | CSS custom properties in `src/styles/tokens.scss`; components hold no literal values | D-18 |
 | Tests | pgTAP for access rules and seed, Karma/Jasmine for the app, `scripts/render.mjs` for the built app in a real browser, `scripts/smoke.sh <base-address>` for a running portal | The render check needs no fixed port, so plans can run in parallel; the same smoke test runs against the local image and the public address |
@@ -36,7 +36,7 @@ A visitor without an account opens the portal from its Docker image, sees the na
 ## Out of Scope (Deferred to Later Slices)
 
 - Design, tiles, search and filters, full game page, proper messages: plans 01-04 to 01-11
-- Hosted Supabase project and public address: plan 01-12
+- Hosted Supabase project and public address: plan 07-01
 - Accounts, invites, guidelines, backup: Phase 2
 - Link counts on tiles and tutorial links: Phase 3
 - Wikidata search at run time and a mapping from Wikidata IDs to our genres: Phase 5

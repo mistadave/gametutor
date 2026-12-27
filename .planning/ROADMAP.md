@@ -2,7 +2,7 @@
 
 ## Overview
 
-Gametutor starts as a small Angular app on mock data. Phase 1 puts a real game catalogue online at a public address, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from Wikidata. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals.
+Gametutor starts as a small Angular app on mock data. Phase 1 builds a real game catalogue that runs locally and in Docker, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from Wikidata. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals. Phase 7 publishes the portal. It needs only Phase 1, and the user starts it at any time; real invites (Phase 2) work for friends only once it is done.
 
 Each phase delivers something people can use, from database to screen. Permissions are enforced in the database in the same phase as the feature they protect. Admin tools ship with the feature they serve: link removal comes with links, proposal approval with proposals.
 
@@ -16,12 +16,13 @@ The app is modular in every phase. Phase 1 creates the shared UI components and 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games online, in the new gaming design
+- [ ] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design
 - [ ] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym
 - [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
 - [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
 - [ ] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides
 - [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
+- [ ] **Phase 7: Public Release** - The portal opens at a public address; the user picks the time, any time after Phase 1
 
 ## Phase Details
 
@@ -29,15 +30,15 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Goal:** As a visitor, I want to browse, search and open the group's games online, so that I can find the game I need help with.
 **Mode:** mvp
 **Depends on**: Nothing (first phase)
-**Requirements**: UI-01, CAT-01, CAT-02, CAT-04, CAT-07, PRP-05, REL-01
+**Requirements**: UI-01, CAT-01, CAT-02, CAT-04, CAT-07, PRP-05
 **Success Criteria** (what must be TRUE):
-  1. Visitor can open the portal at a public web address, without an account, and see the approved games as designed tiles with name, genre and platforms
+  1. Visitor can open the portal from its Docker image, without an account, and see the approved games as designed tiles with name, genre and platforms
   2. Visitor can narrow the tiles by name, platform and genre
   3. Visitor can open a game's page showing its name, platforms and genre, and the same page opens again on reload or from a shared direct link
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
   6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
-**Plans:** 8/12 plans executed
+**Plans:** 8/11 plans executed
 
 Plans:
 **Wave 1**
@@ -58,9 +59,6 @@ Plans:
 **Wave 4** *(after Wave 3, two plans in parallel)*
 - [ ] 01-10-PLAN.md — Loading and failure messages, search, genre and platform filters, kept in the address
 - [ ] 01-11-PLAN.md — Game page with Wikidata link; direct links on an Apache web host and in Docker
-
-**Wave 5** *(after Wave 4, needs the user)*
-- [ ] 01-12-PLAN.md — Public release: hosted Supabase project and public address
 
 **UI hint**: yes
 
@@ -132,16 +130,31 @@ Plans:
 **Plans**: TBD
 **UI hint**: yes
 
+### Phase 7: Public Release
+**Goal:** As a visitor, I want to open the portal at a public web address, so that I can use it from anywhere without an account.
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: REL-01
+**Success Criteria** (what must be TRUE):
+  1. Anyone can open the portal at a public https address, without an account, and see the approved games
+  2. A direct link to a game opens at the public address, also after a reload
+  3. Nobody can change games or create an account through the public address or its backend, and the published files contain no secret key
+**Plans:** 0/1 plans executed
+
+Plans:
+- [ ] 07-01-PLAN.md — Public release: hosted Supabase project and public address
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can run at any time after Phase 1, when the user decides
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Public Game Catalogue | 8/12 | In Progress | - |
+| 1. Public Game Catalogue | 8/11 | In Progress | - |
 | 2. Members by Invitation | 0/TBD | Not started | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
 | 5. Game Proposals | 0/TBD | Not started | - |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |
+| 7. Public Release | 0/1 | Not started | - |
