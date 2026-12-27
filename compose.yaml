@@ -17,6 +17,8 @@ services:
       # The address the browser uses, not one that only containers can reach.
       SUPABASE_URL: ${SUPABASE_URL:-http://127.0.0.1:54321}
       SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH}
+      # Shown in the privacy notice. No quotes, backslashes or $ in it. Empty: a placeholder.
+      PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/config.json']
       interval: 5s

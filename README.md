@@ -46,7 +46,7 @@ The portal is static files plus the Supabase project that holds the games. Eithe
 For an ordinary web host with Apache. The portal must be at the root of a domain with HTTPS (not in a subfolder), and the host must allow rewrite rules in `.htaccess` files.
 
 1. Build: `npm ci && npm run build`
-2. In `dist/gametutor/config.json`, replace the two values with your own. Every build writes the local ones back.
+2. In `dist/gametutor/config.json`, replace the three values with your own: the two of the backend, and `privacyContact`, the contact shown in the privacy notice (no quotes, no backslashes, no `$`). Until it is set, the notice shows a placeholder. Every build writes the local values and an empty contact back.
 3. Upload everything in `dist/gametutor/`, including `.htaccess`. Its name starts with a dot, so many file programs hide it. Without it, links such as `/games/elden-ring` do not open.
 
 To try the Apache rules on your own machine, with the local stack running:
@@ -60,7 +60,7 @@ docker compose --profile webhost rm --stop --force webhost
 
 ### Docker server
 
-The server needs Docker and a copy of this repository. `compose.yaml` takes two variables, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; without them it points at a local stack. They can also go into a `.env` file next to it, which Git ignores.
+The server needs Docker and a copy of this repository. `compose.yaml` takes three variables. `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` name the backend; without them it points at a local stack. `PRIVACY_CONTACT` is the contact shown in the privacy notice (no quotes, no backslashes, no `$`); until it is set, the notice shows a placeholder. All three can go into a `.env` file next to `compose.yaml`. Git ignores that file, so it is the place for the contact.
 
 ```bash
 SUPABASE_URL=https://<project>.supabase.co \

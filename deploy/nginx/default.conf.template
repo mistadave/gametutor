@@ -14,7 +14,7 @@ server {
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Content-Security-Policy "frame-ancestors 'none'" always;
-        return 200 '{"supabaseUrl":"${SUPABASE_URL}","supabasePublishableKey":"${SUPABASE_PUBLISHABLE_KEY}"}';
+        return 200 '{"supabaseUrl":"${SUPABASE_URL}","supabasePublishableKey":"${SUPABASE_PUBLISHABLE_KEY}","privacyContact":"${PRIVACY_CONTACT}"}';
     }
     location ~* \.(?:js|css|map|json|woff2?|svg|ico|txt)$ { try_files $uri =404; }
     location = /.htaccess { return 404; }
