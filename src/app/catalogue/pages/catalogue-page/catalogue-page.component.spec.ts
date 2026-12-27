@@ -348,4 +348,158 @@ describe('CataloguePageComponent', () => {
       expect(input().value).toBe('');
     });
   });
+
+  describe('genre and platform filters', () => {
+    async function visit(url = '/games') {
+      const harness = await RouterTestingHarness.create(url);
+      const router = TestBed.inject(Router);
+      const settle = async () => {
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+      };
+      await settle();
+      const page = harness.routeNativeElement as HTMLElement;
+
+      const group = (label: string) =>
+        [...page.querySelectorAll<HTMLElement>('[role="group"]')].find(
+          (g) => document.getElementById(g.getAttribute('aria-labelledby') ?? '')?.textContent?.trim() === label,
+        );
+      const buttons = (label: string) => [...(group(label)?.querySelectorAll('button') ?? [])];
+      const offered = (label: string) => buttons(label).map((b) => b.textContent?.trim());
+      const button = (name: string) =>
+        [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === name) as HTMLButtonElement;
+      const press = async (name: string) => {
+        button(name).click();
+        await settle();
+      };
+      const pressed = () =>
+        [...page.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.textContent?.trim());
+      const slugs = () =>
+        [...page.querySelectorAll('a[href^="/games/"]')].map((a) => a.getAttribute('href')!.slice('/games/'.length));
+      const count = () => page.querySelector('[aria-live="polite"]')?.textContent?.trim();
+
+      return { page, router, settle, group, offered, button, press, pressed, slugs, count };
+    }
+
+    it('places the groups Genre and Platform between search field and result line', async () => {
+      const { page } = await visit();
+      const parts = [...page.querySelectorAll('app-input-field, [role="group"], [aria-live="polite"]')].map(
+        (part) => part.getAttribute('aria-labelledby') ?? part.tagName.toLowerCase(),
+      );
+      const names = [...page.querySelectorAll('[role="group"]')].map((g) =>
+        document.getElementById(g.getAttribute('aria-labelledby')!)?.textContent?.trim(),
+      );
+
+      expect(names).toEqual(['Genre', 'Platform']);
+      expect(parts.length).toBe(4);
+      expect(parts[0]).toBe('app-input-field');
+      expect(parts[3]).toBe('p');
+    });
+
+    it('offers only the values of the games, in the fixed order', async () => {
+      const { offered, group } = await visit();
+
+      expect(offered('Genre')).toEqual([
+        'Action',
+        'Adventure',
+        'Platformer',
+        'RPG',
+        'Shooter',
+        'Strategy',
+        'Other',
+      ]);
+      expect(offered('Platform')).toEqual(['PC', 'PlayStation', 'Xbox', 'Nintendo', 'Mobile']);
+      expect(group('Genre')!.querySelectorAll('button app-icon').length).toBe(7);
+      expect(group('Platform')!.querySelector('app-icon')).toBeNull();
+    });
+
+    it('also offers what the address selects although no game has it', async () => {
+      const { offered, pressed, page } = await visit('/games?genre=puzzle');
+
+      expect(offered('Genre')).toContain('Puzzle');
+      expect(pressed()).toEqual(['Puzzle']);
+      expect(page.querySelector('app-status-message h2')?.textContent).toBe('No games found');
+    });
+
+    it('takes either genre of the pressed ones and only the pressed platform', async () => {
+      const { press, pressed, slugs, router, count } = await visit();
+
+      await press('Shooter');
+      await press('RPG');
+      expect(slugs()).toEqual([
+        'baldurs-gate-3',
+        'doom',
+        'doom-2016',
+        'the-legend-of-zelda-breath-of-the-wild',
+      ]);
+      expect(router.url).toBe('/games?genre=rpg&genre=shooter');
+
+      await press('Nintendo');
+      expect(slugs()).toEqual(['doom-2016', 'the-legend-of-zelda-breath-of-the-wild']);
+      expect(pressed()).toEqual(['RPG', 'Shooter', 'Nintendo']);
+      expect(router.url).toBe('/games?genre=rpg&genre=shooter&platform=nintendo');
+      expect(count()).toBe(`2 of ${EXAMPLE_GAMES.length} games`);
+    });
+
+    it('finds a game through its extra genre', async () => {
+      const { press, slugs } = await visit();
+
+      await press('Strategy');
+
+      expect(slugs()).toEqual(['baldurs-gate-3']);
+    });
+
+    it('releases a button on the second press and removes its parameter', async () => {
+      const { press, pressed, slugs, router } = await visit();
+
+      await press('PC');
+      await press('PC');
+
+      expect(pressed()).toEqual([]);
+      expect(router.url).toBe('/games');
+      expect(slugs().length).toBe(EXAMPLE_GAMES.length);
+    });
+
+    it('changes the address without a history entry, without scrolling and without moving the focus', async () => {
+      const { button, press, router } = await visit();
+      const navigate = spyOn(router, 'navigate').and.callThrough();
+      const rpg = button('RPG');
+      rpg.focus();
+
+      await press('RPG');
+
+      expect(navigate.calls.mostRecent().args[1]).toEqual(
+        jasmine.objectContaining({ replaceUrl: true, scroll: 'manual' }),
+      );
+      expect(document.activeElement).toBe(rpg);
+    });
+
+    it('shows the pressed buttons and tiles of a shared address', async () => {
+      const { pressed, slugs } = await visit('/games?genre=rpg&genre=shooter&platform=pc');
+
+      expect(pressed()).toEqual(['RPG', 'Shooter', 'PC']);
+      expect(slugs()).toEqual(['baldurs-gate-3', 'doom', 'doom-2016']);
+    });
+
+    it('ignores an unknown value in the address', async () => {
+      const { pressed, slugs, count, button } = await visit('/games?genre=nonsense');
+
+      expect(pressed()).toEqual([]);
+      expect(slugs().length).toBe(EXAMPLE_GAMES.length);
+      expect(count()).toBe(`${EXAMPLE_GAMES.length} games`);
+      expect(button('Clear filters')).toBeUndefined();
+    });
+
+    it('empties search, genre and platform together with Clear filters', async () => {
+      const { press, pressed, slugs, router, page } = await visit('/games?q=doo&genre=shooter&platform=nintendo');
+      expect(slugs()).toEqual(['doom-2016']);
+
+      await press('Clear filters');
+
+      expect(router.url).toBe('/games');
+      expect(pressed()).toEqual([]);
+      expect(page.querySelector('input')!.value).toBe('');
+      expect(slugs().length).toBe(EXAMPLE_GAMES.length);
+    });
+  });
 });
