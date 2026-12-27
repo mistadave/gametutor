@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
 status: executing
-stopped_at: Completed 02-05-PLAN.md; next 02-06 and 02-07 in the UI lane
-last_updated: "2026-12-27T21:40:53.432Z"
+stopped_at: Completed 02-06-PLAN.md
+last_updated: "2026-12-27T21:53:49.029Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: 8de553f9b5a98546ec6856c4167366706befb628
+state_head: e224e00d0552cc22a1d7c62d445057e793fee76a
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 14
+  completed_plans: 17
   percent: 14
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 6 of 14 (plans 1 to 5 are complete)
+Plan: 7 of 14 (plans 1 to 5 are complete)
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 02 execution started
 
@@ -107,6 +107,7 @@ Recent decisions affecting current work:
 - [Phase 02]: Members write only through security definer functions; the admin link comes from npm run admin on the local stack
 - [Phase 02]: A function postgres creates is executable by nobody until granted (games migration), so the database test of callable functions catches only granted ones; hosted rights are not covered by it
 - [Phase 02]: A dump counts as ours by its pg_dump headings, not by rows; backups go below the --workdir folder
+- [Phase 02]: 02-06: a dead link continues with an existing session whose account exists; account errors carry no cause
 
 ### Roadmap Evolution
 
@@ -135,6 +136,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T21:40:53.168Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2026-12-27T21:53:48.924Z
+Stopped at: Completed 02-06-PLAN.md
 Resume file: None
