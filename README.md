@@ -38,6 +38,21 @@ The browser talks to the backend itself, so the backend address must be one the 
 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
 ```
 
+## Database
+
+With the local stack running:
+
+```bash
+# rebuild the local database from the migrations (deletes local data)
+npx supabase db reset
+
+# check the access rules and the starting games
+npx supabase test db
+
+# regenerate the TypeScript types after a migration changed
+npx supabase gen types --lang=typescript > src/app/core/database.types.ts
+```
+
 ## Angular Tutorial
 
 * [Best Practice Organize](https://medium.com/dev-jam/5-tips-best-practices-to-organize-your-angular-project-e900db08702e)
