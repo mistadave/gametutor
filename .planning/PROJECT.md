@@ -22,7 +22,7 @@ Inferred from the existing code (runs on mock data only):
 ### Active
 
 - [ ] The whole interface has a gaming-inspired visual design
-- [ ] Games are displayed as tiles, with cover images
+- [ ] Games are displayed as designed tiles with name, genre and platforms
 - [ ] A game's page lists its real tutorial links, best-voted first
 - [ ] Anyone can browse games and links without an account
 - [ ] Accounts are available only through a personal invite link created by the admin
@@ -33,7 +33,7 @@ Inferred from the existing code (runs on mock data only):
 - [ ] Members can edit and delete their own links
 - [ ] Members can upvote links
 - [ ] Members can report broken or unsuitable links to the admin
-- [ ] Members can propose missing games by searching IGDB, which supplies name, cover, genre and platform
+- [ ] Members can propose missing games by searching Wikidata, which supplies name, genre and platform
 - [ ] Admin approves or rejects proposed games
 - [ ] Admin can delete posts and links that violate the user guidelines
 - [ ] User guidelines are published in the app, as the basis for moderation, and accepted by each member
@@ -47,7 +47,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - Downvotes — upvotes plus reporting cover ranking and bad links with a friendlier tone
 - Open self-registration or an access request form — the audience is a small group, and invitation keeps spam out
 - Importing a complete game catalogue — only games the group wants are added, which keeps maintenance low
-- Commercial use — the audience is a private group, and free IGDB access is for non-commercial use only
+- Commercial use — the audience is a private group
 
 ## Context
 
@@ -65,6 +65,8 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - RAWG: free non-commercial plan with 20,000 requests per month; requires an active link to RAWG on every page using its data
 - TheGamesDB: terms could not be read
 
+**Data source changed (2026-12-27, Phase 1 discussion):** Wikidata replaces IGDB, because it needs no account. The research files still describe IGDB; those parts apply only if IGDB is added later as a second provider.
+
 **Research outcome (2026-12-27, see `.planning/research/SUMMARY.md`):**
 - The IGDB FAQ permits, and prefers, storing its data in our own database. A 24-hour caching clause in the Twitch Developer Services Agreement is not reconciled with this by any official text; we rely on the FAQ
 - IGDB attribution is required. Covers are linked from IGDB, not copied, because re-hosting rights are unconfirmed
@@ -72,16 +74,16 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - Free Supabase projects pause after 7 days of low activity and have no automatic backups
 
 **Open questions:**
-- Where the Angular app is hosted
+- Which server or web provider runs the public portal, and under which domain (Docker first; needed at the end of Phase 1)
 - Which chat channel receives admin notifications (Discord assumed)
 
 ## Constraints
 
 - **Tech stack**: Angular 22 frontend — existing codebase
 - **Backend**: Supabase for database, login and access rules — no server of our own to run
-- **Security**: IGDB credentials stay server-side, called through a Supabase Edge Function — IGDB blocks browser requests and the secret must not be exposed
+- **Hosting**: The Angular build runs from a Docker image or at any web provider — no provider-specific features
 - **Security**: Member and admin permissions are enforced in the database, not only in the UI — the frontend talks to Supabase directly
-- **Licensing**: Non-commercial use only while on free IGDB access — IGDB terms
+- **Game data**: Wikidata, with the provider stored per game — IGDB may be added later; its terms and server-side credentials apply only then
 
 ## Key Decisions
 
@@ -91,7 +93,9 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | — Pending |
 | Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
 | Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
-| IGDB as lookup when proposing a game | Provides covers and metadata with little upkeep; storage permitted by the IGDB FAQ | — Pending |
+| Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | — Pending |
+| Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | — Pending |
+| Accept pauses of the free Supabase project | No cost or extra job; the portal shows a clear message | — Pending |
 | Supabase as backend | Database, login and access rules as a ready service | — Pending |
 | Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
@@ -116,4 +120,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-27 after requirements definition*
+*Last updated: 2026-12-27 after Phase 1 discussion*

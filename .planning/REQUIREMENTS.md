@@ -21,13 +21,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Catalogue
 
-- [ ] **CAT-01**: Visitor can see all approved games as tiles with name and cover, or a placeholder when there is no cover
+- [ ] **CAT-01**: Visitor can see all approved games as designed tiles with name, genre and platforms
 - [ ] **CAT-02**: Visitor can search games by name
 - [ ] **CAT-03**: Visitor can see on each tile how many links the game has
 - [ ] **CAT-04**: Visitor can filter games by platform and genre
 - [ ] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
 - [ ] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
-- [ ] **CAT-07**: Visitor can open a game's page showing its cover, platforms and genre
+- [ ] **CAT-07**: Visitor can open a game's page showing its name, platforms and genre
 - [ ] **CAT-08**: Admin can hide a game from the public without losing its links
 
 ### Links
@@ -51,11 +51,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Proposals
 
-- [ ] **PRP-01**: Member can search IGDB for a missing game and propose it, taking over name, cover, genre and platforms
+- [ ] **PRP-01**: Member can search Wikidata for a missing game and propose it, taking over name, genre and platforms
 - [ ] **PRP-02**: Member sees when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
 - [ ] **PRP-03**: Admin can approve a proposal, which makes the game public, or reject it with a required reason
 - [ ] **PRP-04**: Member can see the status of their own proposals, including the rejection reason
-- [ ] **PRP-05**: Visitor sees IGDB credited as the data source, with a link to the game on IGDB
+- [ ] **PRP-05**: Visitor sees Wikidata credited as the data source, with a link to the game on Wikidata
 
 ### Moderation
 
@@ -89,6 +89,10 @@ Deferred to future release. Tracked but not in current roadmap.
 
 - **ACC-08**: Member can reset their password themselves by email (needs an email provider)
 
+### Catalogue
+
+- **CAT-09**: IGDB is available as a second game list provider (needs a Twitch account; could supply covers)
+
 ## Out of Scope
 
 Explicitly excluded. Documented to prevent scope creep.
@@ -101,8 +105,8 @@ Explicitly excluded. Documented to prevent scope creep.
 | Showing who upvoted a link | Votes stay private |
 | Hiding links automatically after reports | In a small group one or two people could hide anything; the admin decides |
 | Hosting own articles, files or videos | The portal links to content; hosting adds storage and copyright duties |
-| Copying IGDB cover files to our own storage | Re-hosting rights are unconfirmed; covers are linked from IGDB |
-| Commercial use | Free IGDB access is non-commercial only |
+| Cover images | Wikidata has none; tiles are designed instead |
+| Commercial use | The audience is a private group |
 | German or multilingual interface | The interface stays English; links carry their own language |
 
 ## Traceability
@@ -162,4 +166,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-12-27*
-*Last updated: 2026-12-27 after roadmap creation*
+*Last updated: 2026-12-27 after Phase 1 discussion*

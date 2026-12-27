@@ -2,7 +2,7 @@
 
 ## Overview
 
-Gametutor starts as a small Angular app on mock data. Phase 1 puts a real game catalogue online at a public address, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from IGDB. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals.
+Gametutor starts as a small Angular app on mock data. Phase 1 puts a real game catalogue online at a public address, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from Wikidata. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals.
 
 Each phase delivers something people can use, from database to screen. Permissions are enforced in the database in the same phase as the feature they protect. Admin tools ship with the feature they serve: link removal comes with links, proposal approval with proposals.
 
@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym
 - [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
 - [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
-- [ ] **Phase 5: Game Proposals** - Members propose missing games from IGDB and the admin decides
+- [ ] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides
 - [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
 
 ## Phase Details
@@ -29,11 +29,11 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Depends on**: Nothing (first phase)
 **Requirements**: UI-01, CAT-01, CAT-02, CAT-04, CAT-07, PRP-05, REL-01
 **Success Criteria** (what must be TRUE):
-  1. Visitor can open the portal at a public web address, without an account, and see the approved games as tiles with name and cover, or a placeholder where there is no cover
+  1. Visitor can open the portal at a public web address, without an account, and see the approved games as designed tiles with name, genre and platforms
   2. Visitor can narrow the tiles by name, platform and genre
-  3. Visitor can open a game's page showing its cover, platforms and genre, and the same page opens again on reload or from a shared direct link
+  3. Visitor can open a game's page showing its name, platforms and genre, and the same page opens again on reload or from a shared direct link
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
-  5. Visitor sees IGDB credited as the data source and can follow a link from a game's page to that game on IGDB
+  5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
 **Plans**: TBD
 **UI hint**: yes
 
@@ -84,7 +84,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Depends on**: Phase 2
 **Requirements**: PRP-01, PRP-02, PRP-03, PRP-04
 **Success Criteria** (what must be TRUE):
-  1. Member can search IGDB for a missing game and propose it; name, cover, genre and platforms are taken over without typing
+  1. Member can search Wikidata for a missing game and propose it; name, genre and platforms are taken over without typing
   2. Member sees in the search results when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
   3. Admin can approve a proposal, and only then does the game appear in the public catalogue, or reject it, which requires a reason
   4. Member can see the status of each of their proposals, including the reason for a rejection
