@@ -14,7 +14,8 @@ create table public.games (
   id           uuid primary key default gen_random_uuid(),
   slug         text not null unique
                check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 120),
-  name         text not null check (char_length(btrim(name)) between 1 and 200),
+  -- btrim removes spaces only, the pattern also refuses a name of tabs or line breaks.
+  name         text not null check (char_length(btrim(name)) between 1 and 200 and name ~ '\S'),
   main_genre   public.genre not null default 'other',
   extra_genres public.genre[] not null default '{}',
   platforms    public.platform[] not null default '{}',

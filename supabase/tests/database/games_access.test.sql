@@ -3,7 +3,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(23);
 
 insert into public.games (slug, name, provider, provider_id, status)
 values
@@ -103,6 +103,16 @@ select throws_ok(
   $$insert into public.games (slug, name, provider, provider_id)
     values ('zz-blank', '   ', 'wikidata', 'Q900000014')$$,
   '23514', null, 'a name of blanks is refused'
+);
+select throws_ok(
+  $$insert into public.games (slug, name, provider, provider_id)
+    values ('zz-tabs', E'\t\t', 'wikidata', 'Q900000018')$$,
+  '23514', null, 'a name of tabs only is refused'
+);
+select throws_ok(
+  $$insert into public.games (slug, name, provider, provider_id)
+    values ('zz-newlines', E'\n\r\n', 'wikidata', 'Q900000019')$$,
+  '23514', null, 'a name of line breaks only is refused'
 );
 select throws_ok(
   $$insert into public.games (slug, name, provider, provider_id)
