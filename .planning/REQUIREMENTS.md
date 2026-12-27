@@ -68,7 +68,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Design
 
-- [ ] **UI-01**: Visitor sees a consistent gaming-inspired visual design on every page
+- [x] **UI-01**: Visitor sees a consistent gaming-inspired visual design on every page
 
 ### Release
 
@@ -154,7 +154,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MOD-04 | Phase 3 | Pending |
 | MOD-05 | Phase 6 | Pending |
 | MOD-06 | Phase 6 | Pending |
-| UI-01 | Phase 1 | Pending |
+| UI-01 | Phase 1 | Complete |
 | REL-01 | Phase 7 | Pending |
 | REL-02 | Phase 2 | Pending |
 | REL-03 | Phase 2 | Pending |

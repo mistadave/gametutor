@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
 status: executing
-stopped_at: Completed 01-08-PLAN.md
-last_updated: "2026-12-27T13:41:31.862Z"
+stopped_at: Completed 01-09-PLAN.md
+last_updated: "2026-12-27T13:49:14.685Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: 703cb03479cbaa0b8de043352a729e9c7fad5ba3
+state_head: a272f23fda9bc506380006ed8e678cf4c0d298b2
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 9 of 11
+Plan: 10 of 11
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
@@ -64,6 +64,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P06 | 4 min | 2 tasks | 4 files |
 | Phase 01 P07 | 4 min | 2 tasks | 9 files |
 | Phase 01 P08 | 5 min | 2 tasks | 15 files |
+| Phase 01 P09 | 7min | 2 tasks | 37 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,7 @@ Recent decisions affecting current work:
 - [Phase 01]: app-status-message carries its role on the host element and draws no heading element when the heading is empty
 - [Phase 01]: Plan 08: genre and platform labels, colours, symbols and order are described once as a Record over the database enum, ordered by Constants
 - [Phase 01]: Plan 08: the tile frame only paints the band; the content of [tileBand] sets its own layout and text colour
+- [Phase 01]: node scripts/check-architecture.mjs guards D-15 to D-20 (rules R1 to R6), locally and in CI; a folder under src/app other than core, shared and not-found counts as a feature
 
 ### Roadmap Evolution
 
@@ -121,6 +123,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T13:41:31.802Z
-Stopped at: Completed 01-08-PLAN.md
+Last session: 2026-12-27T13:49:14.636Z
+Stopped at: Completed 01-09-PLAN.md
 Resume file: None
