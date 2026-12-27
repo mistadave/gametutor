@@ -86,7 +86,20 @@ export class AccountApi {
     });
   }
 
-  async changePseudonym(_pseudonym: string): Promise<void> {}
+  changePseudonym(pseudonym: string): Promise<void> {
+    const signal = AbortSignal.timeout(10_000);
+    return this.run(async (client) => {
+      signal.throwIfAborted();
+      const { error, status } = await client
+        .rpc('change_pseudonym', { p_pseudonym: normalisePseudonym(pseudonym) })
+        .abortSignal(signal)
+        .retry(false);
+      if (!error) return;
+      if (error.code === '42501') throw new AccountError('notAllowed');
+      if (status === 429) throw new AccountError('tooMany');
+      throw new AccountError(pseudonymRefusal(error) ?? 'unreachable');
+    }, true);
+  }
 
   private async run<T>(work: (client: Client) => Promise<T>, useDeadline = false): Promise<T> {
     try {
@@ -117,7 +130,12 @@ function passwordRefusal(error: AuthError & { reasons?: string[] }): AccountProb
 
 function joinRefusal(error: { code: string; message: string }, status: number): AccountProblem {
   if (status === 429) return 'tooMany';
+  if (error.code === 'P0001' && error.message === 'account_removed') return 'linkDead';
+  return pseudonymRefusal(error) ?? 'unreachable';
+}
+
+function pseudonymRefusal(error: { code: string; message: string }): AccountProblem | undefined {
   if (error.code === '23505') return 'nameTaken';
   if (error.code === '23514' && error.message.includes('profiles_pseudonym_check')) return 'nameInvalid';
-  return error.code === 'P0001' && error.message === 'account_removed' ? 'linkDead' : 'unreachable';
+  return undefined;
 }

@@ -1,17 +1,34 @@
 <h1 #heading tabindex="-1">Your account</h1>
 
-@if (loading()) {
+@let account = state();
+@if (loading() || account.status === 'unknown') {
   <app-status-message kind="loading" text="Loading your account…" />
-} @else if (state().status === 'detailsUnavailable') {
+} @else if (account.status === 'detailsUnavailable') {
   <app-status-message kind="error" heading="Your account can't be loaded"
     text="The server is not responding. It may be paused after a quiet period. Try again in a few minutes. If it still fails, tell the group's admin.">
     <button appButton variant="primary" type="button" (click)="reload()">Reload account</button>
   </app-status-message>
-} @else {
-  <app-input-field label="Pseudonym" autocomplete="nickname" [value]="state().pseudonym ?? ''" [readonly]="true" />
+} @else if (account.status === 'member' || account.status === 'admin' || account.status === 'suspended') {
+  @if (account.status === 'suspended') {
+    <app-input-field label="Pseudonym" autocomplete="nickname" [value]="account.pseudonym ?? ''" [readonly]="true" />
+    <p>You can't change your pseudonym while your account is suspended.</p>
+  } @else {
+    <form class="form" [formRoot]="pseudonymForm">
+      <app-input-field label="Pseudonym" autocomplete="nickname" [plain]="true" [maxlength]="24"
+        hint="3 to 24 characters: letters, digits, _ and -. Your old pseudonym stays reserved for you."
+        [formField]="pseudonymForm.pseudonym" />
+      @if (problem()) {
+        <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
+      }
+      <button appButton variant="primary" type="submit" [attr.aria-disabled]="pseudonymForm().submitting() || null">
+        {{ pseudonymForm().submitting() ? 'Saving…' : 'Save pseudonym' }}
+      </button>
+      <p role="status">{{ saved() ? 'Pseudonym saved.' : '' }}</p>
+    </form>
+  }
   <dl>
     <dt>Email</dt>
-    <dd>{{ state().email }}</dd>
+    <dd>{{ account.email }}</dd>
     <dd class="help">Only you and the admin can see it.</dd>
   </dl>
   <a routerLink="/guidelines">User guidelines</a>
