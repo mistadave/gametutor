@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { GamesApi } from '../../data/games.api';
+import { GameStore } from '../../data/game.store';
 
 @Component({
   selector: 'app-catalogue-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
   template: `
     <h1>Games</h1>
     @if (games.isLoading()) {
@@ -14,16 +16,12 @@ import { GamesApi } from '../../data/games.api';
     } @else {
       <ul>
         @for (game of games.value(); track game.slug) {
-          <li>{{ game.name }}</li>
+          <li><a [routerLink]="['/games', game.slug]">{{ game.name }}</a></li>
         }
       </ul>
     }
   `,
 })
 export class CataloguePageComponent {
-  private readonly api = inject(GamesApi);
-
-  protected readonly games = resource({
-    loader: ({ abortSignal }) => this.api.listGames(abortSignal),
-  });
+  protected readonly games = inject(GameStore).games;
 }
