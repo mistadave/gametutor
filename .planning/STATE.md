@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-12-27T12:58:33.239Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-12-27T13:03:33.819Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: fdc151061133eaa9ff67285cf2a5ae6b7d77fa4d
+state_head: 273ecf74da8d2c49cb5fd125141786fb86ec1539
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 12
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 3 of 12
+Plan: 4 of 12
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 |------|----------|-------|-------|
 | Phase 01 P01 | 8 min | 2 tasks | 15 files |
 | Phase 01 P02 | 6 min | 2 tasks | 9 files |
+| Phase 01 P03 | 4 min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,8 @@ Recent decisions affecting current work:
 - [Phase 01]: npm caret ranges kept for supabase-js and fontsource; the lock file pins the approved versions
 - [Phase 01]: Game names need a non-whitespace character; the unpushed games migration was edited in place
 - [Phase 01]: The image takes SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY at start; only compose.yaml has local defaults
+- [Phase 01]: Game names that differ only in case count as equal and are ordered by slug
+- [Phase 01]: The generated database.types.ts is committed as the CLI prints it, without a formatter
 
 ### Pending Todos
 
@@ -100,6 +103,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T12:58:33.199Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-12-27T13:03:33.777Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
