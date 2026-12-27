@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
 status: executing
-stopped_at: Completed 01-07-PLAN.md
-last_updated: "2026-12-27T13:36:17.710Z"
+stopped_at: Completed 01-08-PLAN.md
+last_updated: "2026-12-27T13:41:31.862Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: 3346822a988f03a0ec4945b28e9d0d469bcc61e5
+state_head: 703cb03479cbaa0b8de043352a729e9c7fad5ba3
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 12
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 8 of 12
-Status: Executing Phase 01
+Plan: 9 of 12
+Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P05 | 2 min | 2 tasks | 13 files |
 | Phase 01 P06 | 4 min | 2 tasks | 4 files |
 | Phase 01 P07 | 4 min | 2 tasks | 9 files |
+| Phase 01 P08 | 5 min | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -89,6 +90,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Plan 06: focus moves to main only when the path without query changes, never on the first load; its outline is drawn inside the edge
 - [Phase 01]: A disabled primary button drops its accent fill, because muted text on accent would be unreadable
 - [Phase 01]: app-status-message carries its role on the host element and draws no heading element when the heading is empty
+- [Phase 01]: Plan 08: genre and platform labels, colours, symbols and order are described once as a Record over the database enum, ordered by Constants
+- [Phase 01]: Plan 08: the tile frame only paints the band; the content of [tileBand] sets its own layout and text colour
 
 ### Pending Todos
 
@@ -115,6 +118,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T13:22:27.734Z
-Stopped at: Paused by the user after plan 01-07 (usage limit). Next: plan 01-08, via /gsd-execute-phase 1
-Resume file: .planning/phases/01-public-game-catalogue/01-08-PLAN.md
+Last session: 2026-12-27T13:41:31.802Z
+Stopped at: Completed 01-08-PLAN.md
+Resume file: None
