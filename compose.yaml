@@ -9,7 +9,8 @@ services:
     image: gametutor
     build: .
     ports:
-      - '8080:8080'
+      # Plain HTTP, so only this machine reaches it unless PORTAL_BIND says otherwise.
+      - '${PORTAL_BIND:-127.0.0.1}:8080:8080'
     environment:
       # The address the browser uses, not one that only containers can reach.
       SUPABASE_URL: ${SUPABASE_URL:-http://127.0.0.1:54321}
@@ -26,7 +27,7 @@ services:
     image: httpd:2.4
     profiles: [webhost]
     ports:
-      - '8081:80'
+      - '${PORTAL_BIND:-127.0.0.1}:8081:80'
     volumes:
       - ./dist/gametutor:/usr/local/apache2/htdocs:ro
     # As a web host would have it: rewrite rules on, and .htaccess files obeyed.

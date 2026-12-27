@@ -31,10 +31,10 @@ docker compose down
 npx supabase stop
 ```
 
-The browser talks to the backend itself, so the backend address must be one the browser can reach. The default, `http://127.0.0.1:54321`, only works on this machine. To open the portal from another device, give this machine's LAN address and open the portal under the same address:
+The browser talks to the backend itself, so the backend address must be one the browser can reach. The default, `http://127.0.0.1:54321`, only works on this machine. The portal itself also answers on this machine only. To open it from another device, publish it with `PORTAL_BIND=0.0.0.0`, give this machine's LAN address and open the portal under the same address:
 
 ```bash
-SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
+PORTAL_BIND=0.0.0.0 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
 ```
 
 ## Put the portal on a web server
@@ -68,7 +68,7 @@ SUPABASE_PUBLISHABLE_KEY=<publishable key> \
 docker compose up --build --detach --wait
 ```
 
-The container serves plain HTTP on port 8080. Put a reverse proxy with HTTPS in front of it, and do not open port 8080 to the internet.
+The container serves plain HTTP on port 8080, published on `127.0.0.1` only. Put a reverse proxy with HTTPS on the same server in front of it. Leave `PORTAL_BIND` unset here: `0.0.0.0` would open port 8080 to the internet, and a `ufw` rule does not close a port that Docker publishes.
 
 ### Check the result
 
