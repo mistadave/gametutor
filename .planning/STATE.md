@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Public Game Catalogue
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-27T12:51:12.366Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-12-27T12:58:33.239Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 01 execution started
-state_head: 27cb52f080ebf8e2275bdaf88f72de3437e6d8bf
+state_head: fdc151061133eaa9ff67285cf2a5ae6b7d77fa4d
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 12
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 2 of 12
+Plan: 3 of 12
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 01 execution started
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 8 min | 2 tasks | 15 files |
+| Phase 01 P02 | 6 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,8 @@ Recent decisions affecting current work:
 - [Phase 1]: Wikidata replaces IGDB as game data source; each game stores its provider and ID. This supersedes the earlier roadmap note on IGDB IDs and covers
 - [Phase 01]: render.mjs fails on a network log without page requests, and searches the visible body text only
 - [Phase 01]: npm caret ranges kept for supabase-js and fontsource; the lock file pins the approved versions
+- [Phase 01]: Game names need a non-whitespace character; the unpushed games migration was edited in place
+- [Phase 01]: The image takes SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY at start; only compose.yaml has local defaults
 
 ### Pending Todos
 
@@ -97,6 +100,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T12:51:12.321Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-12-27T12:58:33.199Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None

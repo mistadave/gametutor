@@ -37,14 +37,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
   6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
-**Plans:** 1/12 plans executed
+**Plans:** 2/12 plans executed
 
 Plans:
 **Wave 1**
 - [x] 01-01-PLAN.md — Walking skeleton: the 15 real games from the Supabase database in the browser
 
 **Wave 2** *(after Wave 1, four plans in parallel)*
-- [ ] 01-02-PLAN.md — Docker image, smoke test, and proof that strangers can only read approved games
+- [x] 01-02-PLAN.md — Docker image, smoke test, and proof that strangers can only read approved games
 - [ ] 01-03-PLAN.md — An address for every game; typed and tested game data
 - [ ] 01-04-PLAN.md — Colours, fonts and symbols of the approved gaming look
 - [ ] 01-05-PLAN.md — App without modules, page titles, not-found page
@@ -139,7 +139,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Public Game Catalogue | 1/12 | In Progress | - |
+| 1. Public Game Catalogue | 2/12 | In Progress | - |
 | 2. Members by Invitation | 0/TBD | Not started | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
