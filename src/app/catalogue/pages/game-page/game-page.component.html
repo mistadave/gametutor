@@ -1,0 +1,18 @@
+@if (games.isLoading()) {
+  <p>Loading game…</p>
+} @else if (games.error()) {
+  <p>This game can't be loaded</p>
+} @else if (game(); as found) {
+  <app-game-header [game]="found" />
+  <section>
+    <h2>Tutorials</h2>
+    <app-status-message
+      kind="empty"
+      heading="No tutorials yet"
+      text="Adding tutorial links is not available yet."
+      [headingLevel]="3"
+    />
+  </section>
+} @else {
+  <p>Game not found</p>
+}

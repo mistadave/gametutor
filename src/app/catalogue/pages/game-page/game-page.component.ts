@@ -2,22 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
+import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { GameHeaderComponent } from '../../components/game-header/game-header.component';
 import { GameStore } from '../../data/game.store';
 
 @Component({
   selector: 'app-game-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (games.isLoading()) {
-      <p>Loading game…</p>
-    } @else if (games.error()) {
-      <p>This game can't be loaded</p>
-    } @else if (game(); as found) {
-      <h1>{{ found.name }}</h1>
-    } @else {
-      <p>Game not found</p>
-    }
-  `,
+  imports: [GameHeaderComponent, StatusMessageComponent],
+  templateUrl: './game-page.component.html',
+  styleUrl: './game-page.component.scss',
 })
 export class GamePageComponent {
   protected readonly games = inject(GameStore).games;

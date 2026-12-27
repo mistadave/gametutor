@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.genres {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+}
+
+// As wide as its label, not as the header.
+.source {
+  align-self: flex-start;
+}
