@@ -125,7 +125,7 @@ Plans:
   3. Visitor can filter a game's links by type and by language
   4. Member can see all their own links on "My links", edit everything except the URL, and delete them; they cannot change anyone else's links
   5. Admin can remove any link with a reason and restore it; a removed link disappears for visitors, and its author sees the reason on "My links"
-**Plans:** 8/14 plans executed
+**Plans:** 9/14 plans executed
 
 Plans:
 **Wave 1**
@@ -149,7 +149,7 @@ Plans:
 - [x] 03-08-PLAN.md — "My links": all own links on one page; only the author can change them
 
 **Wave 7** *(after Wave 6)*
-- [ ] 03-09-PLAN.md — "My links" names game and removal reason, and is one click away in the header
+- [x] 03-09-PLAN.md — "My links" names game and removal reason, and is one click away in the header
 
 **Wave 8** *(after Wave 7)*
 - [ ] 03-10-PLAN.md — Edit and delete own links
@@ -229,7 +229,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 |-------|----------------|--------|-----------|
 | 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
 | 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
-| 3. Tutorial Links | 8/14 | In Progress | - |
+| 3. Tutorial Links | 9/14 | In Progress | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
 | 5. Game Proposals | 0/TBD | Not started | - |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |

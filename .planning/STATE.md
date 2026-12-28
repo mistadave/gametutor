@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-07-PLAN.md
-last_updated: "2026-12-28T18:40:14.762Z"
+stopped_at: Completed 03-09-PLAN.md
+last_updated: "2026-12-28T18:51:11.830Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: adf5ae517c5ffc3623163b2e24d90afd4b42f517
+state_head: 2f06c86de99a21eea5150607c23f04e62fbbc9dd
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 33
-  percent: 37
+  completed_plans: 34
+  percent: 38
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 9 of 14
+Plan: 10 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [████░░░░░░] 37%
+Progress: [████░░░░░░] 38%
 
 ## Performance Metrics
 
@@ -87,6 +87,7 @@ Progress: [████░░░░░░] 37%
 | Phase 03 P06 | 9min | 2 tasks | 14 files |
 | Phase 03 P08 | 10 min | 2 tasks | 16 files |
 | Phase 03 P07 | 10min | 2 tasks | 12 files |
+| Phase 03 P09 | 9min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -152,6 +153,7 @@ Recent decisions affecting current work:
 - [Phase 03]: My links asks for the session again when the database refuses the read, as the member page does
 - [Phase 03]: 03-07: a link that the filters would hide clears both groups of filters
 - [Phase 03]: 03-07: filters are also cleared when the answer for an added link arrives after the form was closed; the focus stays
+- [Phase 03]: A page puts its buttons and notices between the tags of app-link-row; their layout belongs to that page
 
 ### Roadmap Evolution
 
@@ -180,6 +182,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T18:40:14.403Z
-Stopped at: Completed 03-07-PLAN.md
+Last session: 2026-12-28T18:51:11.531Z
+Stopped at: Completed 03-09-PLAN.md
 Resume file: None
