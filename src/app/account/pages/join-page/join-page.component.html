@@ -1,5 +1,7 @@
 @let current = view();
-@if (current.step === 'ready' || current.step === 'checking' || current.step === 'unreachable') {
+@if (current.step === 'unknown') {
+  <app-status-message kind="loading" text="Checking your sign-in…" />
+} @else if (current.step === 'ready' || current.step === 'checking' || current.step === 'unreachable') {
   <app-link-step
     heading="You're invited"
     text="Accept the invitation to create your account. An invite link works once and is valid for 24 hours."
@@ -10,19 +12,13 @@
   />
 } @else if (current.step === 'accepted') {
   <h1 #heading tabindex="-1">Create your account</h1>
-  <app-join-form [email]="current.email" (joined)="enter($event)" (linkDead)="showDeadLink()" />
+  <app-join-form [email]="current.email" (joined)="finish($event, current.email)" (linkDead)="showDeadLink()" />
 } @else {
-  <app-status-message
-    kind="empty"
-    icon="warning-diamond"
-    [headingLevel]="1"
-    [heading]="current.step === 'dead' ? 'This invite link no longer works' : 'This link is incomplete'"
-    [text]="
-      current.step === 'dead'
-        ? 'It may have expired, been used already or been replaced by a newer one. Ask the admin for a new link.'
-        : 'Open the link exactly as the admin sent it.'
-    "
-  >
-    <a appButton variant="primary" routerLink="/games">Back to games</a>
-  </app-status-message>
+  <app-link-problem
+    kind="invite"
+    [problem]="current.step"
+    [pseudonym]="state().pseudonym"
+    [pending]="signingOut()"
+    (signOut)="signOutAndContinue()"
+  />
 }

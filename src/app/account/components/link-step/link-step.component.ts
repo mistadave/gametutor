@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { ButtonComponent } from '@shared/ui/button/button.component';
 
@@ -8,7 +8,7 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonComponent],
   template: `
-    <h1>{{ heading() }}</h1>
+    <h1 #title tabindex="-1">{{ heading() }}</h1>
     <p>{{ text() }}</p>
     @if (failed()) {
       <p class="alert" role="alert">The server is not responding. Check your connection and try again.</p>
@@ -32,6 +32,13 @@ export class LinkStepComponent {
   readonly pending = input<boolean>(false);
   readonly failed = input<boolean>(false);
   readonly accepted = output<void>();
+
+  private readonly title = viewChild.required<ElementRef<HTMLHeadingElement>>('title');
+
+  /** For pages that show this step in place of something else. */
+  focusHeading(): void {
+    this.title().nativeElement.focus();
+  }
 
   protected press(): void {
     if (!this.pending()) {
