@@ -152,7 +152,9 @@ export class LinksApi {
     );
   }
 
-  async restoreLink(_id: string): Promise<void> {}
+  async restoreLink(id: string): Promise<void> {
+    await this.call((client, signal) => client.rpc('admin_restore_link', { p_id: id }).abortSignal(signal).retry(false));
+  }
 
   /** One call of a database function, given up after ten seconds. */
   private async call<T>(

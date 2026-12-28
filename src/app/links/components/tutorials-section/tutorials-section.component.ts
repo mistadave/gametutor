@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
   viewChildren,
+  WritableSignal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,8 +21,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.component';
+import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
-import { LinksApi, LinksProblem } from '../../data/links.api';
+import { LinksApi, LinksProblem, NOT_ANSWERED, problemOf } from '../../data/links.api';
 import {
   filterLinks,
   LinkFilter,
@@ -49,6 +51,7 @@ const toggle = <T extends string>(all: readonly { value: T }[], selected: readon
     FilterGroupComponent,
     LinkFormDialogComponent,
     LinkRowComponent,
+    NoticeComponent,
     RemoveLinkDialogComponent,
     RouterLink,
     StatusMessageComponent,
@@ -106,6 +109,10 @@ export class TutorialsSectionComponent {
   private readonly toAnnounce = signal('');
   /** The link whose row leaves the list: its closed dialog leaves the focus on the heading. */
   private readonly goneId = signal<string | null>(null);
+  // By the id of the link, as several rows can wait at once.
+  protected readonly restoring = signal<ReadonlySet<string>>(new Set());
+  protected readonly restoreFailed = signal<ReadonlySet<string>>(new Set());
+  protected readonly notAnswered = NOT_ANSWERED;
   /** The list is older than the last change. */
   private readonly stale = signal(false);
   /** The new link, while the dialog that added it is still open. */
@@ -123,6 +130,14 @@ export class TutorialsSectionComponent {
   });
 
   constructor() {
+    // The first read may have gone out before the sign-in was checked, so it may lack the removed
+    // links. The state is no parameter of the resource, or the list would flash with every check.
+    let wasAdmin = this.isAdmin();
+    effect(() => {
+      const isAdmin = this.isAdmin();
+      if (isAdmin && !wasAdmin) this.stale.set(true);
+      wasAdmin = isAdmin;
+    });
     // Waits for a running load: a reload during one would be dropped, and it may miss the new link.
     effect(() => {
       if (this.stale() && !this.links.isLoading()) {
@@ -139,12 +154,14 @@ export class TutorialsSectionComponent {
         this.change(NO_LINK_FILTER);
         return;
       }
-      const row = this.rows().find((entry) => entry.link().id === wanted.id);
+      const target = link ?? this.removed().find((entry) => entry.id === wanted.id);
+      // By the object, as a restored link leaves its row under "Removed links" for one in the list.
+      const row = this.rows().find((entry) => entry.link() === target);
       if (row) {
         if (wanted.focus) row.focusTitle();
       }
       // A read is still to come or on its way, or the row is not rendered yet.
-      else if (this.stale() || this.links.isLoading() || link) return;
+      else if (this.stale() || this.links.isLoading() || target) return;
       // The link is gone.
       else if (wanted.focus) this.focusHeading();
       this.wanted.set(undefined);
@@ -187,7 +204,7 @@ export class TutorialsSectionComponent {
   /** For a link that the database named when it refused the same address. */
   protected showLink(id: string): void {
     this.wanted.set({ id, focus: true });
-    if (!this.visible().some((link) => link.id === id)) this.stale.set(true);
+    if (![...this.visible(), ...this.removed()].some((link) => link.id === id)) this.stale.set(true);
   }
 
   protected ask(link: TutorialLink): void {
@@ -227,6 +244,58 @@ export class TutorialsSectionComponent {
 
   private removeButton(link: TutorialLink): HTMLElement | null {
     return this.element.querySelector(`[data-remove="${link.id}"]`);
+  }
+
+  /** Without a question: the link can be removed again. */
+  protected async restore(link: TutorialLink): Promise<void> {
+    if (this.restoring().has(link.id)) return;
+    this.mark(this.restoring, link.id, true);
+    this.mark(this.restoreFailed, link.id, false);
+    this.announcement.set('');
+    try {
+      await this.api.restoreLink(link.id);
+      this.announcement.set(`"${link.title}" restored.`);
+      this.showRestored(link.id);
+    } catch (error) {
+      await this.restoreRefused(link.id, problemOf(error));
+    }
+    this.mark(this.restoring, link.id, false);
+  }
+
+  /** Puts the row back at once; it keeps its place, as the list holds the removed links too. */
+  private showRestored(id: string): void {
+    // Not so on the page of another game, or while there is no list.
+    if (!this.links.hasValue() || !this.links.value().some((link) => link.id === id)) return;
+    // Setting the value ends a running read, so that one starts again.
+    if (this.links.isLoading()) this.stale.set(true);
+    this.links.update((links) =>
+      links!.map((link) => (link.id === id ? { ...link, removedAt: null, removalReason: null } : link)),
+    );
+    this.wanted.set({ id, focus: true });
+  }
+
+  private async restoreRefused(id: string, problem: LinksProblem): Promise<void> {
+    // Restored or deleted meanwhile, for example in a second window: the list shows what is left.
+    if (problem === 'noSuchLink') {
+      this.stale.set(true);
+      this.focusHeading();
+      return;
+    }
+    if (problem === 'notAllowed') {
+      // The session may not know yet that this person is no longer the admin.
+      await this.session.refresh();
+      if (!this.isAdmin()) return this.focusHeading();
+    }
+    this.mark(this.restoreFailed, id, true);
+  }
+
+  private mark(ids: WritableSignal<ReadonlySet<string>>, id: string, on: boolean): void {
+    ids.update((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   }
 
   protected toggleType(value: string): void {

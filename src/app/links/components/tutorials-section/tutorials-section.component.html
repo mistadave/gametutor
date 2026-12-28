@@ -106,7 +106,16 @@
     <h2 id="removed-heading">Removed links</h2>
     <ul>
       @for (link of removed(); track link.id) {
-        <li><app-link-row [link]="link" /></li>
+        <li>
+          <app-link-row [link]="link">
+            <div class="actions">
+              <button appButton type="button" [attr.aria-disabled]="restoring().has(link.id) || null" (click)="restore(link)">{{ restoring().has(link.id) ? 'Restoring…' : 'Restore link' }}<span class="visually-hidden">: {{ link.title }}</span></button>
+            </div>
+            @if (restoreFailed().has(link.id)) {
+              <app-notice kind="alert" role="alert"><p>{{ notAnswered }}</p></app-notice>
+            }
+          </app-link-row>
+        </li>
       }
     </ul>
   </section>
