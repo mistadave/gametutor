@@ -52,10 +52,12 @@ describe('IconComponent', () => {
     expect(element.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('has the 18 icons of the design', () => {
+  it('has the 24 icons of the design', () => {
     expect(Object.keys(ICONS).sort()).toEqual([
       'arrow-left',
+      'article',
       'blocks',
+      'book-open',
       'box',
       'car',
       'castle',
@@ -63,13 +65,17 @@ describe('IconComponent', () => {
       'external-link',
       'gamepad',
       'human-arms-up',
+      'link',
       'map',
+      'message',
       'search',
       'sliders',
       'sword',
       'target',
+      'tool-case',
       'trophy',
       'users',
+      'video',
       'warning-diamond',
       'zap',
     ]);
