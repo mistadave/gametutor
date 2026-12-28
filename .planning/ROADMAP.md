@@ -73,7 +73,7 @@ Plans:
   3. Visitor can read the user guidelines and the privacy notice without an account, and a new member is asked to accept the guidelines before contributing
   4. Admin can see the member list and suspend or reinstate a member; a suspended member can still browse and sees that they cannot contribute
   5. Admin can restore a backup and find the games and member accounts as they were, with members able to sign in
-**Plans:** 12/14 plans executed
+**Plans:** 13/14 plans executed
 
 Plans:
 **Wave 1**
@@ -107,7 +107,7 @@ Plans:
 - [x] 02-12-PLAN.md — The admin invites a friend in the app and copies the link
 
 **Wave 10** *(after Wave 9)*
-- [ ] 02-13-PLAN.md — Member list: renew, recover, remove invites, suspend and reinstate
+- [x] 02-13-PLAN.md — Member list: renew, recover, remove invites, suspend and reinstate
 
 **Wave 11** *(after Waves 4 and 10)*
 - [ ] 02-14-PLAN.md — Automatic checks, instructions for the admin, full run in both hosting variants
@@ -190,7 +190,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
-| 2. Members by Invitation | 12/14 | In Progress | - |
+| 2. Members by Invitation | 13/14 | In Progress | - |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
 | 5. Game Proposals | 0/TBD | Not started | - |
