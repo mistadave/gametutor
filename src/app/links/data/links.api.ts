@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { withDeadline } from '@core/deadline';
 import { retryAsVisitor } from '@core/refused-session';
 import { SupabaseService } from '@core/supabase.service';
-import { LinkLanguage, LinkType, TutorialLink } from '../model/link';
+import { LinkLanguage, LinkType, OwnLink, TutorialLink } from '../model/link';
 
 type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 
@@ -52,6 +52,9 @@ export type AddResult =
   | { outcome: 'added'; id: string }
   | { outcome: 'listed'; id: string; title: string }
   | { outcome: 'removed'; id: string | null };
+
+/** What the author sends to change a link; the address stays. */
+export type LinkChange = Pick<NewLink, 'title' | 'type' | 'language' | 'tags' | 'description'> & { id: string };
 
 /** The calls of the links. Every method rejects with a LinksError only. */
 @Injectable({ providedIn: 'root' })
@@ -111,6 +114,14 @@ export class LinksApi {
     if (row.outcome === 'listed') return { outcome: 'listed', id: row.link_id, title: row.link_title };
     return { outcome: 'removed', id: row.link_id ?? null };
   }
+
+  async myLinks(_abortSignal: AbortSignal): Promise<OwnLink[]> {
+    return [];
+  }
+
+  async updateLink(_link: LinkChange): Promise<void> {}
+
+  async deleteLink(_id: string): Promise<void> {}
 
   /** One call of a database function, given up after ten seconds. */
   private async call<T>(

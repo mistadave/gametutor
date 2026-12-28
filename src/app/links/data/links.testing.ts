@@ -1,5 +1,5 @@
 // Stands in for LinksApi in component tests. Import this from spec files of the links only.
-import { TutorialLink } from '../model/link';
+import { OwnLink, TutorialLink } from '../model/link';
 import { AddResult, LinksError, LinksProblem, NewLink } from './links.api';
 
 /** A visible link; `part` overrides what a test is about. */
@@ -19,6 +19,11 @@ export function link(id: string, part: Partial<TutorialLink> = {}): TutorialLink
     removalReason: null,
     ...part,
   };
+}
+
+/** A visible link of the reader, in the game "Elden Ring". */
+export function ownLink(id: string, part: Partial<OwnLink> = {}): OwnLink {
+  return { ...link(id), game: { slug: 'elden-ring', name: 'Elden Ring' }, ...part };
 }
 
 export class FakeLinksApi {
@@ -45,6 +50,28 @@ export class FakeLinksApi {
   gameLinks(slug: string): Promise<TutorialLink[]> {
     this.reads.push(slug);
     return this.links();
+  }
+
+  /** How often the own links were asked for. */
+  ownReads = 0;
+  private own: () => Promise<OwnLink[]> = () => Promise.resolve([]);
+
+  answerOwn(links: OwnLink[]): void {
+    this.own = () => Promise.resolve(links);
+  }
+
+  failOwn(problem: LinksProblem = 'unreachable'): void {
+    this.own = () => Promise.reject(new LinksError(problem));
+  }
+
+  /** The next reads stay without an answer. */
+  holdOwn(): void {
+    this.own = () => new Promise<never>(() => undefined);
+  }
+
+  myLinks(): Promise<OwnLink[]> {
+    this.ownReads++;
+    return this.own();
   }
 
   /** How often the tags in use were asked for. */

@@ -5,9 +5,11 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AccessGateComponent } from './access-gate.component';
+import { routes } from './app.routes';
 import { SessionService } from './core/session.service';
 import type { SessionStatus } from './core/session.service';
 import { FakeSessionService } from './core/session.testing';
+import { LinksApi } from './links';
 import { IconComponent } from './shared/ui/icon/icon.component';
 
 describe('AccessGateComponent', () => {
@@ -113,4 +115,39 @@ describe('AccessGateComponent', () => {
     expect(reload).toHaveBeenCalledTimes(1);
     expect(created).toBe(1);
   });
+});
+
+describe('the address /my-links', () => {
+  async function visit(status: SessionStatus) {
+    const session = new FakeSessionService();
+    session.set({ status });
+    const myLinks = jasmine.createSpy('myLinks').and.resolveTo([]);
+    TestBed.configureTestingModule({ providers: [
+      { provide: SessionService, useValue: session },
+      { provide: LinksApi, useValue: { myLinks } },
+      provideRouter(routes),
+    ] });
+    const harness = await RouterTestingHarness.create('/my-links');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    return { heading: harness.routeNativeElement?.querySelector('h1')?.textContent?.trim(), myLinks };
+  }
+
+  for (const [status, expected] of [['signedOut', 'Sign in to continue'], ['joining', 'Finish joining first']] as const) {
+    it(`shows the gate to ${status} and asks for no links`, async () => {
+      const { heading, myLinks } = await visit(status);
+
+      expect(heading).toBe(expected);
+      expect(myLinks).not.toHaveBeenCalled();
+    });
+  }
+
+  for (const status of ['member', 'suspended', 'admin'] as const) {
+    it(`shows the own links to ${status}`, async () => {
+      const { heading, myLinks } = await visit(status);
+
+      expect(heading).toBe('My links');
+      expect(myLinks).toHaveBeenCalledTimes(1);
+    });
+  }
 });

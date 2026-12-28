@@ -117,6 +117,87 @@ describe('LinksApi', () => {
     });
   }
 
+  it('reads the own links with their game and null columns', async () => {
+    const row = {
+      id: 'link-1',
+      url: 'https://example.com/guide',
+      title: 'A guide',
+      type: 'video',
+      language: 'de',
+      tags: [],
+      description: null,
+      pseudonym: 'Racer',
+      created_at: '2026-12-20T10:00:00+00:00',
+      removed_at: null,
+      removal_reason: null,
+      game_slug: 'elden-ring',
+      game_name: 'Elden Ring',
+    };
+    const { api, fetchSpy } = setup(() => json([row]));
+
+    await expectAsync(api.myLinks(new AbortController().signal)).toBeResolvedTo([
+      {
+        id: 'link-1',
+        url: 'https://example.com/guide',
+        title: 'A guide',
+        type: 'video',
+        language: 'de',
+        tags: [],
+        description: '',
+        pseudonym: 'Racer',
+        createdAt: new Date('2026-12-20T10:00:00Z'),
+        upvotes: 0,
+        removedAt: null,
+        removalReason: null,
+        game: { slug: 'elden-ring', name: 'Elden Ring' },
+      },
+    ]);
+    const [input] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL];
+    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/my_links');
+  });
+
+  const change = {
+    id: 'link-1',
+    title: 'A guide',
+    type: 'wiki' as const,
+    language: 'fr' as const,
+    tags: ['beginners'],
+    description: 'Helps at the start.',
+  };
+
+  it('sends a change without an address, and a deletion with the id alone', async () => {
+    const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
+    const sent = () => {
+      const [input, init] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL, RequestInit];
+      return [new URL(String(input)).pathname, JSON.parse(String(init.body))];
+    };
+
+    await api.updateLink(change);
+    expect(sent()).toEqual([
+      '/rest/v1/rpc/update_link',
+      {
+        p_id: change.id,
+        p_title: change.title,
+        p_type: change.type,
+        p_language: change.language,
+        p_tags: change.tags,
+        p_description: change.description,
+      },
+    ]);
+
+    await api.deleteLink('link-1');
+    expect(sent()).toEqual(['/rest/v1/rpc/delete_link', { p_id: 'link-1' }]);
+  });
+
+  for (const [message, expected] of [['link_removed', 'linkRemoved'], ['no_such_link', 'noSuchLink']] as const) {
+    it(`reports ${expected} when a change or a deletion is refused with ${message}`, async () => {
+      const { api } = setup(() => json({ code: 'P0001', message }, 400));
+
+      await expectAsync(api.updateLink(change)).toBeRejectedWith(problem(expected));
+      await expectAsync(api.deleteLink('link-1')).toBeRejectedWith(problem(expected));
+    });
+  }
+
   it('asks once more as a visitor when the stored session is refused', async () => {
     localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
     let requests = 0;

@@ -19,6 +19,11 @@ export interface TutorialLink {
   removalReason: string | null;
 }
 
+/** A link of the person who reads, with the game it belongs to. */
+export interface OwnLink extends TutorialLink {
+  game: { slug: string; name: string };
+}
+
 export const LINK_TYPES: readonly { value: LinkType; label: string; icon: IconName }[] = [
   { value: 'video', label: 'Video', icon: 'video' },
   { value: 'article', label: 'Article', icon: 'article' },
