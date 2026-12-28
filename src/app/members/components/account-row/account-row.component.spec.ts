@@ -151,4 +151,16 @@ describe('AccountRowComponent', () => {
 
     expect(text('[role="alert"]')).toBe('That did not work.');
   });
+
+  it('reports suspending and reinstating as picked', () => {
+    show(account());
+    const picked: string[] = [];
+    fixture.componentInstance.picked.subscribe((action) => picked.push(action));
+    press('Suspend member Pixel_Pete');
+    fixture.componentRef.setInput('account', account({ suspendedAt: NOW, suspensionReason: 'Spam' }));
+    fixture.detectChanges();
+    press('Reinstate member Pixel_Pete');
+
+    expect(picked).toEqual(['suspend', 'reinstate']);
+  });
 });

@@ -433,5 +433,77 @@ describe('MembersPageComponent', () => {
       expect(announcer().textContent).toBe('');
       expect(document.activeElement).toBe(row('Kim').querySelector('.name'));
     });
+
+    const SUSPEND = 'Suspend member Pixel_Pete';
+    const REINSTATE = 'Reinstate member Pixel_Pete';
+    const SUSPENDED = account({ suspendedAt: new Date(2026, 11, 28), suspensionReason: 'Spam' });
+
+    async function giveReason(reason: string) {
+      const input = element.querySelector<HTMLInputElement>('app-suspend-dialog input')!;
+      input.value = reason;
+      input.dispatchEvent(new Event('input'));
+      await settle();
+    }
+
+    it('suspends with a reason, shows it in the row and goes to the name', async () => {
+      await press(SUSPEND);
+      await giveReason('Spam');
+      api.answerAccounts([EXAMPLE_ADMIN, EXAMPLE_INVITE, SUSPENDED]);
+
+      await press('Suspend member');
+
+      expect(api.calls).toContain(['suspend', 'member-1', 'Spam']);
+      expect(element.querySelector('app-suspend-dialog dialog[open]')).toBeNull();
+      expect(row('Pixel_Pete').querySelector('.reason')?.textContent?.trim()).toBe('Reason: Spam');
+      expect(announcer().textContent?.trim()).toBe('Pixel_Pete is suspended.');
+      expect(document.activeElement).toBe(row('Pixel_Pete').querySelector('.name'));
+    });
+
+    it('keeps the list until the server confirms a suspension', async () => {
+      api.failChange('unreachable');
+      const before = listReads();
+      await press(SUSPEND);
+      await giveReason('Spam');
+
+      await press('Suspend member');
+
+      expect(button(SUSPEND)).toBeDefined();
+      expect(listReads()).toBe(before);
+      expect(announcer().textContent).toBe('');
+    });
+
+    it('returns to the button when the member stays active', async () => {
+      await press(SUSPEND);
+
+      await press('Keep member active');
+
+      expect(document.activeElement).toBe(button(SUSPEND));
+    });
+
+    it('reinstates, announces it and goes to the name', async () => {
+      api.answerAccounts([EXAMPLE_ADMIN, SUSPENDED]);
+      await reopen();
+      await press(REINSTATE);
+      expect(document.activeElement).toBe(button('Keep suspension'));
+      api.answerAccounts([EXAMPLE_ADMIN, MEMBER]);
+
+      await press('Reinstate member');
+
+      expect(api.calls).toContain(['reinstate', 'member-1']);
+      expect(row('Pixel_Pete').querySelector('.reason')).toBeNull();
+      expect(announcer().textContent?.trim()).toBe('Pixel_Pete is active again.');
+      expect(document.activeElement).toBe(row('Pixel_Pete').querySelector('.name'));
+    });
+
+    it('reads the lists again if the member is gone', async () => {
+      api.failChange('noSuchMember');
+      const before = listReads();
+      await press(SUSPEND);
+      await giveReason('Spam');
+
+      await press('Suspend member');
+
+      expect(listReads()).toBe(before + 1);
+    });
   });
 });

@@ -10,7 +10,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** "28 Dec 2026" in the browser's time zone. Not DatePipe, which adds 12 kB to the initial bundle. */
 const day = (date: Date) => `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 
-export type RowAction = 'link' | 'remove';
+export type RowAction = 'link' | 'remove' | 'suspend' | 'reinstate';
 
 /** One person: an open invite until they have joined, then a member. */
 @Component({

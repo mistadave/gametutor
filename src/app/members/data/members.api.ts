@@ -16,7 +16,7 @@ export interface CreatedLink {
 
 type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 
-export type MembersProblem = 'alreadyMember' | 'notAdmin' | 'noSuchAccount' | 'invalidRequest' | 'alreadyJoined' | 'unreachable';
+export type MembersProblem = 'alreadyMember' | 'notAdmin' | 'noSuchAccount' | 'invalidRequest' | 'alreadyJoined' | 'noSuchMember' | 'unreachable';
 
 /** For a failure that has no sentence of its own. */
 export const NOT_ANSWERED = "That didn't work. The server is not responding. Check your connection and try again.";
@@ -77,6 +77,14 @@ export class MembersApi {
     await this.call((client, signal) =>
       client.rpc('admin_remove_invite', { p_user: userId }).abortSignal(signal).retry(false),
     );
+  }
+
+  suspend(userId: string, reason: string): Promise<void> {
+    return Promise.resolve();
+  }
+
+  reinstate(userId: string): Promise<void> {
+    return Promise.resolve();
   }
 
   createInvite(email: string): Promise<CreatedLink> {

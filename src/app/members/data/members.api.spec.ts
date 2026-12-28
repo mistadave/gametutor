@@ -181,6 +181,26 @@ describe('MembersApi', () => {
     await expectAsync(api.removeInvite('user-1')).toBeRejectedWith(problem('alreadyJoined'));
   });
 
+  it('suspends with the reason and reinstates through the database', async () => {
+    const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
+
+    await expectAsync(api.suspend('user-1', 'Spam')).toBeResolved();
+    expect(request(fetchSpy)).toEqual({
+      path: '/rest/v1/rpc/admin_suspend',
+      method: 'POST',
+      body: { p_user: 'user-1', p_reason: 'Spam' },
+    });
+
+    await expectAsync(api.reinstate('user-1')).toBeResolved();
+    expect(request(fetchSpy)).toEqual({ path: '/rest/v1/rpc/admin_reinstate', method: 'POST', body: { p_user: 'user-1' } });
+  });
+
+  it('reports an account that is no member', async () => {
+    const { api } = setup(() => json({ code: 'P0001', message: 'no_such_member' }, 400));
+
+    await expectAsync(api.suspend('user-1', 'Spam')).toBeRejectedWith(problem('noSuchMember'));
+  });
+
   it('gives up after ten seconds', async () => {
     const { api, fetchSpy } = setup(() => new Promise<Response>(() => undefined));
     let outcome: unknown;

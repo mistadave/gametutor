@@ -79,6 +79,16 @@ export class FakeMembersApi {
     return confirm;
   }
 
+  suspend(userId: string, reason: string): Promise<void> {
+    this.calls.push(['suspend', userId, reason]);
+    return this.change();
+  }
+
+  reinstate(userId: string): Promise<void> {
+    this.calls.push(['reinstate', userId]);
+    return this.change();
+  }
+
   removeInvite(userId: string): Promise<void> {
     this.calls.push(['removeInvite', userId]);
     return this.change();
