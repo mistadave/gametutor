@@ -3,7 +3,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(50);
+select plan(51);
 
 -- People: a1 is joining, a2 a member, a3 a member who gets suspended, a4 the admin, a5 has only been
 -- named admin and has not joined.
@@ -123,11 +123,15 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.join_portal('zz-anna', null)$$,
-  '23514', null, 'joining without a guidelines version is refused'
+  '23514', 'guidelines_not_accepted', 'joining without a guidelines version is refused'
 );
 select throws_ok(
-  $$select public.join_portal('zz-anna', 2)$$,
-  '23514', null, 'joining with another guidelines version is refused'
+  $$select public.join_portal('zz-anna', 1)$$,
+  '23514', 'guidelines_not_accepted', 'joining with the earlier guidelines version is refused'
+);
+select throws_ok(
+  $$select public.join_portal('zz-anna', 3)$$,
+  '23514', 'guidelines_not_accepted', 'joining with a later guidelines version is refused'
 );
 
 reset role;
@@ -142,7 +146,7 @@ select results_eq(
 );
 
 set local role authenticated;
-select lives_ok($$select public.join_portal('zz-anna', 1)$$, 'joining with version 1 works');
+select lives_ok($$select public.join_portal('zz-anna', 2)$$, 'joining with version 2 works');
 select results_eq(
   $$select joined, pseudonym, is_admin from public.my_account()$$,
   $$values (true, 'zz-anna', false)$$,
@@ -153,24 +157,28 @@ reset role;
 select results_eq(
   $$select joined_at is not null, guidelines_version, guidelines_accepted_at is not null, role
     from private.accounts where user_id = '00000000-0000-0000-0000-0000000000a1'$$,
-  $$values (true, 1, true, 'member')$$,
+  $$values (true, 2, true, 'member')$$,
   'joining stores the time, the accepted version and when it was accepted'
 );
--- now() stands still inside a transaction, so old times show whether a second call writes.
-update private.accounts set joined_at = '2000-01-01', guidelines_accepted_at = '2000-01-01'
+-- now() stands still inside a transaction, so old times show whether a second call writes. Version 1 is
+-- what a person holds who joined before the guidelines changed: they are not asked again.
+update private.accounts set joined_at = '2000-01-01', guidelines_accepted_at = '2000-01-01', guidelines_version = 1
   where user_id = '00000000-0000-0000-0000-0000000000a1';
 
 set local role authenticated;
-select lives_ok($$select public.join_portal('zz-again', 1)$$, 'a second join is accepted without an error');
+select lives_ok(
+  $$select public.join_portal('zz-again', 2)$$,
+  'a person who accepted version 1 can call it with 2 without an error'
+);
 
 reset role;
 select results_eq(
-  $$select p.pseudonym, a.joined_at = '2000-01-01', a.guidelines_accepted_at = '2000-01-01',
+  $$select p.pseudonym, a.joined_at = '2000-01-01', a.guidelines_accepted_at = '2000-01-01', a.guidelines_version,
       not exists (select 1 from private.pseudonym_claims c where c.key = private.pseudonym_key('zz-again'))
     from public.profiles p join private.accounts a on a.user_id = p.id
     where p.id = '00000000-0000-0000-0000-0000000000a1'$$,
-  $$values ('zz-anna', true, true, true)$$,
-  'a second join changes nothing'
+  $$values ('zz-anna', true, true, 1, true)$$,
+  'a second join changes nothing, and the stored version stays 1'
 );
 
 -- A member
@@ -202,7 +210,7 @@ select throws_ok(
   $$update public.profiles set pseudonym = 'zz-clio'$$,
   '42501', null, 'a suspended person cannot write their pseudonym directly'
 );
-select lives_ok($$select public.join_portal('zz-clio', 1)$$, 'a suspended person can call join_portal');
+select lives_ok($$select public.join_portal('zz-clio', 2)$$, 'a suspended person can call join_portal');
 select results_eq(
   $$select joined, pseudonym, is_admin, suspension_reason from public.my_account()$$,
   $$values (true, 'zz-cleo', false, 'zz test reason')$$,
