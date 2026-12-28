@@ -203,14 +203,15 @@ describe('MyLinksPageComponent', () => {
   }
 
   for (const status of ['member', 'admin'] as const) {
-    it(`offers "Edit link" with the title in its name in every row that is not removed, for ${status}`, async () => {
+    it(`offers "Edit link" and "Delete link" with the title in every row that is not removed, for ${status}`, async () => {
       session.set({ status });
       api.answerOwn([ownLink('a'), ownLink('b', { removedAt: new Date(2026, 1, 1) }), ownLink('c')]);
       create();
       await loaded();
 
-      const names = rowButtons().map((b) => b.textContent!.trim()).filter((name) => name.startsWith('Edit'));
-      expect(names).toEqual(['Edit link: Link a', 'Edit link: Link c']);
+      expect(rowButtons().map((b) => b.textContent!.trim())).toEqual([
+        'Edit link: Link a', 'Delete link: Link a', 'Edit link: Link c', 'Delete link: Link c',
+      ]);
     });
   }
 
@@ -340,5 +341,180 @@ describe('MyLinksPageComponent', () => {
     expect(form().open).toBeFalse();
     expect(rowButtons()).toEqual([]);
     expect(document.activeElement).toBe(heading());
+  });
+
+  describe('deleting', () => {
+    const question = () => element.querySelector<HTMLDialogElement>('app-delete-link-dialog dialog')!;
+    const inQuestion = (name: string) =>
+      [...question().querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+    const questionNotice = () => question().querySelector('[role="alert"]')?.textContent?.trim();
+
+    /** The list with the links "a" and "b", and the question about "b". */
+    async function asking() {
+      api.answerOwn([ownLink('a'), ownLink('b')]);
+      create();
+      await loaded();
+      await press(rowButton('Delete link: Link b'));
+    }
+
+    it('asks first, with the title of the link and "Keep link" focused', async () => {
+      await asking();
+
+      expect(question().open).toBeTrue();
+      expect(question().textContent).toContain('"Link b" is deleted for good.');
+      expect(document.activeElement).toBe(inQuestion('Keep link'));
+      expect(api.deletions).toEqual([]);
+    });
+
+    for (const [how, keep] of [
+      ['"Keep link"', () => press(inQuestion('Keep link'))],
+      ['Escape', async () => { question().close(); await settle(); }],
+    ] as const) {
+      it(`changes nothing with ${how} and returns to "Delete link"`, async () => {
+        await asking();
+        await keep();
+
+        expect(question().open).toBeFalse();
+        expect(api.deletions).toEqual([]);
+        expect(titles()).toEqual(['Link a', 'Link b']);
+        expect(announced()).toBe('');
+        expect(document.activeElement).toBe(rowButton('Delete link: Link b'));
+      });
+    }
+
+    it('takes the row away only after the server has confirmed, says so and goes to the heading', async () => {
+      await asking();
+      const held = api.holdDelete();
+      await press(inQuestion('Delete link'));
+
+      expect(inQuestion('Deleting…')).toBeTruthy();
+      expect(titles()).toEqual(['Link a', 'Link b']);
+      expect(api.ownReads).toBe(1);
+      expect(announced()).toBe('');
+
+      api.answerOwn([ownLink('a')]);
+      held.answer();
+      await settle();
+
+      expect(question().open).toBeFalse();
+      expect(titles()).toEqual(['Link a']);
+      expect(announced()).toBe('"Link b" deleted.');
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('shows the box "No links yet" after the last one', async () => {
+      api.answerOwn([ownLink('a')]);
+      create();
+      await loaded();
+      await press(rowButton('Delete link: Link a'));
+      api.answerOwn([]);
+      await press(inQuestion('Delete link'));
+
+      expect(element.textContent).toContain('No links yet');
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('reads the list again for a link the admin has removed and shows it as removed', async () => {
+      await asking();
+      api.answerOwn([ownLink('a'), ownLink('b', { removedAt: new Date(2026, 1, 1), removalReason: 'Spam' })]);
+      api.failDelete('linkRemoved');
+      await press(inQuestion('Delete link'));
+
+      expect(questionNotice()).toBe("The admin has removed this link, so it can't be deleted.");
+      expect(api.ownReads).toBe(2);
+      expect(element.querySelector('ul')!.textContent).toContain('Reason: Spam');
+      expect(rowButton('Delete link: Link b')).toBeUndefined();
+
+      await press(inQuestion('Keep link'));
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('reads the list again for a link that is gone', async () => {
+      await asking();
+      api.answerOwn([ownLink('a')]);
+      api.failDelete('noSuchLink');
+      await press(inQuestion('Delete link'));
+
+      expect(questionNotice()).toContain('This link has been removed or deleted');
+      expect(titles()).toEqual(['Link a']);
+
+      await press(inQuestion('Keep link'));
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('keeps the row without an answer, and a second try works', async () => {
+      await asking();
+      api.failDelete('unreachable');
+      await press(inQuestion('Delete link'));
+
+      expect(questionNotice()).toContain('The server is not responding.');
+      expect(titles()).toEqual(['Link a', 'Link b']);
+      expect(api.ownReads).toBe(1);
+
+      api.answerDelete();
+      api.answerOwn([ownLink('a')]);
+      await press(inQuestion('Delete link'));
+
+      expect(titles()).toEqual(['Link a']);
+      expect(api.deletions).toEqual(['b', 'b']);
+    });
+
+    it('updates the list after the question was closed, and the focus does not go with the row', async () => {
+      await asking();
+      const held = api.holdDelete();
+      await press(inQuestion('Delete link'));
+      await press(inQuestion('Keep link'));
+      expect(document.activeElement).toBe(rowButton('Delete link: Link b'));
+      api.answerOwn([ownLink('a')]);
+
+      held.answer();
+      await settle();
+
+      expect(titles()).toEqual(['Link a']);
+      expect(announced()).toBe('"Link b" deleted.');
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('leaves the focus on another row when a late answer arrives', async () => {
+      await asking();
+      const held = api.holdDelete();
+      await press(inQuestion('Delete link'));
+      await press(inQuestion('Keep link'));
+      rowButton('Edit link: Link a').focus();
+      api.answerOwn([ownLink('a')]);
+
+      held.answer();
+      await settle();
+
+      expect(document.activeElement).toBe(rowButton('Edit link: Link a'));
+    });
+
+    it('shows markup in a title as text, in the question and in the announcement', async () => {
+      api.answerOwn([ownLink('a', { title: '<img src="x">' })]);
+      create();
+      await loaded();
+      await press(rowButton('Delete link: <img src="x">'));
+      expect(question().textContent).toContain('"<img src="x">" is deleted for good.');
+
+      api.answerOwn([]);
+      await press(inQuestion('Delete link'));
+
+      expect(announced()).toBe('"<img src="x">" deleted.');
+      expect(element.querySelector('img')).toBeNull();
+    });
+
+    it('closes the question and goes to the heading when the right is gone', async () => {
+      await asking();
+      spyOn(session, 'refresh').and.callFake(async () => {
+        session.set({ status: 'suspended' });
+        return session.state();
+      });
+      api.failDelete('notAllowed');
+      await press(inQuestion('Delete link'));
+
+      expect(question().open).toBeFalse();
+      expect(rowButtons()).toEqual([]);
+      expect(document.activeElement).toBe(heading());
+    });
   });
 });
