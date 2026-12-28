@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 
 import { SessionService, SessionStatus } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
@@ -20,6 +21,7 @@ describe('TutorialsSectionComponent', () => {
     session = new FakeSessionService();
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: LinksApi, useValue: api },
         { provide: SessionService, useValue: session },
       ],
@@ -193,6 +195,7 @@ describe('TutorialsSectionComponent', () => {
 
         expect(addButton()).toBeTruthy();
         expect(dialog().open).toBeFalse();
+        expect(element.querySelector('.access')).toBeNull();
       });
     }
 
@@ -289,6 +292,92 @@ describe('TutorialsSectionComponent', () => {
       expect(count()).toBe('2 links');
       expect(status()).toBe('Link added.');
       expect(document.activeElement).not.toBe(title('Link new')!);
+    });
+  });
+
+  describe('for those who cannot add a link', () => {
+    const line = () => element.querySelector('.access')?.textContent?.trim();
+    const target = () => element.querySelector('.access a');
+    const empty = () => element.querySelector('app-status-message p')!.textContent;
+
+    async function showAs(state: SessionStatus) {
+      session.set({ status: state });
+      await show([]);
+    }
+
+    const table: { state: SessionStatus; text: string; link?: [string, string] }[] = [
+      { state: 'signedOut', text: 'Sign in to add a link.', link: ['Sign in', '/sign-in'] },
+      { state: 'joining', text: 'Finish joining to add links.', link: ['Finish joining', '/join'] },
+      { state: 'suspended', text: "You can't add links while your account is suspended." },
+      {
+        state: 'detailsUnavailable',
+        text: "Adding links isn't possible because your account can't be loaded. Reload the page to try again.",
+      },
+    ];
+
+    for (const { state, text, link: expected } of table) {
+      it(`says why there is no button for the state ${state}`, async () => {
+        await showAs(state);
+
+        expect(line()).toBe(text);
+        expect(target() && [target()!.textContent, target()!.getAttribute('href')]).toEqual(expected ?? null);
+      });
+    }
+
+    it('says nothing while the account state is unknown', async () => {
+      await showAs('unknown');
+
+      expect(line()).toBeUndefined();
+    });
+
+    it('has no access line while the links are loading', () => {
+      api.holdLinks();
+      create();
+
+      expect(line()).toBeUndefined();
+    });
+
+    it('has no access line when the links could not be loaded', async () => {
+      spyOn(console, 'error');
+      api.failLinks();
+      create();
+      await loaded();
+
+      expect(line()).toBeUndefined();
+    });
+
+    for (const state of ['member', 'admin'] as const) {
+      it(`asks the ${state} for the first link in the empty box`, async () => {
+        await showAs(state);
+
+        expect(empty()).toBe('Add the first link for this game.');
+      });
+    }
+
+    for (const state of ['signedOut', 'joining', 'suspended', 'unknown', 'detailsUnavailable'] as const) {
+      it(`says in the empty box that nobody added a link, for the state ${state}`, async () => {
+        await showAs(state);
+
+        expect(empty()).toBe('Nobody has added a link for this game yet.');
+      });
+    }
+
+    it('follows a change of the account state without reading again', async () => {
+      session.set({ status: 'unknown' });
+      await show([link('a')]);
+
+      session.set({ status: 'signedOut' });
+      fixture.detectChanges();
+      expect(line()).toBe('Sign in to add a link.');
+
+      session.set({ status: 'member' });
+      fixture.detectChanges();
+
+      expect(line()).toBeUndefined();
+      expect(element.querySelector('section button')!.textContent!.trim()).toBe('Add link');
+      expect(element.textContent).not.toContain('Loading links…');
+      expect(titles()).toEqual(['Link a']);
+      expect(api.reads).toEqual(['elden-ring']);
     });
   });
 });

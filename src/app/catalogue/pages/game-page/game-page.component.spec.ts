@@ -106,9 +106,9 @@ describe('GamePageComponent', () => {
 
     expect(box?.getAttribute('role')).toBe('status');
     expect(box?.querySelector('p')?.textContent).toBe('Nobody has added a link for this game yet.');
-    // The Wikidata entry of the header is the only link on the page.
-    expect(page(harness).querySelectorAll('a').length).toBe(1);
-    expect(page(harness).querySelectorAll('section a, section button, section li').length).toBe(0);
+    // The Wikidata entry of the header and "Sign in" in the section are the only links on the page.
+    expect(page(harness).querySelectorAll('a').length).toBe(2);
+    expect([...page(harness).querySelectorAll('section a, section button, section li')].map(label)).toEqual(['Sign in']);
   });
 
   it('reads the links of the new slug when another game opens', async () => {
