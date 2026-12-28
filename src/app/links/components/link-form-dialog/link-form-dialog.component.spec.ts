@@ -4,17 +4,46 @@ import { SessionService, SessionStatus } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
 import { LinksApi, NOT_ANSWERED } from '../../data/links.api';
 import { FakeLinksApi } from '../../data/links.testing';
+import { YoutubeApi } from '../../data/youtube.api';
 import { LinkFormDialogComponent } from './link-form-dialog.component';
 
 const ADDRESS = 'https://example.com/guide';
 const INVALID = 'Enter a web address that starts with http:// or https://.';
 const REMOVED = 'The admin removed this address from this game. Only the admin can restore it.';
+const ADDRESS_HINT =
+  'Starts with http:// or https://. For a YouTube video or playlist, your browser asks YouTube for the title.';
+const VIDEO = 'https://www.youtube.com/watch?v=aB3-_6789xY';
+const SHORT = 'https://youtu.be/aB3-_6789xY?si=abc';
+const OTHER_VIDEO = 'https://www.youtube.com/watch?v=zZ9-_1234aB';
+const PLAYLIST = 'https://www.youtube.com/playlist?list=PLab-_12';
+const RUNNING = 'Getting the title from YouTube…';
+const FILLED_IN = 'Title filled in from YouTube. You can change it.';
+const NO_ANSWER = "YouTube didn't give a title. Type one yourself.";
+
+/** Stands in for YoutubeApi: every request waits until the test answers it. */
+class FakeYoutubeApi {
+  /** The address of every request, in order, and the signal that ends it. */
+  readonly asked: string[] = [];
+  readonly signals: AbortSignal[] = [];
+  private readonly answers: ((title: string | null) => void)[] = [];
+
+  title(plainAddress: string, superseded: AbortSignal): Promise<string | null> {
+    this.asked.push(plainAddress);
+    this.signals.push(superseded);
+    return new Promise((answer) => this.answers.push(answer));
+  }
+
+  answer(title: string | null, request = this.answers.length - 1): void {
+    this.answers[request]!(title);
+  }
+}
 
 describe('LinkFormDialogComponent', () => {
   let fixture: ComponentFixture<LinkFormDialogComponent>;
   let element: HTMLElement;
   let api: FakeLinksApi;
   let session: FakeSessionService;
+  let youtube: FakeYoutubeApi;
   /** What the dialog reported, in order, and whether it was closed by then. */
   let reports: string[];
   let added: { id: string }[];
@@ -24,10 +53,12 @@ describe('LinkFormDialogComponent', () => {
     api = new FakeLinksApi();
     session = new FakeSessionService();
     session.set({ status: 'member' });
+    youtube = new FakeYoutubeApi();
     TestBed.configureTestingModule({
       providers: [
         { provide: LinksApi, useValue: api },
         { provide: SessionService, useValue: session },
+        { provide: YoutubeApi, useValue: youtube },
       ],
     });
     fixture = TestBed.createComponent(LinkFormDialogComponent);
@@ -143,7 +174,7 @@ describe('LinkFormDialogComponent', () => {
     ]);
     expect(address().type).toBe('url');
     expect(address().hasAttribute('maxlength')).toBeFalse();
-    expect(hint(address())).toBe('Starts with http:// or https://.');
+    expect(hint(address())).toBe(ADDRESS_HINT);
     expect(inputs()[1]!.maxLength).toBe(150);
     expect(hint(inputs()[2]!)).toBe('Up to 5, separated by commas, for example: boss, build');
     expect(area().rows).toBe(4);
@@ -465,5 +496,214 @@ describe('LinkFormDialogComponent', () => {
 
     await open();
     expect(values()).toEqual(FILLED);
+  });
+
+  describe('the title from YouTube', () => {
+    beforeEach(async () => {
+      await open();
+      jasmine.clock().install();
+    });
+
+    afterEach(() => jasmine.clock().uninstall());
+
+    const line = () => element.querySelector('.title-line')!;
+    const title = () => inputs()[1]!.value;
+
+    function enter(index: number, text: string) {
+      const field = inputs()[index]!;
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+
+    function wait(milliseconds: number) {
+      jasmine.clock().tick(milliseconds);
+      fixture.detectChanges();
+    }
+
+    /** An address, and the time after which it is asked about. */
+    function paste(address: string) {
+      enter(0, address);
+      wait(500);
+    }
+
+    async function answer(given: string | null, request?: number) {
+      youtube.answer(given, request);
+      for (let turn = 0; turn < 10; turn++) await Promise.resolve();
+      fixture.detectChanges();
+    }
+
+    it('has its line in the page before there is a text', () => {
+      expect(line().getAttribute('role')).toBe('status');
+      expect(line().textContent!.trim()).toBe('');
+      expect(line().previousElementSibling).toBe(inputs()[1]!.closest('app-input-field'));
+    });
+
+    for (const [entered, plain] of [
+      [SHORT, VIDEO],
+      ['https://m.youtube.com/playlist?list=PLab-_12&si=abc', PLAYLIST],
+    ] as const) {
+      it(`asks 500 ms after the last change for ${entered} and fills the title in`, async () => {
+        enter(0, entered.slice(0, -1));
+        wait(499);
+        enter(0, entered);
+        wait(499);
+        expect(youtube.asked).toEqual([]);
+        expect(line().textContent!.trim()).toBe('');
+
+        wait(1);
+        expect(youtube.asked).toEqual([plain]);
+        expect(line().textContent!.trim()).toBe(RUNNING);
+        expect(inputs()[1]!.readOnly || inputs()[1]!.disabled).toBeFalse();
+
+        await answer('All bosses');
+
+        expect(title()).toBe('All bosses');
+        expect(line().textContent!.trim()).toBe(FILLED_IN);
+      });
+    }
+
+    it('asks for no other address', () => {
+      paste(ADDRESS);
+      paste('https://music.youtube.com/watch?v=aB3-_6789xY');
+
+      expect(youtube.asked).toEqual([]);
+      expect(line().textContent!.trim()).toBe('');
+    });
+
+    it('asks once for two forms of the same video', async () => {
+      paste(VIDEO);
+      paste(SHORT);
+      await answer('All bosses');
+      paste(`${VIDEO}&t=3`);
+
+      expect(youtube.asked).toEqual([VIDEO]);
+      expect(title()).toBe('All bosses');
+      expect(line().textContent!.trim()).toBe(FILLED_IN);
+    });
+
+    it('says that YouTube gave no title and leaves the field as it was', async () => {
+      paste(VIDEO);
+      await answer(null);
+
+      expect(line().textContent!.trim()).toBe(NO_ANSWER);
+      expect(title()).toBe('');
+      expect(inputs()[1]!.readOnly || inputs()[1]!.disabled).toBeFalse();
+    });
+
+    for (const [when, given] of [
+      ['before', 'Their title'],
+      ['before', null],
+      ['during', 'Their title'],
+      ['during', null],
+    ] as const) {
+      it(`keeps a title typed ${when} the request, with an empty line, when the answer is ${given}`, async () => {
+        if (when === 'before') enter(1, 'My title');
+        paste(VIDEO);
+        if (when === 'during') enter(1, 'My title');
+
+        await answer(given);
+
+        expect(title()).toBe('My title');
+        expect(line().textContent!.trim()).toBe('');
+      });
+    }
+
+    it('replaces a fetched title that was not edited with the title of another address', async () => {
+      paste(VIDEO);
+      await answer('All bosses');
+
+      enter(0, PLAYLIST);
+      // Never the title of the video beside the address of the playlist.
+      expect(title()).toBe('');
+      expect(line().textContent!.trim()).toBe('');
+      wait(500);
+      await answer('All parts');
+
+      expect(youtube.asked).toEqual([VIDEO, PLAYLIST]);
+      expect(title()).toBe('All parts');
+    });
+
+    it('clears a fetched title and the line for any other address', async () => {
+      paste(VIDEO);
+      await answer('All bosses');
+
+      enter(0, ADDRESS);
+
+      expect(title()).toBe('');
+      expect(line().textContent!.trim()).toBe('');
+    });
+
+    it('keeps an edited title when the address changes', async () => {
+      paste(VIDEO);
+      await answer('All bosses');
+      enter(1, 'All bosses, in order');
+
+      enter(0, ADDRESS);
+      expect(title()).toBe('All bosses, in order');
+
+      paste(OTHER_VIDEO);
+      await answer('Another video');
+      expect(title()).toBe('All bosses, in order');
+      expect(line().textContent!.trim()).toBe('');
+    });
+
+    it('ignores the answer for an earlier address', async () => {
+      paste(VIDEO);
+      paste(OTHER_VIDEO);
+      expect(youtube.signals.map((signal) => signal.aborted)).toEqual([true, false]);
+
+      await answer('The first video', 0);
+      expect(title()).toBe('');
+      expect(line().textContent!.trim()).toBe(RUNNING);
+
+      await answer('The other video', 1);
+      expect(title()).toBe('The other video');
+    });
+
+    it('sends what stands in the fields while the title is asked, and stops with the emptied form', async () => {
+      paste(VIDEO);
+      enter(1, 'My title');
+      const type = selects()[0]!;
+      const language = selects()[1]!;
+      for (const [field, value] of [[type, 'video'], [language, 'en']] as const) {
+        field.value = value;
+        field.dispatchEvent(new Event('change'));
+      }
+      fixture.detectChanges();
+
+      button('Add link').click();
+      for (let turn = 0; turn < 10; turn++) await Promise.resolve();
+      wait(0);
+
+      expect(api.sent.map((sent) => [sent.url, sent.title])).toEqual([[VIDEO, 'My title']]);
+      expect(youtube.signals[0]!.aborted).toBeTrue();
+      await answer('All bosses');
+      expect(title()).toBe('');
+      expect(line().textContent!.trim()).toBe('');
+    });
+
+    it('asks nothing after the dialog was closed, and asks when it is opened again', () => {
+      enter(0, VIDEO);
+      fixture.componentInstance.open.set(false);
+      fixture.detectChanges();
+      wait(500);
+      expect(youtube.asked).toEqual([]);
+
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      wait(500);
+      expect(youtube.asked).toEqual([VIDEO]);
+    });
+
+    it('fills in the title of a request that was running when the dialog was closed', async () => {
+      paste(VIDEO);
+      fixture.componentInstance.open.set(false);
+      fixture.detectChanges();
+
+      await answer('All bosses');
+
+      expect(title()).toBe('All bosses');
+    });
   });
 });
