@@ -82,6 +82,9 @@ export type Database = {
 "change_pseudonym":
 { Args: { "p_pseudonym": string }; Returns: undefined
                            },
+"delete_link":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "game_links":
 { Args: { "p_slug": string }; Returns: {
               "created_at": string,"description": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"url": string
@@ -105,8 +108,16 @@ export type Database = {
               "is_admin": boolean,"joined": boolean,"pseudonym": string,"suspension_reason": string
             }[]
                            },
+"my_links":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"description": string,"game_name": string,"game_slug": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"url": string
+            }[]
+                           },
 "set_admin":
 { Args: { "p_user": string }; Returns: boolean
+                           },
+"update_link":
+{ Args: { "p_description": string,"p_id": string,"p_language": Database["public"]['Enums']["link_language"],"p_tags": (string)[],"p_title": string,"p_type": Database["public"]['Enums']["link_type"] }; Returns: undefined
                            }
           }
           Enums: {
