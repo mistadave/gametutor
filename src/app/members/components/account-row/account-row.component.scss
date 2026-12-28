@@ -22,6 +22,13 @@ p {
   margin: 0;
 }
 
+// Room for the focus outline of the name, which would else cover the email address.
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
 .name {
   font-weight: 700;
 }
