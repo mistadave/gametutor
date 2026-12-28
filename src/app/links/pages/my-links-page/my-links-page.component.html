@@ -13,6 +13,7 @@
             @if (mayChange() && !link.removedAt) {
               <div class="actions">
                 <button appButton type="button" [attr.data-edit]="link.id" (click)="edit(link)">Edit link<span class="visually-hidden">: {{ link.title }}</span></button>
+                <button appButton type="button" [attr.data-delete]="link.id" (click)="ask(link)">Delete link<span class="visually-hidden">: {{ link.title }}</span></button>
               </div>
             }
           </app-link-row>
@@ -44,5 +45,11 @@
   (saved)="saved()"
   (refused)="refused($event)"
   (rightGone)="refused('notAllowed')"
+  (closed)="closed()"
+/>
+<app-delete-link-dialog
+  [link]="deleting()"
+  (deleted)="deleted($event)"
+  (refused)="refused($event)"
   (closed)="closed()"
 />

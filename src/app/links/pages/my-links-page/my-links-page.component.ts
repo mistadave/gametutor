@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { DeleteLinkDialogComponent } from '../../components/delete-link-dialog/delete-link-dialog.component';
 import { LinkFormDialogComponent } from '../../components/link-form-dialog/link-form-dialog.component';
 import { LinkRowComponent } from '../../components/link-row/link-row.component';
 import { LinksApi, LinksProblem, problemOf } from '../../data/links.api';
@@ -23,7 +24,14 @@ import { OwnLink } from '../../model/link';
 @Component({
   selector: 'app-my-links-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, LinkFormDialogComponent, LinkRowComponent, RouterLink, StatusMessageComponent],
+  imports: [
+    ButtonComponent,
+    DeleteLinkDialogComponent,
+    LinkFormDialogComponent,
+    LinkRowComponent,
+    RouterLink,
+    StatusMessageComponent,
+  ],
   templateUrl: './my-links-page.component.html',
   styleUrl: './my-links-page.component.scss',
 })
@@ -45,8 +53,10 @@ export class MyLinksPageComponent {
     loader: ({ abortSignal }) => this.api.myLinks(abortSignal),
   });
 
-  /** The link whose form is open. The dialog is outside the list, so reading again cannot close it. */
+  /** The link whose form is open. The dialogs are outside the list, so reading again cannot close them. */
   protected readonly editing = signal<OwnLink | null>(null);
+  /** The link whose delete question is open. */
+  protected readonly deleting = signal<OwnLink | null>(null);
   /** The list is older than the last change. */
   private readonly stale = signal(false);
   /** The result of the last change, for the screen reader. */
@@ -81,9 +91,13 @@ export class MyLinksPageComponent {
   }
 
   protected edit(link: OwnLink): void {
-    this.announcement.set('');
-    this.goneId.set(null);
+    this.opening();
     this.editing.set(link);
+  }
+
+  protected ask(link: OwnLink): void {
+    this.opening();
+    this.deleting.set(link);
   }
 
   protected saved(): void {
@@ -91,31 +105,48 @@ export class MyLinksPageComponent {
     this.tell('Changes saved.');
   }
 
+  protected deleted(link: OwnLink): void {
+    this.stale.set(true);
+    if (this.deleting() === link) this.goneId.set(link.id);
+    // The question was closed meanwhile: the focus must not go with the row.
+    else if (this.button('delete', link)?.closest('li')?.contains(document.activeElement)) {
+      this.heading().nativeElement.focus();
+    }
+    this.tell(`"${link.title}" deleted.`);
+  }
+
   protected refused(problem: LinksProblem): void {
     if (problem === 'linkRemoved' || problem === 'noSuchLink') this.stale.set(true);
     else if (problem !== 'notAllowed') return;
-    const open = this.editing();
+    const open = this.editing() ?? this.deleting();
     if (open) this.goneId.set(open.id);
     else if (problem === 'notAllowed') this.heading().nativeElement.focus();
   }
 
   protected closed(): void {
-    const link = this.editing();
+    const editing = this.editing();
+    const link = editing ?? this.deleting();
     if (!link) return;
     this.editing.set(null);
+    this.deleting.set(null);
     this.announcement.set(this.toAnnounce());
     this.toAnnounce.set('');
     // Also where the browser gives no focus back, and for a button that is gone.
-    const button = link.id === this.goneId() ? null : this.button('edit', link);
+    const button = link.id === this.goneId() ? null : this.button(editing ? 'edit' : 'delete', link);
     (button ?? this.heading().nativeElement).focus();
   }
 
+  private opening(): void {
+    this.announcement.set('');
+    this.goneId.set(null);
+  }
+
   private tell(text: string): void {
-    if (this.editing()) this.toAnnounce.set(text);
+    if (this.editing() || this.deleting()) this.toAnnounce.set(text);
     else this.announcement.set(text);
   }
 
-  private button(action: 'edit', link: OwnLink): HTMLElement | null {
+  private button(action: 'edit' | 'delete', link: OwnLink): HTMLElement | null {
     return this.element.querySelector(`[data-${action}="${link.id}"]`);
   }
 }

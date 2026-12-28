@@ -1,4 +1,4 @@
-// The own links on "My links", against the local stack: a member corrects one.
+// The own links on "My links", against the local stack: a member corrects one and deletes it.
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
@@ -37,7 +37,7 @@ const rowButton = (name) =>
   `[...document.querySelectorAll('app-my-links-page li button')]
     .find((button) => button.textContent.trim() === ${JSON.stringify(name)})`;
 
-test('a member corrects the title of an own link', async () => {
+test('a member corrects the title of an own link and deletes it', async () => {
   const member = await joinedMember();
   const hex = randomBytes(6).toString('hex');
   const title = `Tpyo ${hex}`;
@@ -79,4 +79,27 @@ test('a member corrects the title of an own link', async () => {
   await browser.waitForText(corrected);
   const section = await browser.js(`document.querySelector('app-tutorials-section').innerText`);
   assert.ok(!section.includes(title), 'the old title is still on the page of the game');
+
+  await browser.open('/my-links');
+  await waitFor(`!!${rowButton(`Delete link: ${corrected}`)}`, 'the button "Delete link"');
+  await browser.js(`${rowButton(`Delete link: ${corrected}`)}.click()`);
+  await browser.waitForText(`"${corrected}" is deleted for good.`);
+  assert.equal(await browser.js('document.activeElement.textContent.trim()'), 'Keep link');
+  // Only the question has a button of exactly this name.
+  await browser.click('Delete link');
+  await browser.waitForText(`"${corrected}" deleted.`);
+  await browser.waitForText('No links yet');
+  await waitFor(`document.activeElement === document.querySelector('app-my-links-page h1')`, 'the focus on the heading');
+
+  await browser.open('/games/elden-ring');
+  // Rows or the empty box: the list has been read, so nothing is missed in it for being too early.
+  await waitFor(
+    `!!document.querySelector('app-tutorials-section app-link-row')
+      || !!document.querySelector('app-tutorials-section')?.textContent.includes('No tutorials yet')`,
+    'the list of the game',
+  );
+  assert.ok(
+    await browser.js(`!document.querySelector('app-tutorials-section').textContent.includes('${hex}')`),
+    'the deleted link is still on the page of the game',
+  );
 });
