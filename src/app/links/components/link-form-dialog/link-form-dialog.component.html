@@ -31,6 +31,17 @@
       [plain]="true"
       [formField]="linkForm.tags"
     />
+    @if (suggestions().length) {
+      <div class="tags-in-use" role="group" [attr.aria-labelledby]="tagsLabelId">
+        <p [id]="tagsLabelId">Tags in use</p>
+        <div class="actions">
+          @for (tag of suggestions(); track $index) {
+            <button appButton type="button" (click)="take(tag)">{{ tag }}</button>
+          }
+        </div>
+      </div>
+    }
+    <p class="tag-added visually-hidden" role="status">{{ tagAdded() }}</p>
     <app-text-area
       label="Description (optional)"
       [maxlength]="500"

@@ -8,6 +8,7 @@ import {
   linkedSignal,
   model,
   output,
+  resource,
   signal,
   untracked,
 } from '@angular/core';
@@ -24,7 +25,7 @@ import { AddResult, LinksApi, NOT_ANSWERED, problemOf } from '../../data/links.a
 import { YoutubeApi } from '../../data/youtube.api';
 import { addressProblem, NOT_A_WEB_ADDRESS } from '../../model/address';
 import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType } from '../../model/link';
-import { MAX_TAG_LENGTH, MAX_TAGS, parseTags } from '../../model/tags';
+import { MAX_TAG_LENGTH, MAX_TAGS, parseTags, suggestTags, takeTag } from '../../model/tags';
 import { youtubeAddress } from '../../model/youtube';
 
 /** Why the last try did not add the link: what the database said about the address. */
@@ -32,6 +33,7 @@ type Refusal = Exclude<AddResult, { outcome: 'added' }> | { outcome: 'invalid' }
 
 const EMPTY = { url: '', title: '', type: '', language: '', tags: '', description: '' };
 const NO_TITLE = 'Enter a title.';
+let lastId = 0;
 /** The line below the title, for each step of asking YouTube. */
 const TITLE_LINES = {
   none: '',
@@ -137,6 +139,20 @@ export class LinkFormDialogComponent {
     },
   );
 
+  protected readonly tagsLabelId = `app-link-form-tags-${++lastId}`;
+  /** Read when the dialog opens, not with the page. */
+  private readonly tagsInUse = resource({
+    params: () => this.open() || undefined,
+    loader: ({ abortSignal }) => this.api.linkTags(abortSignal),
+  });
+  private readonly tags = computed(() => this.data().tags);
+  // A help only: without the tags in use there is nothing to suggest, and nothing to say about it.
+  protected readonly suggestions = computed(() =>
+    this.tagsInUse.hasValue() ? suggestTags(this.tags(), this.tagsInUse.value()) : [],
+  );
+  /** For the screen reader. Empty again with the next change of the field. */
+  protected readonly tagAdded = linkedSignal({ source: this.tags, computation: () => '' });
+
   private readonly titleState = signal<keyof typeof TITLE_LINES>('none');
   protected readonly titleLine = computed(() => TITLE_LINES[this.titleState()]);
   /** The title that came from YouTube. As long as the field holds it, it may be replaced. */
@@ -177,6 +193,12 @@ export class LinkFormDialogComponent {
     if (!this.open()) return report();
     this.leaving.set(report);
     this.open.set(false);
+  }
+
+  protected take(tag: string): void {
+    this.data.update((data) => ({ ...data, tags: takeTag(data.tags, tag) }));
+    this.tagAdded.set(`Tag ${tag} added.`);
+    this.linkForm.tags().focusBoundControl();
   }
 
   private async fetchTitle(plain: string): Promise<void> {

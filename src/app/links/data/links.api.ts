@@ -87,7 +87,11 @@ export class LinksApi {
 
   /** The tags of the listed links, the most used first. For members only. */
   async linkTags(abortSignal: AbortSignal): Promise<string[]> {
-    return [];
+    const rows = await this.call(
+      (client, signal) => client.rpc('link_tags').abortSignal(signal).retry(false),
+      abortSignal,
+    );
+    return rows!.map((row) => row.tag);
   }
 
   async addLink(link: NewLink): Promise<AddResult> {
