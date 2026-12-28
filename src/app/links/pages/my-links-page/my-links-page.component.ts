@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
   resource,
+  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -12,14 +14,16 @@ import { RouterLink } from '@angular/router';
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { LinkFormDialogComponent } from '../../components/link-form-dialog/link-form-dialog.component';
 import { LinkRowComponent } from '../../components/link-row/link-row.component';
-import { LinksApi, problemOf } from '../../data/links.api';
+import { LinksApi, LinksProblem, problemOf } from '../../data/links.api';
+import { OwnLink } from '../../model/link';
 
-/** The own links of all games, in every state of their read. */
+/** The own links of all games, in every state of their read, and what their author can do with them. */
 @Component({
   selector: 'app-my-links-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, LinkRowComponent, RouterLink, StatusMessageComponent],
+  imports: [ButtonComponent, LinkFormDialogComponent, LinkRowComponent, RouterLink, StatusMessageComponent],
   templateUrl: './my-links-page.component.html',
   styleUrl: './my-links-page.component.scss',
 })
@@ -29,13 +33,37 @@ export class MyLinksPageComponent {
   /** Decides what the page says, never what it reads. */
   protected readonly account = this.session.state;
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** Not for a suspended member, and not while it is unknown whether the person is one. */
+  protected readonly mayChange = computed(() => {
+    const { status } = this.account();
+    return status === 'member' || status === 'admin';
+  });
 
   // Held by the page and by no service: own links and reasons must not outlive the page or a sign-out.
   protected readonly links = resource({
     loader: ({ abortSignal }) => this.api.myLinks(abortSignal),
   });
 
+  /** The link whose form is open. The dialog is outside the list, so reading again cannot close it. */
+  protected readonly editing = signal<OwnLink | null>(null);
+  /** The list is older than the last change. */
+  private readonly stale = signal(false);
+  /** The result of the last change, for the screen reader. */
+  protected readonly announcement = signal('');
+  /** What to announce once the dialog has closed: behind an open one the page is inert. */
+  private readonly toAnnounce = signal('');
+  /** The link whose row loses its buttons: its closed dialog leaves the focus on the heading. */
+  private readonly goneId = signal<string | null>(null);
+
   constructor() {
+    // Waits for a running load: a reload during one would be dropped, and it may miss the change.
+    effect(() => {
+      if (this.stale() && !this.links.isLoading()) {
+        this.stale.set(false);
+        this.links.reload();
+      }
+    });
     // The visitor reads a fixed text; what really went wrong is for the console.
     effect(() => {
       const error = this.links.error();
@@ -50,5 +78,44 @@ export class MyLinksPageComponent {
     // The pressed button disappears with the error box. The heading stays in every state.
     this.heading().nativeElement.focus({ preventScroll: true });
     this.links.reload();
+  }
+
+  protected edit(link: OwnLink): void {
+    this.announcement.set('');
+    this.goneId.set(null);
+    this.editing.set(link);
+  }
+
+  protected saved(): void {
+    this.stale.set(true);
+    this.tell('Changes saved.');
+  }
+
+  protected refused(problem: LinksProblem): void {
+    if (problem === 'linkRemoved' || problem === 'noSuchLink') this.stale.set(true);
+    else if (problem !== 'notAllowed') return;
+    const open = this.editing();
+    if (open) this.goneId.set(open.id);
+    else if (problem === 'notAllowed') this.heading().nativeElement.focus();
+  }
+
+  protected closed(): void {
+    const link = this.editing();
+    if (!link) return;
+    this.editing.set(null);
+    this.announcement.set(this.toAnnounce());
+    this.toAnnounce.set('');
+    // Also where the browser gives no focus back, and for a button that is gone.
+    const button = link.id === this.goneId() ? null : this.button('edit', link);
+    (button ?? this.heading().nativeElement).focus();
+  }
+
+  private tell(text: string): void {
+    if (this.editing()) this.toAnnounce.set(text);
+    else this.announcement.set(text);
+  }
+
+  private button(action: 'edit', link: OwnLink): HTMLElement | null {
+    return this.element.querySelector(`[data-${action}="${link.id}"]`);
   }
 }

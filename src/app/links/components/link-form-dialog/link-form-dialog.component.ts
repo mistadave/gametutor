@@ -33,6 +33,8 @@ type Refusal = Exclude<AddResult, { outcome: 'added' }> | { outcome: 'invalid' }
 
 const EMPTY = { url: '', title: '', type: '', language: '', tags: '', description: '' };
 const NO_TITLE = 'Enter a title.';
+/** For a link that the admin has removed, or that is deleted, while it was edited. */
+const LINK_GONE = "This link has been removed or deleted, so it can't be changed.";
 let lastId = 0;
 /** The line below the title, for each step of asking YouTube. */
 const TITLE_LINES = {
@@ -41,6 +43,19 @@ const TITLE_LINES = {
   filled: 'Title filled in from YouTube. You can change it.',
   failed: "YouTube didn't give a title. Type one yourself.",
 };
+
+/** What the form starts with: nothing, or the saved values. The address of a saved link is no field. */
+const valuesOf = (link: OwnLink | null): typeof EMPTY =>
+  link
+    ? {
+        url: '',
+        title: link.title,
+        type: link.type,
+        language: link.language,
+        tags: link.tags.join(', '),
+        description: link.description,
+      }
+    : EMPTY;
 
 const asError = (message: string | null) => (message ? { kind: 'rule', message } : undefined);
 
@@ -53,7 +68,10 @@ function tagsProblem(text: string): string | null {
     : null;
 }
 
-/** The form for adding a link to a game. What was typed stays until the link is added. */
+/**
+ * The form for a link. Without one it adds a link to a game, and what was typed stays until the link
+ * is added. With one it changes that link, and closing discards what was typed.
+ */
 @Component({
   selector: 'app-link-form-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,27 +93,32 @@ export class LinkFormDialogComponent {
   private readonly session = inject(SessionService);
   private readonly youtube = inject(YoutubeApi);
 
+  /** Set: the form edits this link. */
   readonly link = input<OwnLink | null>(null);
-  readonly saved = output<void>();
-  readonly refused = output<LinksProblem>();
-  readonly slug = input.required<string>();
-  readonly gameName = input.required<string>();
+  /** For adding only. */
+  readonly slug = input('');
+  readonly gameName = input('');
   readonly open = model(false);
   /** The database has added the link, also if the dialog was closed meanwhile. */
   readonly added = output<{ id: string }>();
+  /** The database has saved the changes, also if the dialog was closed meanwhile. */
+  readonly saved = output<void>();
+  /** Why changes were not saved. A lost right is reported by `rightGone`. */
+  readonly refused = output<LinksProblem>();
   readonly closed = output<void>();
   /** The id of the listed or removed link to show, after the dialog has closed. */
   readonly shown = output<string>();
-  /** The member may no longer add links. Reported after the dialog has closed. */
+  /** The member may no longer add or change links. Reported after the dialog has closed. */
   readonly rightGone = output<void>();
 
   protected readonly types = LINK_TYPES;
   protected readonly languages = LINK_LANGUAGES;
 
-  protected readonly pending = signal(false);
+  // Both start over with the next edited link.
+  protected readonly pending = linkedSignal(() => (this.link(), false));
   /** A failure of the whole form. Not a form error: that would block the next try. */
-  protected readonly problem = signal('');
-  private readonly data = signal(EMPTY);
+  protected readonly problem = linkedSignal(() => (this.link(), ''));
+  private readonly data = linkedSignal(() => valuesOf(this.link()));
   private readonly address = computed(() => this.data().url);
   /** Says something about one address only, so another one empties it. */
   private readonly refusal = linkedSignal({ source: this.address, computation: (): Refusal | null => null });
@@ -125,8 +148,9 @@ export class LinkFormDialogComponent {
   protected readonly linkForm = form(
     this.data,
     (path) => {
-      required(path.url, { message: 'Enter the address of the link.' });
-      validate(path.url, ({ value }) => asError(addressProblem(value())));
+      // The address of a saved link stays, so there is nothing to check.
+      required(path.url, { message: 'Enter the address of the link.', when: () => !this.link() });
+      validate(path.url, ({ value }) => asError(this.link() ? null : addressProblem(value())));
       required(path.title, { message: NO_TITLE });
       validate(path.title, ({ value }) => asError(value() && !value().trim() ? NO_TITLE : null));
       required(path.type, { message: 'Choose a type.' });
@@ -136,7 +160,10 @@ export class LinkFormDialogComponent {
     {
       submission: {
         // Not waited for: the form would stay "submitting" after the dialog was closed.
-        action: async () => void this.add(),
+        action: async () => {
+          const link = this.link();
+          void (link ? this.save(link) : this.add());
+        },
         onInvalid: (tree) => tree().errorSummary()[0]?.fieldTree().focusBoundControl(),
       },
     },
@@ -258,18 +285,48 @@ export class LinkFormDialogComponent {
     } catch (error) {
       const problem = problemOf(error);
       if (problem === 'invalidAddress') this.refuse(url, { outcome: 'invalid' });
-      else if (problem === 'notAllowed') await this.checkRight();
+      else if (problem === 'notAllowed') await this.checkRight(null);
       else this.problem.set(NOT_ANSWERED);
     }
     this.pending.set(false);
   }
 
-  /** The database refused the right to add, of which the session may not know yet. */
-  private async checkRight(): Promise<void> {
+  private async save(link: OwnLink): Promise<void> {
+    if (this.pending()) return;
+    this.pending.set(true);
+    this.problem.set('');
+    const { title, type, language, tags, description } = this.data();
+    try {
+      await this.api.updateLink({
+        id: link.id,
+        title,
+        type: type as LinkType,
+        language: language as LinkLanguage,
+        tags: parseTags(tags),
+        description: description.trim(),
+      });
+      this.saved.emit();
+      // An answer that comes late must not close the form of another link.
+      if (this.link() === link) this.open.set(false);
+    } catch (error) {
+      const problem = problemOf(error);
+      if (problem === 'notAllowed') await this.checkRight(link);
+      else {
+        this.refused.emit(problem);
+        if (this.link() === link) {
+          this.problem.set(problem === 'linkRemoved' || problem === 'noSuchLink' ? LINK_GONE : NOT_ANSWERED);
+        }
+      }
+    }
+    if (this.link() === link) this.pending.set(false);
+  }
+
+  /** The database refused the right to add or change, of which the session may not know yet. */
+  private async checkRight(link: OwnLink | null): Promise<void> {
     await this.session.refresh();
     const { status } = this.session.state();
-    if (status === 'member' || status === 'admin') this.problem.set(NOT_ANSWERED);
-    else this.leave(() => this.rightGone.emit());
+    if (status !== 'member' && status !== 'admin') this.leave(() => this.rightGone.emit());
+    else if (this.link() === link) this.problem.set(NOT_ANSWERED);
   }
 
   private refuse(sent: string, refusal: Refusal): void {

@@ -8,7 +8,15 @@
   @if (links.value().length > 0) {
     <ul>
       @for (link of links.value(); track link.id) {
-        <li><app-link-row [link]="link" [game]="link.game" [headingLevel]="2" /></li>
+        <li>
+          <app-link-row [link]="link" [game]="link.game" [headingLevel]="2">
+            @if (mayChange() && !link.removedAt) {
+              <div class="actions">
+                <button appButton type="button" [attr.data-edit]="link.id" (click)="edit(link)">Edit link<span class="visually-hidden">: {{ link.title }}</span></button>
+              </div>
+            }
+          </app-link-row>
+        </li>
       }
     </ul>
   } @else {
@@ -28,3 +36,13 @@
     <button appButton variant="primary" type="button" (click)="reload()">Reload links</button>
   </app-status-message>
 }
+
+<p class="announcement visually-hidden" role="status">{{ announcement() }}</p>
+<app-link-form-dialog
+  [link]="editing()"
+  [open]="editing() !== null"
+  (saved)="saved()"
+  (refused)="refused($event)"
+  (rightGone)="refused('notAllowed')"
+  (closed)="closed()"
+/>

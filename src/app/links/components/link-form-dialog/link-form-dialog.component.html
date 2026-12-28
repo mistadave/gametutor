@@ -1,16 +1,26 @@
-<app-dialog [heading]="'Add a link for ' + gameName()" [open]="open()" (closed)="close()">
+<app-dialog [heading]="link() ? 'Edit link' : 'Add a link for ' + gameName()" [open]="open()" (closed)="close()">
   <form class="form" [formRoot]="linkForm">
-    <!-- The first field of the dialog, so the browser gives it the focus. No maxlength: a long paste must not be cut. -->
-    <app-input-field
-      label="Address"
-      type="url"
-      hint="Starts with http:// or https://. For a YouTube video or playlist, your browser asks YouTube for the title."
-      [plain]="true"
-      [error]="addressError()"
-      [formField]="linkForm.url"
-    />
-    @if (refusedId(); as id) {
-      <button appButton type="button" (click)="show(id)">Show the link</button>
+    <!-- The first field of the dialog gets the focus of the browser: the address, or the title of a saved link. -->
+    @if (link(); as own) {
+      <!-- Text, not a field: the address cannot be changed. -->
+      <div class="address">
+        <p class="address-label">Address</p>
+        <p>{{ own.url }}</p>
+        <p class="address-hint">The address can't be changed. To change it, delete the link and add it again.</p>
+      </div>
+    } @else {
+      <!-- No maxlength: a long paste must not be cut. -->
+      <app-input-field
+        label="Address"
+        type="url"
+        hint="Starts with http:// or https://. For a YouTube video or playlist, your browser asks YouTube for the title."
+        [plain]="true"
+        [error]="addressError()"
+        [formField]="linkForm.url"
+      />
+      @if (refusedId(); as id) {
+        <button appButton type="button" (click)="show(id)">Show the link</button>
+      }
     }
     <!-- One block, so that the empty line takes no gap of the column. -->
     <div>
@@ -53,9 +63,13 @@
     }
     <div class="actions">
       <button appButton variant="primary" type="submit" [attr.aria-disabled]="pending() || null">
-        {{ pending() ? 'Adding…' : 'Add link' }}
+        @if (link()) {
+          {{ pending() ? 'Saving…' : 'Save changes' }}
+        } @else {
+          {{ pending() ? 'Adding…' : 'Add link' }}
+        }
       </button>
-      <button appButton type="button" (click)="open.set(false)">Close form</button>
+      <button appButton type="button" (click)="open.set(false)">{{ link() ? 'Discard changes' : 'Close form' }}</button>
     </div>
   </form>
 </app-dialog>
