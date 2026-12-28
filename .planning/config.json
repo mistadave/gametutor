@@ -52,7 +52,8 @@
     "security_enforcement": true,
     "security_asvs_level": 1,
     "security_block_on": "high",
-    "test_command": "npm run test:ci"
+    "test_command": "npm run test:ci",
+    "use_worktrees": false
   },
   "ship": {
     "pr_body_sections": [
