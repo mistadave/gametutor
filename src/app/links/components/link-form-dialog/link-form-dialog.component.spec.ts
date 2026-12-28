@@ -706,4 +706,82 @@ describe('LinkFormDialogComponent', () => {
       expect(title()).toBe('All bosses');
     });
   });
+
+  describe('tags in use', () => {
+    const IN_USE = ['boss', 'build', 'map'];
+    const group = () => element.querySelector('[role="group"]');
+    const suggested = () => [...(group()?.querySelectorAll('button') ?? [])].map((b) => b.textContent!.trim());
+    const tags = () => inputs()[2]!;
+    const told = () => element.querySelector('.tag-added')!;
+
+    it('are read when the dialog opens, and anew on the next opening', async () => {
+      expect(api.tagReads).toBe(0);
+
+      await open();
+      expect(api.tagReads).toBe(1);
+
+      await press('Close form');
+      expect(api.tagReads).toBe(1);
+      await open();
+      expect(api.tagReads).toBe(2);
+    });
+
+    it('appear below the field with their label, after the form stands', async () => {
+      const answer = api.holdTags();
+      await open();
+      expect(group()).toBeNull();
+
+      answer(IN_USE);
+      await settle();
+
+      expect(suggested()).toEqual(IN_USE);
+      const label = element.querySelector(`#${group()!.getAttribute('aria-labelledby')}`)!;
+      expect(label.textContent!.trim()).toBe('Tags in use');
+      expect(group()!.previousElementSibling).toBe(tags().closest('app-input-field'));
+      expect([...group()!.querySelectorAll('button')].every((b) => b.type === 'button')).toBeTrue();
+    });
+
+    it('follow what is typed and are gone when nothing fits', async () => {
+      api.answerTags(IN_USE);
+      await open();
+
+      await type(2, 'map, b');
+      expect(suggested()).toEqual(['boss', 'build']);
+
+      await type(2, 'zz');
+      expect(group()).toBeNull();
+    });
+
+    it('stay away without an error text when they cannot be read, and the form works', async () => {
+      api.failTags();
+      await open();
+      await fill();
+
+      expect(group()).toBeNull();
+      expect(alert()).toBeUndefined();
+      expect(errors()).toEqual({});
+      await press('Add link');
+      expect(api.sent.length).toBe(1);
+    });
+
+    it('puts a picked tag in place, returns to the field and says so', async () => {
+      api.answerTags(IN_USE);
+      await open();
+      await type(2, 'map, bo');
+      expect(told().getAttribute('role')).toBe('status');
+      expect(told().textContent!.trim()).toBe('');
+
+      button('boss').focus();
+      await press('boss');
+
+      expect(tags().value).toBe('map, boss, ');
+      expect(document.activeElement).toBe(tags());
+      expect(told().textContent!.trim()).toBe('Tag boss added.');
+      expect(suggested()).toEqual(['build']);
+      expect(api.sent).toEqual([]);
+
+      await type(2, 'map, boss, x');
+      expect(told().textContent!.trim()).toBe('');
+    });
+  });
 });

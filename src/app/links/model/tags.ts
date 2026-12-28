@@ -10,3 +10,13 @@ export function parseTags(text: string): string[] {
     .filter((tag) => tag !== '');
   return [...new Set(tags)];
 }
+
+/** The tags in use that fit what is being typed, at most 8. */
+export function suggestTags(text: string, inUse: readonly string[]): string[] {
+  return [];
+}
+
+/** The field with the tag in place of the part after the last comma. */
+export function takeTag(text: string, tag: string): string {
+  return text;
+}

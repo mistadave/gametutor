@@ -85,6 +85,11 @@ export class LinksApi {
     }));
   }
 
+  /** The tags of the listed links, the most used first. For members only. */
+  async linkTags(abortSignal: AbortSignal): Promise<string[]> {
+    return [];
+  }
+
   async addLink(link: NewLink): Promise<AddResult> {
     const rows = await this.call(
       (client, signal) => client.rpc('add_link', {

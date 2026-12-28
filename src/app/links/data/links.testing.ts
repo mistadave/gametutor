@@ -47,6 +47,31 @@ export class FakeLinksApi {
     return this.links();
   }
 
+  /** How often the tags in use were asked for. */
+  tagReads = 0;
+  private tags: () => Promise<string[]> = () => Promise.resolve([]);
+
+  answerTags(tags: string[]): void {
+    this.tags = () => Promise.resolve(tags);
+  }
+
+  failTags(problem: LinksProblem = 'unreachable'): void {
+    this.tags = () => Promise.reject(new LinksError(problem));
+  }
+
+  /** The next reads of the tags wait until the test answers them. */
+  holdTags(): (tags: string[]) => void {
+    let answer!: (tags: string[]) => void;
+    const held = new Promise<string[]>((resolve) => (answer = resolve));
+    this.tags = () => held;
+    return answer;
+  }
+
+  linkTags(): Promise<string[]> {
+    this.tagReads++;
+    return this.tags();
+  }
+
   answerAdd(result: AddResult): void {
     this.addition = () => Promise.resolve(result);
   }

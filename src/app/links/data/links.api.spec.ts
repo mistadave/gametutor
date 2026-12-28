@@ -146,6 +146,24 @@ describe('LinksApi', () => {
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBe('refused');
   });
 
+  const tags = (api: LinksApi) => api.linkTags(new AbortController().signal);
+
+  it('gives the tags in use in the order of the database', async () => {
+    const { api, fetchSpy } = setup(() => json([{ tag: 'build', uses: 3 }, { tag: 'boss', uses: 1 }]));
+
+    await expectAsync(tags(api)).toBeResolvedTo(['build', 'boss']);
+    const [input] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL];
+    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/link_tags');
+  });
+
+  it('rejects the tags on a refusal and without an answer', async () => {
+    const { api, fetchSpy } = setup(() => json({ code: '42501', message: 'permission denied' }, 403));
+
+    await expectAsync(tags(api)).toBeRejectedWith(problem('notAllowed'));
+    fetchSpy.and.rejectWith(new TypeError('Failed to fetch'));
+    await expectAsync(tags(api)).toBeRejectedWith(problem('unreachable'));
+  });
+
   it('sends every field of a new link and returns what became of it', async () => {
     let row = {};
     const { api, fetchSpy } = setup(() => json([row]));
