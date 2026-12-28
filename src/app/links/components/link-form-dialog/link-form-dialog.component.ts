@@ -268,7 +268,8 @@ export class LinkFormDialogComponent {
     try {
       const result = await this.api.addLink({
         slug: this.slug(),
-        url,
+        // As addressProblem() checked it: the trim of the database leaves a byte order mark in place.
+        url: url.trim(),
         title,
         type: type as LinkType,
         language: language as LinkLanguage,

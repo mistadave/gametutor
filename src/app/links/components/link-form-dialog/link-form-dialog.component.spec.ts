@@ -288,6 +288,18 @@ describe('LinkFormDialogComponent', () => {
     ]);
   });
 
+  it('sends the address as it was checked, also without a byte order mark that the database would keep', async () => {
+    api.answerAdd({ outcome: 'listed', id: 'link-1', title: 'Boss guide' });
+    await open();
+    await fill();
+    await type(0, `${ADDRESS}\uFEFF`);
+    await press('Add link');
+
+    expect(api.sent.map((sent) => sent.url)).toEqual([ADDRESS]);
+    // The answer is still about what the field holds.
+    expect(errors()).toEqual({ Address: 'This address is already listed for this game as "Boss guide".' });
+  });
+
   it('shows "Adding…" and sends nothing on a second press', async () => {
     api.holdAdd();
     await open();
