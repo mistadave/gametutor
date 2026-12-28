@@ -37,10 +37,13 @@ describe('RemoveInviteDialogComponent', () => {
     [...element.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
   const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
 
+  // Two rounds: a dialog closes and a reload starts only with the rendering after an answer.
   async function settle() {
-    fixture.detectChanges();
-    await new Promise((done) => setTimeout(done, 20));
-    fixture.detectChanges();
+    for (let round = 0; round < 2; round++) {
+      fixture.detectChanges();
+      await new Promise((done) => setTimeout(done, 20));
+      fixture.detectChanges();
+    }
   }
 
   async function show(shown: Account | null = EXAMPLE_INVITE) {

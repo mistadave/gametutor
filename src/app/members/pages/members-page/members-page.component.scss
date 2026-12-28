@@ -29,7 +29,8 @@ ul {
   color: var(--color-text-muted);
 }
 
-// It holds only the dialog, so it must not take a gap of the page.
-app-link-dialog {
+// They hold only a dialog each, so they must not take a gap of the page.
+app-link-dialog,
+app-remove-invite-dialog {
   display: contents;
 }

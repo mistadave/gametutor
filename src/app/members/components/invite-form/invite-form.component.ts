@@ -5,7 +5,7 @@ import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
-import { CreatedLink, MembersApi, MembersError } from '../../data/members.api';
+import { CreatedLink, MembersApi, NOT_ANSWERED, problemOf } from '../../data/members.api';
 
 interface InviteData {
   email: string;
@@ -79,7 +79,7 @@ export class InviteFormComponent {
       tree.email().reset('');
       this.created.emit({ email, link });
     } catch (error) {
-      const problem = error instanceof MembersError ? error.problem : 'unreachable';
+      const problem = problemOf(error);
       if (problem === 'alreadyMember' || problem === 'invalidRequest') {
         tree.email().focusBoundControl();
         const message =
@@ -88,7 +88,7 @@ export class InviteFormComponent {
             : NOT_AN_ADDRESS;
         return { kind: 'server', message, fieldTree: tree.email };
       }
-      this.problem.set("That didn't work. The server is not responding. Check your connection and try again.");
+      this.problem.set(NOT_ANSWERED);
       // No longer the admin, or signed out: the gate around the page says so once the session knows.
       if (problem === 'notAdmin') await this.session.refresh();
     }

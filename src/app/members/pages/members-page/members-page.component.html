@@ -7,11 +7,19 @@
 
 @if (accounts.hasValue()) {
   <section aria-labelledby="invites-heading">
-    <h2 id="invites-heading">Open invites</h2>
+    <h2 #invitesHeading id="invites-heading" tabindex="-1">Open invites</h2>
     @if (invites().length) {
       <ul>
         @for (account of invites(); track account.userId) {
-          <li><app-account-row [account]="account" [own]="account.userId === ownId()" /></li>
+          <li>
+            <app-account-row
+              [account]="account"
+              [own]="account.userId === ownId()"
+              [working]="working().has(account.userId)"
+              [problem]="problems()[account.userId] ?? ''"
+              (picked)="act(account, $event)"
+            />
+          </li>
         }
       </ul>
     } @else {
@@ -19,10 +27,18 @@
     }
   </section>
   <section aria-labelledby="members-heading">
-    <h2 id="members-heading">Members</h2>
+    <h2 #membersHeading id="members-heading" tabindex="-1">Members</h2>
     <ul>
       @for (account of members(); track account.userId) {
-        <li><app-account-row [account]="account" [own]="account.userId === ownId()" /></li>
+        <li>
+          <app-account-row
+            [account]="account"
+            [own]="account.userId === ownId()"
+            [working]="working().has(account.userId)"
+            [problem]="problems()[account.userId] ?? ''"
+            (picked)="act(account, $event)"
+          />
+        </li>
       }
     </ul>
     @if (alone()) {
@@ -42,4 +58,11 @@
   </app-status-message>
 }
 
+<p class="visually-hidden" role="status">{{ announcement() }}</p>
 <app-link-dialog [link]="shown()" (closed)="linkClosed()" />
+<app-remove-invite-dialog
+  [account]="removing()"
+  (removed)="removed($event)"
+  (refused)="refused($event)"
+  (closed)="questionClosed()"
+/>

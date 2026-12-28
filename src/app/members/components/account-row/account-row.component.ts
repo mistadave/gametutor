@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { ButtonComponent } from '@shared/ui/button/button.component';
+import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { TagComponent } from '@shared/ui/tag/tag.component';
 import { Account, linkExpired, linkValidUntil } from '../../model/account';
 
@@ -15,7 +16,7 @@ export type RowAction = 'link' | 'remove';
 @Component({
   selector: 'app-account-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, TagComponent],
+  imports: [ButtonComponent, NoticeComponent, TagComponent],
   templateUrl: './account-row.component.html',
   styleUrl: './account-row.component.scss',
 })
@@ -28,6 +29,8 @@ export class AccountRowComponent {
   /** Why the last action of this row failed. */
   readonly problem = input<string>('');
   readonly picked = output<RowAction>();
+
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
   protected readonly joined = computed(() => this.account().joinedAt !== null);
   protected readonly name = computed(() => this.account().pseudonym ?? this.account().email);
@@ -43,4 +46,9 @@ export class AccountRowComponent {
     const label = this.expired() ? 'Link expired' : 'Link valid until';
     return { label, date: end, text: `${day(end)}, ${end.toTimeString().slice(0, 5)}` };
   });
+
+  /** For when the pressed button is gone: the name stays in every state. */
+  focusName(): void {
+    this.title().nativeElement.focus();
+  }
 }

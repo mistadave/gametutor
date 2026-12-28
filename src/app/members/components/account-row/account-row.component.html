@@ -1,5 +1,5 @@
 <div class="who">
-  <p class="name">{{ name() }}</p>
+  <p #title class="name" tabindex="-1">{{ name() }}</p>
   @if (joined()) {
     <p class="email">{{ account().email }}</p>
   }
@@ -28,10 +28,10 @@
 @if (!own()) {
   <div class="actions">
     @if (!joined()) {
-      <button appButton type="button">New invite link<span class="visually-hidden"> for {{ name() }}</span></button>
-      <button appButton type="button">Remove invite<span class="visually-hidden"> for {{ name() }}</span></button>
+      <button appButton type="button" [attr.aria-disabled]="working() || null" (click)="picked.emit('link')">{{ working() ? 'Creating link…' : 'New invite link' }}<span class="visually-hidden"> for {{ name() }}</span></button>
+      <button appButton type="button" (click)="picked.emit('remove')">Remove invite<span class="visually-hidden"> for {{ name() }}</span></button>
     } @else {
-      <button appButton type="button">Create recovery link<span class="visually-hidden"> for {{ name() }}</span></button>
+      <button appButton type="button" [attr.aria-disabled]="working() || null" (click)="picked.emit('link')">{{ working() ? 'Creating link…' : 'Create recovery link' }}<span class="visually-hidden"> for {{ name() }}</span></button>
       @if (account().suspendedAt) {
         <button appButton type="button">Reinstate member<span class="visually-hidden"> {{ name() }}</span></button>
       } @else if (account().role !== 'admin') {
@@ -39,4 +39,7 @@
       }
     }
   </div>
+}
+@if (problem()) {
+  <app-notice class="problem" kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
 }

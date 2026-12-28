@@ -44,7 +44,8 @@ p {
   }
 
   // In a line of their own, below the line with the actions.
-  .reason {
+  .reason,
+  .problem {
     order: 1;
     flex-basis: 100%;
   }

@@ -18,6 +18,9 @@ type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 
 export type MembersProblem = 'alreadyMember' | 'notAdmin' | 'noSuchAccount' | 'invalidRequest' | 'alreadyJoined' | 'unreachable';
 
+/** For a failure that has no sentence of its own. */
+export const NOT_ANSWERED = "That didn't work. The server is not responding. Check your connection and try again.";
+
 /** Carries the problem name only: what the server said stays out of the console and the page. */
 export class MembersError extends Error {
   constructor(readonly problem: MembersProblem) {
@@ -31,8 +34,10 @@ export function problemOf(error: unknown): MembersProblem {
 }
 
 /** What the database says when it refuses. */
-function refusal(error: { code: string }, status: number): MembersProblem {
-  return status === 401 || error.code === '42501' ? 'notAdmin' : 'unreachable';
+function refusal(error: { code: string; message: string }, status: number): MembersProblem {
+  if (status === 401 || error.code === '42501') return 'notAdmin';
+  if (error.code === '23514' && error.message === 'already_joined') return 'alreadyJoined';
+  return 'unreachable';
 }
 
 /** The answers of the function. */
@@ -68,8 +73,10 @@ export class MembersApi {
     }));
   }
 
-  removeInvite(userId: string): Promise<void> {
-    return Promise.resolve();
+  async removeInvite(userId: string): Promise<void> {
+    await this.call((client, signal) =>
+      client.rpc('admin_remove_invite', { p_user: userId }).abortSignal(signal).retry(false),
+    );
   }
 
   createInvite(email: string): Promise<CreatedLink> {
@@ -104,7 +111,7 @@ export class MembersApi {
     request: (
       client: Client,
       signal: AbortSignal,
-    ) => PromiseLike<{ data: T; error: { code: string } | null; status: number }>,
+    ) => PromiseLike<{ data: T; error: { code: string; message: string } | null; status: number }>,
     abortSignal?: AbortSignal,
   ): Promise<T> {
     const deadline = AbortSignal.timeout(10_000);

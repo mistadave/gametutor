@@ -59,10 +59,13 @@ describe('MembersPageComponent', () => {
   const shownLink = () => dialog().querySelector('input')?.value;
   const held = () => (fixture.componentInstance as unknown as { shown: () => unknown }).shown();
 
+  // Two rounds: a dialog closes and a reload starts only with the rendering after an answer.
   async function settle() {
-    fixture.detectChanges();
-    await new Promise((done) => setTimeout(done, 20));
-    fixture.detectChanges();
+    for (let round = 0; round < 2; round++) {
+      fixture.detectChanges();
+      await new Promise((done) => setTimeout(done, 20));
+      fixture.detectChanges();
+    }
   }
 
   async function invite(address = 'kim@example.com') {
@@ -231,7 +234,6 @@ describe('MembersPageComponent', () => {
 
     api.answerAccounts([EXAMPLE_ADMIN, EXAMPLE_INVITE]);
     answer([EXAMPLE_ADMIN]);
-    await settle();
     await settle();
 
     expect(listReads()).toBe(before + 1);
