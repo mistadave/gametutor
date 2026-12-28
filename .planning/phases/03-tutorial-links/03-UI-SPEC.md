@@ -273,7 +273,7 @@ Title "Add a link for {game name}". One `.form` column, fields in this order; `n
 
 | # | Field | Component | Hint |
 |---|-------|-----------|------|
-| 1 | "Address" | input, `type="url"`, `plain` | "Starts with http:// or https://. For a YouTube video, your browser asks YouTube for the title." |
+| 1 | "Address" | input, `type="url"`, `plain` | "Starts with http:// or https://. For a YouTube video or playlist, your browser asks YouTube for the title." [D-16, decided by the user on 2026-12-28] |
 | 2 | "Title" | input, `maxlength` 150 | status line below, see "YouTube title" |
 | 3 | "Type" | select, placeholder "Choose a type" | |
 | 4 | "Language" | select, placeholder "Choose a language" | |
@@ -290,9 +290,9 @@ Below: error notice (if any), then "Add link" (primary, pending "Adding…") and
 
 **Tags in use** [D-03]: below field 5 a labelled group "Tags in use" with up to 8 secondary buttons, most used first, taken from links of all games, not yet in the field, and starting with what is typed after the last comma. A click puts the tag in place of that fragment, adds ", ", returns the focus to the field and announces "Tag {tag} added." The group is hidden when it is empty, when 5 tags are entered, or when the tags cannot be loaded (no error).
 
-**YouTube title** [D-10, LNK-03]
-- Runs when "Address" holds a YouTube video address (`youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`), 500 ms after the last change. Only while adding.
-- The browser asks YouTube's oEmbed address for the plain video address built from the video ID, without cookies and referrer; 5 s deadline.
+**YouTube title** [D-10, D-16, LNK-03]
+- Runs when "Address" holds a YouTube video address (`youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`) or a YouTube playlist address (`youtube.com/playlist?list=`) [D-16, decided by the user on 2026-12-28], 500 ms after the last change. Only while adding. An address with a video ID counts as the video, also with `&list=`. For channels and `music.youtube.com` the member types the title.
+- The browser asks YouTube's oEmbed address for the plain video or playlist address built from the ID, without cookies and referrer; 5 s deadline.
 - The title field stays usable. A `role="status"` line below it (present before text is put in) says:
 
 | Case | Line | Title field |
@@ -302,7 +302,7 @@ Below: error notice (if any), then "Add link" (primary, pending "Adding…") and
 | Failed, timeout or no title | "YouTube didn't give a title. Type one yourself." | unchanged |
 | Answer arrives but the member has typed a title | empty | unchanged: typed text is never overwritten |
 
-- A new video address replaces a fetched title that was not edited. Any other change of the address clears such a title and the line. A late answer for an earlier address is ignored.
+- A new video or playlist address replaces a fetched title that was not edited. Any other change of the address clears such a title and the line. A late answer for an earlier address is ignored.
 - Submitting does not wait for the answer.
 
 **Already listed** [LNK-05]: checked by the database on submit. The "Address" field shows the error `This address is already listed for this game as "{title}".` and gets the focus; directly below it a secondary button "Show the link". It closes the dialog, clears filters that hide the link, reads the list again if needed, scrolls to the row and focuses its title. The typed values stay.
@@ -378,7 +378,7 @@ Both get version 2 and the date of the change. The guidelines version the app an
 | Guidelines 6 | "The admin invites members, can remove an invite that was not used, creates recovery links, can remove links and can suspend an account. A removed link is hidden from visitors. Its author sees the reason on "My links" and cannot change or delete it, and its address cannot be added to that game again. The admin can restore it. A suspension comes with a reason, which you see when you are signed in. While suspended you can still sign in and browse, but you cannot add, change or delete links or change your pseudonym. Links you added before stay visible. The admin can lift a suspension." |
 | Privacy 3, new list items | "the links you add: address, title, type, language, tags, description and when you added them" and "if the admin removes one of your links, the reason and the time" |
 | Privacy 4, first item | "Your pseudonym and your links: everyone can see them. A link the admin removed, and the reason, are seen only by you and the admin." |
-| Privacy 5, new paragraph | "When you enter the address of a YouTube video while adding a link, your browser asks YouTube, which belongs to Google, for the title of the video. YouTube then sees your IP address, your browser's identification, the address of this portal and which video you asked about. This happens only while a link is being added, never when somebody views a page." |
+| Privacy 5, new paragraph | "When you enter the address of a YouTube video or playlist while adding a link, your browser asks YouTube, which belongs to Google, for its title. YouTube then sees your IP address, your browser's identification, the address of this portal and which video or playlist you asked about. This happens only while a link is being added, never when somebody views a page." [D-16, decided by the user on 2026-12-28] |
 | Privacy 6, new item | "Links: to show them on the game's page and to keep a removed address from being added again." |
 | Privacy 8, new item | "Links: a link you delete is removed from the database at once. A link the admin removed is kept, so that it can be restored." |
 | Privacy 8, backups | "accounts and games" becomes "accounts, games and links" |
@@ -405,7 +405,7 @@ The database enforces all of these; the page only explains them.
 | Description | Optional, plain text, at most 500 characters [D-04] | cut by `maxlength`; the counter shows it |
 | Removal reason | Required, at most 200 characters | "Enter a reason. The author will see it." |
 
-**Same address** (per game; the same address for another game is allowed): ignore `http`/`https`, upper and lower case of the host, a leading `www.`, a default port, a trailing slash, and the parameters `utm_*`, `si`, `fbclid` and `gclid`. All other parameters and the fragment count. All YouTube forms of one video (`watch?v=`, `youtu.be/`, `shorts/`, `live/`, `embed/`, also `m.`) are the same address by video ID, with every other parameter ignored.
+**Same address** (per game; the same address for another game is allowed): ignore `http`/`https`, upper and lower case of the host, a leading `www.`, a default port, a trailing slash, and the parameters `utm_*`, `si`, `fbclid` and `gclid`. All other parameters and the fragment count. All YouTube forms of one video (`watch?v=`, `youtu.be/`, `shorts/`, `live/`, `embed/`, also `m.`) are the same address by video ID, with every other parameter ignored. All forms of one YouTube playlist (`/playlist?list=` on `youtube.com`, `www.` and `m.`) are the same address by playlist ID, with every other parameter ignored [D-16, decided by the user on 2026-12-28]. An address with a video ID is the video, also with `&list=`; `music.youtube.com` stays an address of its own.
 
 ---
 
@@ -465,7 +465,7 @@ Applicable state considerations resolved: 52 covered, 9 backstop, 0 unresolved (
 | empty | Link list (E1) | ✅ covered | Box "No tutorials yet"; no filters, no count |
 | empty | Filters (E2) | ✅ covered | Without visible links there are no filter groups; a group without values is left out |
 | empty | Add and edit form, dialogs (E3, E6) | ✅ covered | Checked on submit: each empty required field shows its own error text, the first one gets the focus, nothing is sent |
-| empty | YouTube title line (E4) | ✅ covered | The line is empty for any address that is not a YouTube video, and while editing |
+| empty | YouTube title line (E4) | ✅ covered | The line is empty for any address that is neither a YouTube video nor a playlist, and while editing |
 | empty | My links (E5) | ✅ covered | Box "No links yet" with "Browse games" |
 | empty | Removed links (E7) | ✅ covered | The whole section is left out when there is none |
 | empty | Tile count (E8) | ✅ covered | "No links yet" |

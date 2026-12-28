@@ -541,11 +541,11 @@ Nothing changed against the stack research of Phases 1 and 2. `resource()` and S
 | A5 | `maxlength` counts UTF-16 units | Pitfall 10 | Cosmetic difference for emoji |
 | A6 | `convert_to` is not immutable, so `sha256` cannot be used in the generated column | Pitfall 1 | None; md5 is used and verified |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **`music.youtube.com`** works with oEmbed but the UI spec's list of equal forms does not name it. Recommendation: follow the spec (separate address, no title). Changing it later needs one line in `url_key`, one in the client and a recompute.
-2. **D-12 can be evaded** by adding a meaningless parameter or using an unlisted form. This follows from "all other parameters count". Recommendation: accept; the admin removes it again or suspends.
-3. **No limit on how many links a member adds** through the API. Recommendation: accept for an invite-only group, record in the threat model.
+1. **`music.youtube.com`** works with oEmbed but the UI spec's list of equal forms does not name it. Recommendation: follow the spec (separate address, no title). Changing it later needs one line in `url_key`, one in the client and a recompute. **RESOLVED:** recommendation adopted in 03-01.
+2. **D-12 can be evaded** by adding a meaningless parameter or using an unlisted form. This follows from "all other parameters count". Recommendation: accept; the admin removes it again or suspends. **RESOLVED:** accepted risk T-03-11.
+3. **No limit on how many links a member adds** through the API. Recommendation: accept for an invite-only group, record in the threat model. **RESOLVED:** accepted risk T-03-10.
 
 ## Environment Availability
 

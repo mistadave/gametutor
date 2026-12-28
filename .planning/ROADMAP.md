@@ -125,7 +125,45 @@ Plans:
   3. Visitor can filter a game's links by type and by language
   4. Member can see all their own links on "My links", edit everything except the URL, and delete them; they cannot change anyone else's links
   5. Admin can remove any link with a reason and restore it; a removed link disappears for visitors, and its author sees the reason on "My links"
-**Plans**: TBD
+**Plans:** 14 plans
+
+Plans:
+**Wave 1**
+- [ ] 03-01-PLAN.md — Tracer, first half: links in the database; the rules, tested against strangers
+
+**Wave 2** *(after Wave 1)*
+- [ ] 03-02-PLAN.md — Tracer, second half: a member's link stands on the game's page for every visitor
+
+**Wave 3** *(after Wave 2, two plans without shared files)*
+- [ ] 03-03-PLAN.md — A member adds a link in a dialog; everybody else reads why they cannot
+- [ ] 03-04-PLAN.md — The complete link row; a stale sign-in never hides the links
+
+**Wave 4** *(after Wave 3)*
+- [ ] 03-05-PLAN.md — The complete form: tags, description, clear errors, and the way to a link that is already listed
+
+**Wave 5** *(after Wave 4)*
+- [ ] 03-06-PLAN.md — YouTube titles of videos and playlists fill themselves in; tags in use are suggested
+
+**Wave 6** *(after Wave 5, two plans without shared files)*
+- [ ] 03-07-PLAN.md — Filters by type and language, kept in the address
+- [ ] 03-08-PLAN.md — "My links": all own links on one page; only the author can change them
+
+**Wave 7** *(after Wave 6)*
+- [ ] 03-09-PLAN.md — "My links" names game and removal reason, and is one click away in the header
+
+**Wave 8** *(after Wave 7)*
+- [ ] 03-10-PLAN.md — Edit and delete own links
+
+**Wave 9** *(after Wave 8)*
+- [ ] 03-11-PLAN.md — The admin removes links with a reason and restores them
+
+**Wave 10** *(after Wave 9, two plans without shared files)*
+- [ ] 03-12-PLAN.md — Link count on every tile
+- [ ] 03-13-PLAN.md — Guidelines and privacy notice in version 2
+
+**Wave 11** *(after Wave 10)*
+- [ ] 03-14-PLAN.md — Links in demo data, backup and restore; version 0.3.0, full run in both hosting variants
+
 **UI hint**: yes
 
 ### Phase 4: Upvotes and Ranking

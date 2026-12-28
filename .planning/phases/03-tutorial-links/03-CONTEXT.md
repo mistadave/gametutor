@@ -28,6 +28,7 @@ Members add tutorial links to a game and manage their own ones. Visitors see the
 - **D-08:** The type and language filters are part of the address, as in the catalogue.
 - **D-09:** Links open in a new tab.
 - **D-10:** The YouTube title is fetched by the member's own browser directly from YouTube while adding a link, never when somebody only views the page. The privacy notice says so. If it fails, the member types the title.
+- **D-16:** Playlist addresses on YouTube also get their title filled in, like single videos (user, 2026-12-28, during planning). For channels and `music.youtube.com` the member types the title. The address forms of one playlist also count as the same URL, like those of one video.
 
 ### Deleting and removing
 - **D-11:** A member who deletes their own link deletes it for good, after a question. Anybody may add the same URL again. — **Reversibility:** one-way — a deleted link cannot be brought back, except from a backup
