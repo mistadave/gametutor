@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Phase 3 UI-SPEC approved
-last_updated: "2026-12-28T11:18:41.741Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-12-28T15:42:46.777Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 02 complete, transitioned to Phase 3
-state_head: e2d7932e308b5151360ac0643712e58f0801d8e8
+last_activity_desc: Phase 03 execution started
+state_head: 65f0a361918f5a84bc3540f995c40209d3c99573
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 25
-  percent: 29
+  completed_plans: 26
+  percent: 30
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-28)
 
 **Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
-**Current focus:** Phase 3 — Tutorial Links
+**Current focus:** Phase 03 — Tutorial Links
 
 ## Current Position
 
-Phase: 03 (Tutorial Links) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-28 — Phase 02 complete, transitioned to Phase 3
+Phase: 03 (Tutorial Links) — EXECUTING
+Plan: 2 of 14
+Status: In progress
+Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [███░░░░░░░] 29%
+Progress: [███░░░░░░░] 30%
 
 ## Performance Metrics
 
@@ -79,6 +79,7 @@ Progress: [███░░░░░░░] 29%
 | Phase 02 P12 | 11 min | 2 tasks | 22 files |
 | Phase 02 P13 | 13 min | 3 tasks | 20 files |
 | Phase 02 P14 | 16 min | 2 tasks | 8 files |
+| Phase 03 P01 | 2h 8min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -127,6 +128,8 @@ Recent decisions affecting current work:
 - [Phase 02]: Member data stay in a resource of the members page; dates are formatted without DatePipe to keep the initial bundle small
 - [Phase 02]: 02-14: a backup empties the tokens of open links, which would otherwise let the holder of the file use them
 - [Phase 02]: 02-14: CI job stack-tests runs the integration and browser tests; not yet run on GitHub
+- [Phase 03]: 03-01: task 2 showed no gap in the applied migration; 20261228130000_links.sql is the only migration of the plan
+- [Phase 03]: After every local model run, check supabase/migrations for edits: in 03-01 it changed an applied migration and tried to open link_tags to visitors
 
 ### Roadmap Evolution
 
@@ -155,6 +158,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T09:59:55.222Z
-Stopped at: Phase 3 UI-SPEC approved
-Resume file: .planning/phases/03-tutorial-links/03-UI-SPEC.md
+Last session: 2026-12-28T15:42:46.523Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None

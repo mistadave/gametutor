@@ -16,7 +16,7 @@
     {
       "number": "3",
       "name": "Tutorial Links",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "4",
@@ -42,7 +42,7 @@
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 3 of 7 · 29% · executing"
+    "reason": "Phase 3 of 7 · 30% · executing"
   },
-  "updated_at": "2026-12-28T11:18:41.756Z"
+  "updated_at": "2026-12-28T15:42:44.923Z"
 }
