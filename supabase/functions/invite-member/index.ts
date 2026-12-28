@@ -39,6 +39,12 @@ export default {
     let type: 'invite' | 'recovery' = joined ? 'recovery' : 'invite';
     let earlier = account !== undefined;
     let link = await context.supabaseAdmin.auth.admin.generateLink({ type, email });
+    // Two first invites at the same moment: the auth server fails the slower one with a plain 500 (auth-js drops its code).
+    // The account exists by then, so a second try renews it.
+    if (type === 'invite' && link.error?.status === 500) {
+      earlier = true;
+      link = await context.supabaseAdmin.auth.admin.generateLink({ type, email });
+    }
     if (type === 'invite' && link.error?.code === 'email_exists') {
       type = 'recovery';
       earlier = true;
