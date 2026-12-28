@@ -33,7 +33,9 @@ export class SupabaseService {
     // Loaded here, so that supabase-js stays out of the initial bundle.
     const { createClient } = await import('@supabase/supabase-js');
     return createClient<Database>(config.supabaseUrl, config.supabasePublishableKey, {
-      auth: { storageKey: SESSION_STORAGE_KEY },
+      // Never a session from the page's address: that would let a foreign link switch the account.
+      // The portal's own links carry a token_hash, which the pages use after a click.
+      auth: { storageKey: SESSION_STORAGE_KEY, detectSessionInUrl: false },
     });
   }
 }
