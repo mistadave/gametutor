@@ -53,7 +53,7 @@ test('a second run keeps the accounts, sets a new password and renews the opened
   await checkAccounts(demo);
 
   const invited = await openInvite(demo.invite);
-  const { error } = await invited.rpc('join_portal', { p_pseudonym: `${prefix}-invited`, p_guidelines_version: 1 });
+  const { error } = await invited.rpc('join_portal', { p_pseudonym: `${prefix}-invited`, p_guidelines_version: 2 });
   assert.ok(!error, 'the invited person cannot join');
   assert.equal((await createDemo(prefix)).invite, null);
 });

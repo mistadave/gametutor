@@ -58,7 +58,7 @@ async function open(link) {
 
 async function finish(visitor, { password, pseudonym }) {
   assert.ok(!(await visitor.auth.updateUser({ password })).error, 'the invitee could not set their password');
-  const { error } = await visitor.rpc('join_portal', { p_pseudonym: pseudonym, p_guidelines_version: 1 });
+  const { error } = await visitor.rpc('join_portal', { p_pseudonym: pseudonym, p_guidelines_version: 2 });
   assert.ok(!error, 'the invitee could not finish joining');
   const { data } = await visitor.rpc('my_account');
   assert.equal(data?.[0]?.joined, true);
@@ -204,7 +204,7 @@ test('joining and removing the same invite never delete a joined account', async
     const { visitor, signedIn } = await open(link);
     assert.ok(signedIn, 'the pending member could not open their invite');
     const [joining, removing] = await Promise.all([
-      visitor.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 1 }),
+      visitor.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 2 }),
       admin.client.rpc('admin_remove_invite', { p_user: link.userId }),
     ]);
     if (joining.error) {

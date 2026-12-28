@@ -44,7 +44,7 @@ export async function joinedMember({ admin = false } = {}) {
   const steps = [
     () => own.auth.verifyOtp({ token_hash: tokenHash, type }),
     () => own.auth.updateUser({ password: person.password }),
-    () => own.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 1 }),
+    () => own.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 2 }),
     ...(admin ? [() => owner.rpc('set_admin', { p_user: userId })] : []),
   ];
   for (const step of steps) {

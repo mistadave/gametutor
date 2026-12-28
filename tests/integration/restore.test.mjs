@@ -92,7 +92,7 @@ async function newMember() {
   const client = connect(env.publishableKey);
   ok(await client.auth.verifyOtp({ token_hash: tokenHash, type: 'invite' }));
   ok(await client.auth.updateUser({ password: person.password }));
-  ok(await client.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 1 }));
+  ok(await client.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 2 }));
   return { ...person, userId, client };
 }
 

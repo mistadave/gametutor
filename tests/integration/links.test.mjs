@@ -150,7 +150,7 @@ test('of two look-alike pseudonyms taken at the same moment one is refused', asy
 
   const answers = await Promise.all(
     [`${name}-lo`, `${name.toUpperCase()}_10`].map((pseudonym, i) =>
-      visitors[i].rpc('join_portal', { p_pseudonym: pseudonym, p_guidelines_version: 1 }),
+      visitors[i].rpc('join_portal', { p_pseudonym: pseudonym, p_guidelines_version: 2 }),
     ),
   );
 
