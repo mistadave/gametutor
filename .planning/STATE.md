@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-05-PLAN.md
-last_updated: "2026-12-28T18:15:25.159Z"
+stopped_at: Completed 03-06-PLAN.md
+last_updated: "2026-12-28T18:25:06.168Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: d294d6451cc35cd697453ca8308f30dd75990033
+state_head: aca387a8788cc7488a0404d700c0f73425770cf5
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 30
-  percent: 34
+  completed_plans: 31
+  percent: 35
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 6 of 14
+Plan: 7 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [███░░░░░░░] 34%
+Progress: [████░░░░░░] 35%
 
 ## Performance Metrics
 
@@ -84,6 +84,7 @@ Progress: [███░░░░░░░] 34%
 | Phase 03 P03 | 22 min | 2 tasks | 14 files |
 | Phase 03 P04 | 8 min | 2 tasks | 13 files |
 | Phase 03 P05 | 11min | 2 tasks | 14 files |
+| Phase 03 P06 | 9min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -142,6 +143,9 @@ Recent decisions affecting current work:
 - [Phase 03]: lang stands on a span around a link's title, so the English hint '(opens in new tab)' is not marked with the material's language
 - [Phase 03]: 03-05: a late answer about an address that was changed meanwhile shows nothing
 - [Phase 03]: 03-05: the address check of the form is a short pattern; the database decides
+- [Phase 03]: A fetched YouTube title that was not edited is emptied as soon as the address means another video or playlist
+- [Phase 03]: A title the member typed empties the YouTube line, also when YouTube gave no title
+- [Phase 03]: The limit of 5 tags counts the tags up to the last comma, so the fifth one can still be completed
 
 ### Roadmap Evolution
 
@@ -170,6 +174,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T18:15:24.883Z
-Stopped at: Completed 03-05-PLAN.md
+Last session: 2026-12-28T18:25:05.888Z
+Stopped at: Completed 03-06-PLAN.md
 Resume file: None
