@@ -6,19 +6,19 @@ open: 0
 
 # Phase 2: Review disposition
 
-| Finding | Disposition | Commit |
-|---------|-------------|--------|
-| WR-01 | fixed | d6d117d |
-| WR-02 | fixed | 98da11e |
-| WR-03 | fixed | 313097f |
-| WR-04 | fixed | 1f0d73b |
-| IN-01 | fixed | 6260a21 |
-| IN-02 | fixed | 960eaad |
-| IN-03 | deferred: needs a shared browser with an unfinished join; step 2 shows the email address | |
-| IN-04 | deferred: a wrong label only, "New invite link" works in this state | |
-| IN-05 | fixed | b3197df |
-| IN-06 | fixed | aab0bb2 |
-| IN-07 | deferred: affects only test runs in which Chrome crashes | |
+| Finding | Severity | Disposition | Source |
+|---------|----------|-------------|--------|
+| WR-01 | warning | fixed | d6d117d |
+| WR-02 | warning | fixed | 98da11e |
+| WR-03 | warning | fixed | 313097f |
+| WR-04 | warning | fixed | 1f0d73b |
+| IN-01 | info | fixed | 6260a21 |
+| IN-02 | info | fixed | 960eaad |
+| IN-03 | info | deferred | needs a shared browser with an unfinished join; step 2 shows the email address |
+| IN-04 | info | deferred | a wrong label only, "New invite link" works in this state |
+| IN-05 | info | fixed | b3197df |
+| IN-06 | info | fixed | aab0bb2 |
+| IN-07 | info | deferred | affects only test runs in which Chrome crashes |
 
 IN-05 without its Ctrl+C part: an interrupted backup can leave a `.partial` file, which holds open links.
 
