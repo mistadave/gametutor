@@ -190,3 +190,39 @@ test('a member adds a YouTube video with the title from YouTube', async () => {
   await browser.click('Sign out');
   await browser.waitForText('Sign in');
 });
+
+test('a filtered list keeps the way back to the search, and its address opens the same list again', async () => {
+  const member = await joinedMember();
+  const hex = randomBytes(6).toString('hex');
+  const video = { url: `https://example.com/${hex}/video`, title: `Video ${hex}`, type: 'video' };
+  const article = { url: `https://example.com/${hex}/article`, title: `Article ${hex}`, type: 'article' };
+  for (const link of [video, article]) {
+    const { error } = await member.client.rpc('add_link', {
+      p_slug: 'elden-ring',
+      p_url: link.url,
+      p_title: link.title,
+      p_type: link.type,
+      p_language: 'en',
+    });
+    assert.equal(error, null);
+  }
+  const listed = (title) => `document.querySelector('app-tutorials-section').textContent.includes('${title}')`;
+  const pressed = `[...document.querySelectorAll('app-filter-group button[aria-pressed="true"]')]
+    .map((button) => button.textContent.trim()).join()`;
+
+  await browser.open('/games');
+  await browser.type('Search games', 'elden');
+  await waitFor(`location.search === '?q=elden'`, 'the search in the address');
+  await browser.js(`document.querySelector('app-game-tile a').click()`);
+  await browser.waitForText(article.title);
+  await browser.click('Video');
+  await waitFor(`location.search === '?type=video' && !${listed(article.title)}`, 'the filtered list');
+  await browser.click('Back to games');
+  await waitFor(`location.pathname === '/games' && location.search === '?q=elden'`, 'the way back to the search');
+  await waitFor(`document.querySelector('input[type=search]')?.value === 'elden'`, 'the search in its field');
+
+  await browser.open('/games/elden-ring?type=video&language=en');
+  await browser.waitForText(video.title);
+  assert.equal(await browser.js(pressed), 'Video,English', 'the filters of the address are not pressed');
+  assert.ok(await browser.js(`!${listed(article.title)}`), 'the filter of the address does not filter');
+});

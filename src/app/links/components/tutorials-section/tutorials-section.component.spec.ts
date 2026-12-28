@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -416,6 +417,82 @@ describe('TutorialsSectionComponent', () => {
         expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
       });
     }
+    describe('with filters in the address', () => {
+      const address = () => TestBed.inject(Router).url;
+      const article = (id: string) => link(id, { type: 'article', language: 'en' });
+
+      async function showAt(url: string, links: TutorialLink[]) {
+        await TestBed.inject(Router).navigateByUrl(url);
+        await showAs('member', links);
+      }
+
+      async function add(links: TutorialLink[]) {
+        await openForm();
+        api.answerLinks(links);
+        api.answerAdd({ outcome: 'added', id: 'new' });
+        await send();
+        await settle();
+      }
+
+      it('clears the filters that would hide the new link, keeps the history state and focuses its title', async () => {
+        await showAt('/?type=video', [link('old')]);
+        spyOn(TestBed.inject(Location), 'getState').and.returnValue({ fromCatalogue: true });
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.callThrough();
+
+        await add([article('new'), link('old')]);
+
+        expect(address()).toBe('/');
+        expect(titles()).toEqual(['Link new', 'Link old']);
+        expect(document.activeElement).toBe(title('Link new')!);
+        expect(status()).toBe('Link added.');
+        expect(navigate.calls.mostRecent().args[1]!.state).toEqual({ fromCatalogue: true });
+      });
+
+      it('leaves the filters that the new link matches', async () => {
+        await showAt('/?type=article&language=en', [article('old')]);
+
+        await add([article('new'), article('old')]);
+
+        expect(address()).toBe('/?type=article&language=en');
+        expect(document.activeElement).toBe(title('Link new')!);
+      });
+
+      it('clears them for an addition that arrives after the form was closed, and leaves the focus', async () => {
+        await showAt('/?type=video', [link('old')]);
+        await openForm();
+        const held = api.holdAdd();
+        await send();
+        form().open.set(false);
+        await settle();
+        api.answerLinks([article('new'), link('old')]);
+
+        held.answer({ outcome: 'added', id: 'new' });
+        await settle();
+
+        expect(address()).toBe('/');
+        expect(titles()).toEqual(['Link new', 'Link old']);
+        expect(document.activeElement).toBe(addButton()!);
+        expect(status()).toBe('Link added.');
+      });
+
+      for (const read of [true, false]) {
+        const which = read ? 'that the list has' : 'that has to be read first';
+        it(`clears them on "Show the link" for a hidden link ${which}`, async () => {
+          await showAt('/?language=en', read ? [article('other'), link('old')] : [article('other')]);
+          await openForm();
+          await sendAndAnswer(listed);
+          api.answerLinks([article('other'), link('old')]);
+
+          await press('Show the link');
+          await settle();
+
+          expect(address()).toBe('/');
+          expect(document.activeElement).toBe(title('Link old')!);
+          expect(api.reads.length).toBe(read ? 1 : 2);
+        });
+      }
+    });
+
   });
 
   describe('filters', () => {
@@ -585,6 +662,36 @@ describe('TutorialsSectionComponent', () => {
       expect(titles()).toEqual(ALL);
       expect(document.activeElement).toBe(heading());
     });
+
+    it('shows the filters and the rows of the address when the page opens', async () => {
+      await showAt('/?type=wiki&language=de');
+
+      expect(pressed()).toEqual(['Wiki', 'German']);
+      expect(titles()).toEqual(['Link wiki-de']);
+      expect(count()).toBe('1 of 3 links');
+    });
+
+    const histories: [string, object | null, boolean][] = [
+      ['opened from a tile', { fromCatalogue: true, navigationId: 2 }, true],
+      ['opened otherwise', { navigationId: 1 }, false],
+      ['without a history state', null, false],
+    ];
+
+    for (const [how, state, passed] of histories) {
+      it(`passes on the history state of a page ${how} with every filter change`, async () => {
+        await showAt('/?type=video');
+        spyOn(TestBed.inject(Location), 'getState').and.returnValue(state);
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.callThrough();
+
+        await press(button('German')!);
+        await press(clearButtons()[0]!);
+
+        expect(navigate.calls.allArgs().map(([, extras]) => extras!.state)).toEqual([
+          { fromCatalogue: passed },
+          { fromCatalogue: passed },
+        ]);
+      });
+    }
 
     it('has no filters while the links are loading', () => {
       api.holdLinks();
