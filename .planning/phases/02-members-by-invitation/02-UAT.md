@@ -3,7 +3,7 @@ status: testing
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:03:20Z
+updated: 2026-12-28T09:08:36Z
 ---
 
 ## Current Test
@@ -38,7 +38,8 @@ result: [pending]
 
 ### 6. Invite dialog with a long address at 320px
 expected: Signed in as demo-admin at 320px width, create an invite under 'Members' for demo-wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww@example.com (60 characters). Remove that invite afterwards. The title wraps, the dialog stays within the window and scrolls inside, both buttons can be reached
-result: [pending]
+result: skipped
+reason: "Accepted by the user on 2026-12-28 on the strength of the automated measurement in headless Chrome (02-VERIFICATION.md, truth 19)"
 
 ### 7. Member rows and suspending with the keyboard
 expected: As demo-admin at 320px width look at the member rows (to see the longest values, give demo-member the pseudonym demo-member-wwwwwwwwwwww on its account page, and change it back afterwards) and at the suspend dialog of demo-member while typing a reason of 200 characters. Suspend and reinstate demo-member with the keyboard only. Keep demo-member signed in in a private window and reload there after each step. Everything wraps inside its box, nothing scrolls sideways, and the focus is always visible and never lost. The suspended member still sees the games, and the notice with the reason comes and goes
@@ -49,8 +50,8 @@ result: [pending]
 total: 7
 passed: 0
 issues: 0
-pending: 7
-skipped: 0
+pending: 6
+skipped: 1
 blocked: 0
 
 ## Gaps
