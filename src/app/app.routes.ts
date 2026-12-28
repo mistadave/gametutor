@@ -7,6 +7,11 @@ export const routes: Routes = [
   // No title here: the page sets it itself.
   { path: 'join', loadComponent: () => import('./account').then((m) => m.JoinPageComponent) },
   {
+    path: 'new-password',
+    title: 'Set a new password',
+    loadComponent: () => import('./account').then((m) => m.NewPasswordPageComponent),
+  },
+  {
     path: 'account',
     loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
     data: { access: 'signedIn' },

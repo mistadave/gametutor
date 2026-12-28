@@ -7,7 +7,13 @@ import { InputFieldComponent } from '@shared/ui/input-field/input-field.componen
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { AccountError, AccountProblem } from '../../data/account-error';
 import { AccountApi } from '../../data/account.api';
-import { normalisePseudonym, passwordProblem, PSEUDONYM_LETTERS, pseudonymProblem } from '../../model/credentials';
+import {
+  normalisePseudonym,
+  PASSWORD_REFUSALS,
+  passwordProblem,
+  PSEUDONYM_LETTERS,
+  pseudonymProblem,
+} from '../../model/credentials';
 
 interface JoinData {
   pseudonym: string;
@@ -19,9 +25,9 @@ interface JoinData {
 const FIELD_PROBLEMS: Partial<Record<AccountProblem, [keyof JoinData, string]>> = {
   nameTaken: ['pseudonym', 'That pseudonym is taken or too close to another one. Choose a different one.'],
   nameInvalid: ['pseudonym', PSEUDONYM_LETTERS],
-  passwordShort: ['password', 'Use at least 10 characters.'],
-  passwordLong: ['password', 'Use at most 72 characters. Letters like ä or é count twice.'],
-  passwordWeak: ['password', 'This password is too easy to guess. Choose another one.'],
+  passwordShort: ['password', PASSWORD_REFUSALS.passwordShort],
+  passwordLong: ['password', PASSWORD_REFUSALS.passwordLong],
+  passwordWeak: ['password', PASSWORD_REFUSALS.passwordWeak],
 };
 
 const asError = (message: string | null) => (message ? { kind: 'rule', message } : undefined);

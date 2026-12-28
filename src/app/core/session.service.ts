@@ -28,6 +28,14 @@ export function readStoredSession(): string | null {
   }
 }
 
+function readPasswordPending(): string | null {
+  try {
+    return localStorage.getItem(PASSWORD_PENDING_KEY);
+  } catch {
+    return null;
+  }
+}
+
 /** Forget only the session that failed. Other tabs receive the native storage event. */
 export function forgetStoredSession(previous: string): void {
   try {
@@ -46,8 +54,12 @@ export class SessionService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly current = signal<SessionState>(readStoredSession() === null ? SIGNED_OUT : { status: 'unknown' });
   readonly state = this.current.asReadonly();
+  private readonly pendingFor = signal(readPasswordPending());
   /** True while the signed-in person used a recovery link and has not saved a password yet. Cosmetic only. */
-  readonly passwordPending = computed(() => false);
+  readonly passwordPending = computed(() => {
+    const { userId } = this.current();
+    return userId !== undefined && this.pendingFor() === userId;
+  });
 
   private revision = 0;
   private userId?: string;
@@ -65,9 +77,14 @@ export class SessionService {
     if (this.current().status === 'unknown') void this.refresh();
   }
 
-  markPasswordPending(): void {}
+  /** Holds the user id only, so that the mark means nothing to anybody else. */
+  markPasswordPending(): void {
+    if (this.userId !== undefined) this.storePasswordPending(this.userId);
+  }
 
-  clearPasswordPending(): void {}
+  clearPasswordPending(): void {
+    this.storePasswordPending(null);
+  }
 
   async refresh(): Promise<SessionState> {
     clearTimeout(this.authRefresh);
@@ -96,6 +113,7 @@ export class SessionService {
 
   async signOut(): Promise<void> {
     const previous = readStoredSession();
+    this.clearPasswordPending();
     this.markSignedOut();
     if (previous === null) return;
 
@@ -174,6 +192,16 @@ export class SessionService {
       void this.refresh();
     }
   };
+
+  private storePasswordPending(userId: string | null): void {
+    this.pendingFor.set(userId);
+    try {
+      if (userId === null) localStorage.removeItem(PASSWORD_PENDING_KEY);
+      else localStorage.setItem(PASSWORD_PENDING_KEY, userId);
+    } catch {
+      // Without storage the form is lost on a reload, nothing more.
+    }
+  }
 
   private markSignedOut(): void {
     this.revision++;
