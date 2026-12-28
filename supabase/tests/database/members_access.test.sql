@@ -3,7 +3,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(46);
+select plan(50);
 
 -- People: a1 is joining, a2 a member, a3 a member who gets suspended, a4 the admin, a5 has only been
 -- named admin and has not joined.
@@ -101,6 +101,10 @@ select throws_ok(
 select throws_ok(
   $$select public.set_admin('00000000-0000-0000-0000-0000000000a1')$$,
   '42501', null, 'a signed-in person cannot make themselves admin'
+);
+select throws_ok(
+  $$select public.account_role('zz-a4@example.com')$$,
+  '42501', null, 'a signed-in person cannot ask for the role of an address'
 );
 select throws_ok(
   $$insert into private.accounts (user_id, role) values ('00000000-0000-0000-0000-0000000000a1', 'admin')$$,
@@ -208,6 +212,19 @@ select results_eq(
 reset role;
 set local role service_role;
 select results_eq(
+  $$select public.account_role(email)
+    from unnest(array['zz-a5@example.com', 'ZZ-A2@example.com', 'zz-a4@example.com', 'zz-none@example.com'])
+      with ordinality t(email, n) order by n$$,
+  $$values ('member'), ('member'), ('admin'), (null)$$,
+  'account_role gives the role of an address, and nothing without an account'
+);
+reset role;
+select is_empty(
+  $$select 1 from private.accounts where user_id = '00000000-0000-0000-0000-0000000000a5'$$,
+  'asking for a role stores nothing'
+);
+set local role service_role;
+select results_eq(
   $$select public.set_admin('00000000-0000-0000-0000-0000000000a3')$$,
   array[true],
   'set_admin answers true for a joined account'
@@ -216,6 +233,12 @@ select results_eq(
   $$select public.set_admin('00000000-0000-0000-0000-0000000000a5')$$,
   array[false],
   'set_admin answers false for an account that has not joined'
+);
+
+select results_eq(
+  $$select public.account_role('zz-a5@example.com')$$,
+  array['admin'],
+  'account_role knows an admin who has not joined'
 );
 
 reset role;

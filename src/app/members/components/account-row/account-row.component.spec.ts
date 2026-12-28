@@ -53,6 +53,12 @@ describe('AccountRowComponent', () => {
     expect(actions()).toEqual(['New invite link for kim@example.com', 'Remove invite for kim@example.com']);
   });
 
+  it('marks an open invite that makes an admin', () => {
+    show({ ...invite(new Date(2026, 11, 28, 9, 0)), role: 'admin' });
+
+    expect(tags()).toEqual(['Admin', 'Invite open']);
+  });
+
   it('shows an active member with pseudonym, email and date of joining', () => {
     show(account({ joinedAt: new Date(2026, 11, 20, 9, 0) }));
 

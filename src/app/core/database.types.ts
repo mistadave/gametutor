@@ -57,7 +57,10 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "admin_list_accounts":
+            "account_role":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"admin_list_accounts":
 { Args: Record<PropertyKey, never>; Returns: {
               "email": string,"joined_at": string,"link_sent_at": string,"pseudonym": string,"role": string,"suspended_at": string,"suspension_reason": string,"user_id": string
             }[]

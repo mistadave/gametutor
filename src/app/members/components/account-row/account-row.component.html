@@ -5,12 +5,12 @@
   }
 </div>
 <div class="tags">
+  @if (account().role === 'admin') {
+    <app-tag>Admin</app-tag>
+  }
   @if (!joined()) {
     <app-tag>{{ expired() ? 'Invite expired' : 'Invite open' }}</app-tag>
   } @else {
-    @if (account().role === 'admin') {
-      <app-tag>Admin</app-tag>
-    }
     @if (own()) {
       <app-tag>You</app-tag>
     }

@@ -63,8 +63,12 @@ The link works once and for 24 hours. No email is sent. It opens the portal on p
 `ng serve` replace its beginning with `http://localhost:4200`.
 
 - **Forgotten password:** run the same command again. It prints a link that sets a new password.
-- **Mistyped address:** that made an admin invite for the wrong address. Run the command again with
-  the right one, join, then remove the wrong entry under "Members" → "Open invites".
+- **Mistyped address:** that made an admin invite for the wrong address, marked "Admin" under
+  "Members" → "Open invites". Run the command again with the right one, join, then remove the wrong
+  entry there.
+- **An existing member:** for an address whose account is not an admin, the command stops and changes
+  nothing. To make that person a second admin on purpose, add `--promote`:
+  `npm run admin -- friend@example.com --promote`. No command or screen takes the role away again.
 
 ## Tests
 
