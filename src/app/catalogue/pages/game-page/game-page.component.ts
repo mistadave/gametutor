@@ -19,11 +19,19 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { GameHeaderComponent } from '../../components/game-header/game-header.component';
 import { GameStore } from '../../data/game.store';
+import { TutorialsSectionComponent } from '../../../links';
 
 @Component({
   selector: 'app-game-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, GameHeaderComponent, IconComponent, RouterLink, StatusMessageComponent],
+  imports: [
+    ButtonComponent,
+    GameHeaderComponent,
+    IconComponent,
+    RouterLink,
+    StatusMessageComponent,
+    TutorialsSectionComponent,
+  ],
   templateUrl: './game-page.component.html',
   styleUrl: './game-page.component.scss',
 })

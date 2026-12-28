@@ -4,6 +4,10 @@ import { Title } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { SessionService } from '@core/session.service';
+import { FakeSessionService } from '@core/session.testing';
+
+import { LinksApi } from '../../../links';
 import { CATALOGUE_ROUTES } from '../..';
 import { GamesApi } from '../../data/games.api';
 import { EXAMPLE_GAMES, FakeGamesApi } from '../../data/games.testing';
@@ -21,13 +25,17 @@ const ELDEN_RING: Game = {
 
 describe('GamePageComponent', () => {
   let api: FakeGamesApi;
+  let gameLinks: jasmine.Spy;
 
   beforeEach(() => {
     api = new FakeGamesApi();
+    gameLinks = jasmine.createSpy('gameLinks').and.resolveTo([]);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'games', children: CATALOGUE_ROUTES }]),
         { provide: GamesApi, useValue: api },
+        { provide: LinksApi, useValue: { gameLinks } },
+        { provide: SessionService, useValue: new FakeSessionService() },
       ],
     });
   });
@@ -81,6 +89,7 @@ describe('GamePageComponent', () => {
 
   it('shows the header of the game, then its tutorials', async () => {
     const harness = await open('/games/baldurs-gate-3');
+    await settle(harness);
     const headings = [...page(harness).querySelectorAll('h1, h2, h3')].map((h) => `${h.tagName} ${h.textContent}`);
 
     expect(headings).toEqual(["H1 Baldur's Gate 3", 'H2 Tutorials', 'H3 No tutorials yet']);
@@ -89,13 +98,22 @@ describe('GamePageComponent', () => {
 
   it('says plainly that there are no tutorials, and shows no invented links or numbers', async () => {
     const harness = await open('/games/baldurs-gate-3');
+    await settle(harness);
     const box = page(harness).querySelector('app-status-message');
 
     expect(box?.getAttribute('role')).toBe('status');
-    expect(box?.querySelector('p')?.textContent).toBe('Adding tutorial links is not available yet.');
+    expect(box?.querySelector('p')?.textContent).toBe('Nobody has added a link for this game yet.');
     // The Wikidata entry of the header is the only link on the page.
     expect(page(harness).querySelectorAll('a').length).toBe(1);
     expect(page(harness).querySelectorAll('section a, section button, section li').length).toBe(0);
+  });
+
+  it('reads the links of the new slug when another game opens', async () => {
+    const harness = await open('/games/celeste');
+    await harness.navigateByUrl('/games/baldurs-gate-3');
+    await settle(harness);
+
+    expect(gameLinks).toHaveBeenCalledWith('baldurs-gate-3', jasmine.any(AbortSignal));
   });
 
   it('opens from the list without asking for the games again', async () => {

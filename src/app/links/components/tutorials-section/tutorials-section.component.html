@@ -1,0 +1,29 @@
+<section aria-labelledby="tutorials-heading">
+  <h2 #heading id="tutorials-heading" tabindex="-1">Tutorials</h2>
+
+  @if (links.hasValue()) {
+    @if (visible().length > 0) {
+      <ul>
+        @for (link of visible(); track link.id) {
+          <li><app-link-row [link]="link" /></li>
+        }
+      </ul>
+    } @else {
+      <app-status-message
+        kind="empty"
+        heading="No tutorials yet"
+        text="Nobody has added a link for this game yet."
+        [headingLevel]="3"
+      />
+    }
+  } @else if (links.isLoading()) {
+    <app-status-message kind="loading" text="Loading links…" />
+  } @else {
+    <app-status-message
+      kind="error"
+      heading="Links can't be loaded"
+      [headingLevel]="3"
+      text="The server is not responding. It may be paused after a quiet period. Try again in a few minutes. If it still fails, tell the group's admin."
+    />
+  }
+</section>
