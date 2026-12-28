@@ -5,6 +5,10 @@ const PSEUDONYM = new RegExp(`^[${LETTERS}][${LETTERS}_-]*$`);
 export const PSEUDONYM_LETTERS =
   'Use only letters (also ä, ö, ü or é), digits, _ and -, starting with a letter or digit.';
 
+/** The database holds the number too, keep them together. */
+export const PSEUDONYM_LIMIT =
+  'You have used 10 pseudonyms, the most an account can have. You can switch back to one you had before.';
+
 /** Why a password is refused, by the page or by the server. */
 export const PASSWORD_REFUSALS = {
   passwordShort: 'Use at least 10 characters.',

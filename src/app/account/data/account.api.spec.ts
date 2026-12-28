@@ -104,6 +104,7 @@ describe('AccountApi', () => {
       ['42501', 'not_allowed', 403, 'notAllowed'],
       ['23505', 'pseudonym_taken', 409, 'nameTaken'],
       ['23514', 'profiles_pseudonym_check', 400, 'nameInvalid'],
+      ['23514', 'too_many_pseudonyms', 400, 'nameLimit'],
     ] as const) {
       it(`maps a ${code} response to ${expected}`, async () => {
         const { api } = setup({ changePseudonym: () => json({ code, message }, status) });

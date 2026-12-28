@@ -137,5 +137,6 @@ function joinRefusal(error: { code: string; message: string }, status: number): 
 function pseudonymRefusal(error: { code: string; message: string }): AccountProblem | undefined {
   if (error.code === '23505') return 'nameTaken';
   if (error.code === '23514' && error.message.includes('profiles_pseudonym_check')) return 'nameInvalid';
+  if (error.code === '23514' && error.message === 'too_many_pseudonyms') return 'nameLimit';
   return undefined;
 }

@@ -7,13 +7,20 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
-import { AccountError } from '../../data/account-error';
+import { AccountError, AccountProblem } from '../../data/account-error';
 import { AccountApi } from '../../data/account.api';
-import { normalisePseudonym, PSEUDONYM_LETTERS, pseudonymProblem } from '../../model/credentials';
+import { normalisePseudonym, PSEUDONYM_LETTERS, PSEUDONYM_LIMIT, pseudonymProblem } from '../../model/credentials';
 
 interface PseudonymDraft {
   pseudonym: string;
 }
+
+/** What the server can refuse about the pseudonym. */
+const REFUSALS: Partial<Record<AccountProblem, string>> = {
+  nameTaken: 'That pseudonym is taken or too close to another one. Choose a different one.',
+  nameInvalid: PSEUDONYM_LETTERS,
+  nameLimit: PSEUDONYM_LIMIT,
+};
 
 @Component({
   selector: 'app-account-page',
@@ -71,12 +78,10 @@ export class AccountPageComponent {
       await this.account.changePseudonym(pseudonym);
     } catch (error) {
       const problem = error instanceof AccountError ? error.problem : 'unreachable';
-      if (problem === 'nameTaken' || problem === 'nameInvalid') {
+      const message = REFUSALS[problem];
+      if (message) {
         if (this.draft().pseudonym !== pseudonym) return undefined;
         tree.pseudonym().focusBoundControl();
-        const message = problem === 'nameTaken'
-          ? 'That pseudonym is taken or too close to another one. Choose a different one.'
-          : PSEUDONYM_LETTERS;
         return { kind: 'server', message, fieldTree: tree.pseudonym };
       }
       if (problem === 'notAllowed') {

@@ -2,7 +2,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(46);
 
 -- Names that real accounts hold here must not decide these tests. The rollback brings them back.
 delete from private.pseudonym_claims;
@@ -37,6 +37,11 @@ select results_eq(
 );
 select lives_ok($$select public.change_pseudonym('  Vera  ')$$, 'accepted: spaces around the name');
 select results_eq($$select pseudonym from public.profiles$$, array['Vera'], 'they are removed');
+
+-- One account has few names, so the ones above make room.
+reset role;
+delete from private.pseudonym_claims where key <> private.pseudonym_key('Vera');
+set local role authenticated;
 
 -- Refused for their form
 
@@ -96,6 +101,33 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","r
 select throws_ok(
   $$select public.join_portal('Zoe-Lowe', 1)$$,
   '23505', null, 'the name stays taken after its account is deleted'
+);
+
+-- One account holds ten names at most
+
+reset role;
+insert into auth.users (instance_id, id, aud, role, email)
+values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b3',
+  'authenticated', 'authenticated', 'zz-b3@example.com');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b3","role":"authenticated"}';
+select lives_ok($$select public.join_portal('captain-a', 1)$$, 'a new member has one name');
+select lives_ok(
+  $$select public.change_pseudonym('captain-' || letter)
+    from unnest(array['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) letter$$,
+  'and takes nine more'
+);
+select throws_ok(
+  $$select public.change_pseudonym('captain-k')$$,
+  '23514', 'too_many_pseudonyms', 'an eleventh name is refused'
+);
+select results_eq($$select pseudonym from public.profiles$$, array['captain-j'], 'the pseudonym stays as it was');
+select lives_ok($$select public.change_pseudonym('Captain-A')$$, 'a name of their own can still be taken back');
+reset role;
+select results_eq(
+  $$select count(*)::int from private.pseudonym_claims where user_id = '00000000-0000-0000-0000-0000000000b3'$$,
+  array[10],
+  'ten names are held'
 );
 
 select * from finish();

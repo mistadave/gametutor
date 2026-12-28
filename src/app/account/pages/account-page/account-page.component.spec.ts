@@ -151,6 +151,20 @@ describe('AccountPageComponent', () => {
     expect(document.activeElement).toBe(page.pseudonym);
   });
 
+  it('says at the field that the account holds no more names', async () => {
+    account.fail('changePseudonym', 'nameLimit');
+    const page = await edit();
+    page.type('OneMore');
+    page.submit?.click();
+    await page.settle();
+    expect(page.pseudonym.value).toBe('OneMore');
+    expect(page.pseudonym.getAttribute('aria-invalid')).toBe('true');
+    expect(page.element.querySelector('app-input-field .error')?.textContent?.trim()).toBe(
+      'You have used 10 pseudonyms, the most an account can have. You can switch back to one you had before.',
+    );
+    expect(document.activeElement).toBe(page.pseudonym);
+  });
+
   it('allows retry after a connection failure without clearing the draft', async () => {
     account.fail('changePseudonym', 'unreachable');
     const page = await edit();
