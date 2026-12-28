@@ -1,0 +1,74 @@
+// Stands in for LinksApi in component tests. Import this from spec files of the links only.
+import { TutorialLink } from '../model/link';
+import { AddResult, LinksError, LinksProblem, NewLink } from './links.api';
+
+/** A visible link; `part` overrides what a test is about. */
+export function link(id: string, part: Partial<TutorialLink> = {}): TutorialLink {
+  return {
+    id,
+    url: `https://example.com/${id}`,
+    title: `Link ${id}`,
+    type: 'video',
+    language: 'de',
+    tags: [],
+    description: '',
+    pseudonym: 'Kim',
+    createdAt: new Date(2026, 0, 1),
+    upvotes: 0,
+    removedAt: null,
+    removalReason: null,
+    ...part,
+  };
+}
+
+export class FakeLinksApi {
+  /** The slug of every read, in order. */
+  readonly reads: string[] = [];
+  /** Every link sent to addLink, in order. */
+  readonly sent: NewLink[] = [];
+  private links: () => Promise<TutorialLink[]> = () => Promise.resolve([]);
+  private addition: () => Promise<AddResult> = () => Promise.resolve({ outcome: 'added', id: 'new' });
+
+  answerLinks(links: TutorialLink[]): void {
+    this.links = () => Promise.resolve(links);
+  }
+
+  failLinks(problem: LinksProblem = 'unreachable'): void {
+    this.links = () => Promise.reject(new LinksError(problem));
+  }
+
+  /** The next reads stay without an answer. */
+  holdLinks(): void {
+    this.links = () => new Promise<never>(() => undefined);
+  }
+
+  gameLinks(slug: string): Promise<TutorialLink[]> {
+    this.reads.push(slug);
+    return this.links();
+  }
+
+  answerAdd(result: AddResult): void {
+    this.addition = () => Promise.resolve(result);
+  }
+
+  failAdd(problem: LinksProblem): void {
+    this.addition = () => Promise.reject(new LinksError(problem));
+  }
+
+  /** The next additions wait until the test answers or fails them. */
+  holdAdd(): { answer: (result: AddResult) => void; fail: (problem: LinksProblem) => void } {
+    let answer!: (result: AddResult) => void;
+    let reject!: (error: LinksError) => void;
+    const held = new Promise<AddResult>((resolve, refuse) => {
+      answer = resolve;
+      reject = refuse;
+    });
+    this.addition = () => held;
+    return { answer, fail: (problem) => reject(new LinksError(problem)) };
+  }
+
+  addLink(link: NewLink): Promise<AddResult> {
+    this.sent.push(link);
+    return this.addition();
+  }
+}
