@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
 status: executing
-stopped_at: Completed 02-11-PLAN.md
-last_updated: "2026-12-28T07:43:48.464Z"
+stopped_at: Completed 02-12-PLAN.md
+last_updated: "2026-12-28T07:54:17.069Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: a09c9b58cd6073786fc40166a2932a8baaa04583
+state_head: d1d0257686b723186cd422cfb04d23899482c389
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 22
+  completed_plans: 23
   percent: 14
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 12 of 14 (plans 1 to 11 are complete)
+Plan: 13 of 14 (plans 1 to 12 are complete)
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 02 execution started
 
@@ -75,6 +75,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 02 P09 | 5 min | 2 tasks | 12 files |
 | Phase 02 P10 | 8 min | 2 tasks | 9 files |
 | Phase 02 P11 | 8 min | 2 tasks | 18 files |
+| Phase 02 P12 | 11 min | 2 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -119,6 +120,7 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-10: Link generation checks the caller through the admin list RPC before invoking privileged Auth operations.
 - [Phase 02]: A sign-out starts a link page over, so nobody stays on a form that can no longer save
 - [Phase 02]: Somebody who has not finished joining is sent from /new-password to /join
+- [Phase 02]: 02-12: app-dialog reports every close; a created link is held by one signal of the page and is gone once the dialog closes
 
 ### Roadmap Evolution
 
@@ -147,6 +149,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T07:43:48.348Z
-Stopped at: Completed 02-11-PLAN.md
+Last session: 2026-12-28T07:54:16.937Z
+Stopped at: Completed 02-12-PLAN.md
 Resume file: None

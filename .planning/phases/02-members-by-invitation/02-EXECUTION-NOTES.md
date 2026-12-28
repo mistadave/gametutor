@@ -1,7 +1,7 @@
 # Phase 2: execution notes
 
 ## Resume here
-- Plans 02-01 to 02-11 are done. Resume with 02-12, then continue in order in the main working copy.
+- Plans 02-01 to 02-12 are done. Resume with 02-13, then continue in order in the main working copy.
 - The test suites deferred in 02-09 and 02-10 were run and repaired on 2026-12-28 (see both summaries).
 - User's choices: one plan at a time, no parallel lanes; commit always, push only on request; local only; stop when the user says the allowance is nearly used up.
 - Before dispatching an executor: `gsd-tools query dispatch-isolation --raw --phase 02 --plan 02-NN --force-isolation none`.
@@ -94,6 +94,7 @@ Final report to the orchestrator: under 250 words. Commits, verify results, devi
 - 02-01 already added `--form-width` to tokens.scss; do not add it again.
 - 02-01 left open for 02-05/02-06: `verifyOtp` has no time limit yet; link-problem headings take no focus; a joined account opening /join is not sent to /games; if `my_account` fails after `verifyOtp` succeeded, the retry must continue with the existing session instead of showing "dead link".
 - The user runs the whole phase without stops: a tracer or feedback gate is reported, not waited for.
+- 02-12: only the build rejects some templates (NG8022: no `name` with `[formField]`), Karma passes them. `linkedSignal({ source })` keeps the last source while unread: not for links. Dialogs: global `.actions` row, `autofocus` for the first focus, `closed` fires on every close. The members page's `linkClosed` focuses the email field, right for invites only.
 </lessons_from_phase_2>
 - 02-02: wait about 1 s after creating a link before calling the public endpoints, or the rate limit answers before the email hook. pgTAP `name` columns need `collate "default"` for comparisons with text arrays.
 - Two lanes run at the same time: backend and scripts in the main working copy, interface in ../gametutor-ui. Commits of the other lane may appear in the log; leave them alone.
