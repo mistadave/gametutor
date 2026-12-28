@@ -61,6 +61,44 @@ describe('MyLinksPageComponent', () => {
     expect(element.textContent).not.toContain('3 links');
   });
 
+  it('names the game of each link, under h2', async () => {
+    api.answerOwn([ownLink('a'), ownLink('b', { game: { slug: 'hades', name: 'Hades' } })]);
+    create();
+    await loaded();
+
+    expect(element.querySelectorAll('li h2').length).toBe(2);
+    const games = [...element.querySelectorAll<HTMLAnchorElement>('li a[href^="/games/"]')];
+    expect(games.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Elden Ring', '/games/elden-ring'],
+      ['Hades', '/games/hades'],
+    ]);
+  });
+
+  const NOTHING_TO_CHANGE = "You can't edit or delete links while your account is suspended.";
+
+  it('tells a suspended member above the list why nothing can be changed', async () => {
+    session.set({ status: 'suspended' });
+    api.answerOwn([ownLink('a')]);
+    create();
+    await loaded();
+
+    const line = [...element.querySelectorAll('p')].find((p) => p.textContent!.trim() === NOTHING_TO_CHANGE)!;
+    expect(line).toBeDefined();
+    expect(line.compareDocumentPosition(element.querySelector('ul')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(titles()).toEqual(['Link a']);
+  });
+
+  for (const status of ['member', 'admin', 'detailsUnavailable'] as const) {
+    it(`has no line about a suspension for ${status}`, async () => {
+      session.set({ status });
+      api.answerOwn([ownLink('a')]);
+      create();
+      await loaded();
+
+      expect(element.textContent).not.toContain('suspended');
+    });
+  }
+
   it('says "Loading your links…" while the read has no answer', () => {
     api.holdOwn();
     create();

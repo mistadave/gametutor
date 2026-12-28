@@ -1,4 +1,6 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { ICONS } from '@shared/ui/icon/icons';
 import { LinkLanguage, TutorialLink } from '../../model/link';
@@ -25,9 +27,30 @@ const SAMPLE: TutorialLink = {
 /** One line in a wide row, more than three in a narrow one. */
 const SENTENCE = 'This guide shows every boss of the game in the order in which they are met.';
 
+/** What "My links" hands to a row of its own. */
+const OWN = { game: { slug: 'elden-ring', name: 'Elden Ring' }, headingLevel: 2 };
+
+const REMOVED = { removedAt: new Date(2026, 11, 29, 12, 0), removalReason: 'Off topic: it is about another game.' };
+
+/** A page that puts something of its own into the row. */
+@Component({
+  imports: [LinkRowComponent],
+  template: `<app-link-row [link]="link">
+    @if (filled) {
+      <p class="added">Of the page</p>
+    }
+  </app-link-row>`,
+})
+class PageStub {
+  readonly link = SAMPLE;
+  filled = true;
+}
+
 describe('LinkRowComponent', () => {
   let fixture: ComponentFixture<LinkRowComponent>;
   let element: HTMLElement;
+
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
   /** The row measures after the browser has laid it out, so two frames have to pass. */
   async function settle() {
@@ -37,11 +60,12 @@ describe('LinkRowComponent', () => {
     fixture.detectChanges();
   }
 
-  async function show(part: Partial<TutorialLink> = {}, width = 600) {
+  async function show(part: Partial<TutorialLink> = {}, width = 600, inputs: Record<string, unknown> = {}) {
     fixture = TestBed.createComponent(LinkRowComponent);
     element = fixture.nativeElement;
     element.style.width = `${width}px`;
     fixture.componentRef.setInput('link', { ...SAMPLE, ...part });
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     await settle();
   }
 
@@ -207,6 +231,81 @@ describe('LinkRowComponent', () => {
     expect(text('.description')).toBe(markup);
     expect(text('app-tag')).toBe(markup);
     expect(text('.byline')).toContain(`Added by ${markup} on`);
+    expect(element.querySelector('img')).toBeNull();
+  });
+
+  it('names the game of an own link above the meta line, under h2 and without a pseudonym', async () => {
+    await show({}, 600, OWN);
+    const heading = element.querySelector('h2')!;
+
+    expect(element.querySelector('h3')).toBeNull();
+    expect(plain(heading)).toBe('A guide (opens in new tab)');
+    expect(getComputedStyle(heading).fontSize).toBe('16px');
+    expect(getComputedStyle(heading).fontFamily).toContain('Atkinson');
+    fixture.componentInstance.focusTitle();
+    expect(document.activeElement).toBe(heading);
+
+    expect(text('.game')).toBe('Game: Elden Ring');
+    expect(element.querySelector('.game a')!.getAttribute('href')).toBe('/games/elden-ring');
+    expect(element.querySelector('.game')!.nextElementSibling).toBe(element.querySelector('.meta'));
+    expect(text('.byline')).toBe('Added on 28 Dec 2026 · 0 upvotes');
+  });
+
+  it('tells the author of a removed link that the admin removed it, when and why', async () => {
+    await show(REMOVED, 600, OWN);
+    const notice = element.querySelector('app-notice')!;
+
+    expect(text('.title app-tag')).toBe('Removed');
+    expect(plain(notice)).toBe('Removed by the admin on 29 Dec 2026. Reason: Off topic: it is about another game.');
+    expect(notice.classList).toContain('alert');
+    expect(element.querySelector('[role]:not(app-icon, app-icon *)')).toBeNull();
+  });
+
+  it('says "Removed on" for a removed link without a game, with the pseudonym in the byline', async () => {
+    await show(REMOVED);
+
+    expect(text('.title app-tag')).toBe('Removed');
+    expect(text('app-notice')).toBe('Removed on 29 Dec 2026. Reason: Off topic: it is about another game.');
+    expect(text('.byline')).toBe('Added by Kim on 28 Dec 2026 · 0 upvotes');
+  });
+
+  it('shows neither tag nor notice for a link that is not removed, and no game without one', async () => {
+    await show();
+
+    expect(element.querySelector('app-tag')).toBeNull();
+    expect(element.querySelector('app-notice')).toBeNull();
+    expect(element.querySelector('.game')).toBeNull();
+    expect(element.querySelector('h2')).toBeNull();
+    expect(element.querySelector('h3')).not.toBeNull();
+  });
+
+  for (const filled of [true, false]) {
+    it(`puts what the page adds below the byline, ${filled ? 'after a gap' : 'and leaves no gap without it'}`, () => {
+      const page = TestBed.createComponent(PageStub);
+      page.componentInstance.filled = filled;
+      page.detectChanges();
+      const host: HTMLElement = page.nativeElement;
+      document.body.appendChild(host);
+      const box = host.querySelector('app-link-row')!;
+      const byline = box.querySelector('.byline')!;
+      const style = getComputedStyle(box);
+      const below = parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+
+      if (filled) {
+        expect(byline.nextElementSibling?.textContent).toBe('Of the page');
+      } else {
+        expect(box.getBoundingClientRect().bottom - byline.getBoundingClientRect().bottom).toBeCloseTo(below, 0);
+      }
+      host.remove();
+    });
+  }
+
+  it('shows markup in the reason and in the name of the game as text', async () => {
+    const markup = '<img src=x>';
+    await show({ ...REMOVED, removalReason: markup }, 600, { ...OWN, game: { slug: 'x', name: markup } });
+
+    expect(text('app-notice')).toContain(`Reason: ${markup}`);
+    expect(text('.game a')).toBe(markup);
     expect(element.querySelector('img')).toBeNull();
   });
 });
