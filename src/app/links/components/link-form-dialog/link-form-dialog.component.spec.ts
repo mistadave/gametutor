@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { SessionService, SessionStatus } from '@core/session.service';
+import { FakeSessionService } from '@core/session.testing';
 import { LinksApi, NOT_ANSWERED } from '../../data/links.api';
 import { FakeLinksApi } from '../../data/links.testing';
 import { LinkFormDialogComponent } from './link-form-dialog.component';
@@ -12,12 +14,22 @@ describe('LinkFormDialogComponent', () => {
   let fixture: ComponentFixture<LinkFormDialogComponent>;
   let element: HTMLElement;
   let api: FakeLinksApi;
+  let session: FakeSessionService;
+  /** What the dialog reported, in order, and whether it was closed by then. */
+  let reports: string[];
   let added: { id: string }[];
   let closes: number;
 
   beforeEach(() => {
     api = new FakeLinksApi();
-    TestBed.configureTestingModule({ providers: [{ provide: LinksApi, useValue: api }] });
+    session = new FakeSessionService();
+    session.set({ status: 'member' });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LinksApi, useValue: api },
+        { provide: SessionService, useValue: session },
+      ],
+    });
     fixture = TestBed.createComponent(LinkFormDialogComponent);
     fixture.componentRef.setInput('slug', 'elden-ring');
     fixture.componentRef.setInput('gameName', 'Elden Ring');
@@ -25,8 +37,15 @@ describe('LinkFormDialogComponent', () => {
     document.body.appendChild(element);
     added = [];
     closes = 0;
+    reports = [];
+    const report = (name: string) => reports.push(`${name}${dialog().open ? ' while open' : ''}`);
     fixture.componentInstance.added.subscribe((entry) => added.push(entry));
-    fixture.componentInstance.closed.subscribe(() => closes++);
+    fixture.componentInstance.closed.subscribe(() => {
+      closes++;
+      report('closed');
+    });
+    fixture.componentInstance.shown.subscribe((id) => report(`shown ${id}`));
+    fixture.componentInstance.rightGone.subscribe(() => report('rightGone'));
     fixture.detectChanges();
   });
 
@@ -294,12 +313,117 @@ describe('LinkFormDialogComponent', () => {
     expect(alert()).toBeUndefined();
   });
 
-  it('explains a removed address with one fixed sentence, without title or id', async () => {
-    await refused((held) => held.answer({ outcome: 'removed', id: 'link-secret' }));
+  it('explains a removed address with one fixed sentence and no button, as a member gets it', async () => {
+    await refused((held) => held.answer({ outcome: 'removed', id: null }));
 
     expect(errors()).toEqual({ Address: REMOVED });
-    expect(element.textContent).not.toContain('link-secret');
+    expect(button('Show the link')).toBeUndefined();
     expect(document.activeElement).toBe(address());
+  });
+
+  it('offers "Show the link" for a removed address with an id, as the admin gets it', async () => {
+    await refused((held) => held.answer({ outcome: 'removed', id: 'link-7' }));
+
+    expect(errors()).toEqual({ Address: REMOVED });
+    expect(element.textContent).not.toContain('link-7');
+    await press('Show the link');
+    expect(reports).toEqual(['closed', 'shown link-7']);
+  });
+
+  it('closes on "Show the link", then reports the listed link, and keeps the typed values', async () => {
+    await refused((held) => held.answer({ outcome: 'listed', id: 'link-1', title: 'Boss guide' }));
+    const show = button('Show the link');
+    expect(show.type).toBe('button');
+    expect(show.previousElementSibling).toBe(address().closest('app-input-field'));
+
+    await press('Show the link');
+
+    expect(dialog().open).toBeFalse();
+    expect(reports).toEqual(['closed', 'shown link-1']);
+    expect(api.sent.length).toBe(1);
+
+    await open();
+    expect(values()).toEqual(FILLED);
+  });
+
+  it('drops the error and the button as soon as the address is changed', async () => {
+    await refused((held) => held.answer({ outcome: 'listed', id: 'link-1', title: 'Boss guide' }));
+
+    await type(1, 'Another title');
+    expect(Object.keys(errors())).toEqual(['Address']);
+
+    await type(0, `${ADDRESS}-2`);
+
+    expect(errors()).toEqual({});
+    expect(button('Show the link')).toBeUndefined();
+  });
+
+  it('says nothing about an address that was changed while it was added', async () => {
+    const held = api.holdAdd();
+    await open();
+    await fill();
+    await press('Add link');
+    await type(0, `${ADDRESS}-2`);
+
+    held.answer({ outcome: 'listed', id: 'link-1', title: 'Boss guide' });
+    await settle();
+
+    expect(errors()).toEqual({});
+    expect(button('Show the link')).toBeUndefined();
+    expect(button('Add link').hasAttribute('aria-disabled')).toBeFalse();
+  });
+
+  /** The answer "not allowed", after which the check of the session finds this state. */
+  function sessionBecomes(status: SessionStatus) {
+    return spyOn(session, 'refresh').and.callFake(async () => {
+      session.set({ status });
+      return session.state();
+    });
+  }
+
+  for (const status of ['suspended', 'signedOut', 'detailsUnavailable'] as const) {
+    it(`closes and reports it when the right to add is gone, for the state ${status}`, async () => {
+      const refresh = sessionBecomes(status);
+      const held = api.holdAdd();
+      await open();
+      await fill();
+      await press('Add link');
+      expect(button('Adding…')).toBeTruthy();
+
+      held.fail('notAllowed');
+      await settle();
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(dialog().open).toBeFalse();
+      expect(reports).toEqual(['closed', 'rightGone']);
+      expect(values()).toEqual(FILLED);
+    });
+  }
+
+  it('reports the lost right also when the form was closed meanwhile', async () => {
+    sessionBecomes('suspended');
+    const held = api.holdAdd();
+    await open();
+    await fill();
+    await press('Add link');
+    await press('Close form');
+
+    held.fail('notAllowed');
+    await settle();
+
+    expect(reports).toEqual(['closed', 'rightGone']);
+  });
+
+  it('shows the notice for no answer when the person may still add links', async () => {
+    const refresh = sessionBecomes('member');
+    const consoleError = spyOn(console, 'error');
+    await refused((held) => held.fail('notAllowed'));
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(alert()).toBe(NOT_ANSWERED);
+    expect(errors()).toEqual({});
+    expect(reports).toEqual([]);
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it('shows markup in the title of the listed link as text', async () => {

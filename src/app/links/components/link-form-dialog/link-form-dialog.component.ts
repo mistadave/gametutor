@@ -54,6 +54,8 @@ export class LinkFormDialogComponent {
   /** The database has added the link, also if the dialog was closed meanwhile. */
   readonly added = output<{ id: string }>();
   readonly closed = output<void>();
+  readonly shown = output<string>();
+  readonly rightGone = output<void>();
 
   protected readonly types = LINK_TYPES;
   protected readonly languages = LINK_LANGUAGES;

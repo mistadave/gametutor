@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { SessionService, SessionStatus } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
-import { LinksApi, LinksError } from '../../data/links.api';
+import { AddResult, LinksApi, LinksError } from '../../data/links.api';
 import { FakeLinksApi, link } from '../../data/links.testing';
 import { TutorialLink } from '../../model/link';
 import { LinkFormDialogComponent } from '../link-form-dialog/link-form-dialog.component';
@@ -177,15 +177,33 @@ describe('TutorialsSectionComponent', () => {
       await settle();
     }
 
-    /** Fills the four fields and sends the form. */
+    const dialogButton = (name: string) =>
+      [...dialog().querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+    /** Address, title, type, language and tags, as they stand in the form. */
+    const fields = () => [...element.querySelectorAll<HTMLInputElement | HTMLSelectElement>('dialog input, dialog select')];
+    const FILLED = ['https://example.com/guide', 'Guide', 'video', 'en', ''];
+
+    async function press(name: string) {
+      dialogButton(name).click();
+      await settle();
+    }
+
+    /** Fills the four required fields and sends the form. */
     async function send() {
-      const fields = [...element.querySelectorAll<HTMLInputElement | HTMLSelectElement>('dialog input, dialog select')];
-      ['https://example.com/guide', 'Guide', 'video', 'en'].forEach((value, index) => {
-        fields[index]!.value = value;
-        fields[index]!.dispatchEvent(new Event('input'));
-        fields[index]!.dispatchEvent(new Event('change'));
+      fields().forEach((field, index) => {
+        field.value = FILLED[index]!;
+        field.dispatchEvent(new Event('input'));
+        field.dispatchEvent(new Event('change'));
       });
-      element.querySelector<HTMLButtonElement>('dialog button[type=submit]')!.click();
+      await press('Add link');
+    }
+
+    /** Sends the form and lets the answer arrive after "Adding…" stands on the page. */
+    async function sendAndAnswer(result: AddResult) {
+      const held = api.holdAdd();
+      await send();
+      expect(dialogButton('Adding…')).toBeTruthy();
+      held.answer(result);
       await settle();
     }
 
@@ -292,7 +310,112 @@ describe('TutorialsSectionComponent', () => {
       expect(count()).toBe('2 links');
       expect(status()).toBe('Link added.');
       expect(document.activeElement).not.toBe(title('Link new')!);
+      expect(document.activeElement).toBe(addButton()!);
     });
+
+    const ways: [string, () => void][] = [
+      ['"Close form"', () => dialogButton('Close form').click()],
+      ['Escape', () => dialog().requestClose()],
+    ];
+
+    for (const [name, close] of ways) {
+      it(`closes on ${name}, gives the focus back to "Add link" and keeps what was typed`, async () => {
+        await showAs('member');
+        await openForm();
+        expect(document.activeElement).toBe(fields()[0]!);
+        fields()[0]!.value = 'https://example.com/half';
+        fields()[0]!.dispatchEvent(new Event('input'));
+
+        close();
+        await settle();
+
+        expect(dialog().open).toBeFalse();
+        expect(document.activeElement).toBe(addButton()!);
+
+        await openForm();
+        expect(fields()[0]!.value).toBe('https://example.com/half');
+      });
+    }
+
+    const listed: AddResult = { outcome: 'listed', id: 'old', title: 'Link old' };
+
+    it('leads to the listed link on "Show the link", without reading again', async () => {
+      await showAs('member', [link('other'), link('old')]);
+      await openForm();
+      await sendAndAnswer(listed);
+
+      await press('Show the link');
+
+      expect(dialog().open).toBeFalse();
+      expect(document.activeElement).toBe(title('Link old')!);
+      expect(api.reads).toEqual(['elden-ring']);
+      expect(status()).toBe('');
+      await openForm();
+      expect(fields().map((field) => field.value)).toEqual(FILLED);
+    });
+
+    it('reads the list again for a listed link that has no row yet, and then focuses it', async () => {
+      await showAs('member', [link('other')]);
+      await openForm();
+      await sendAndAnswer(listed);
+      let arrive!: (links: TutorialLink[]) => void;
+      spyOn(api, 'gameLinks').and.returnValue(new Promise((done) => (arrive = done)));
+
+      await press('Show the link');
+      expect(api.gameLinks).toHaveBeenCalledTimes(1);
+
+      arrive([link('other'), link('old')]);
+      await settle();
+
+      expect(document.activeElement).toBe(title('Link old')!);
+    });
+
+    it('focuses the heading when the listed link is gone after reading again', async () => {
+      await showAs('member', [link('other')]);
+      await openForm();
+      await sendAndAnswer(listed);
+
+      await press('Show the link');
+
+      expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
+      expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
+    });
+
+    it('focuses the heading when reading again for the listed link fails', async () => {
+      spyOn(console, 'error');
+      await showAs('member');
+      await openForm();
+      await sendAndAnswer(listed);
+      api.failLinks();
+
+      await press('Show the link');
+
+      expect(element.textContent).toContain("Links can't be loaded");
+      expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
+    });
+
+    for (const closedMeanwhile of [false, true]) {
+      const when = closedMeanwhile ? ', also after "Close form"' : '';
+      it(`closes the form and focuses the heading when the right to add is gone${when}`, async () => {
+        await showAs('member');
+        await openForm();
+        const held = api.holdAdd();
+        await send();
+        expect(dialogButton('Adding…')).toBeTruthy();
+        if (closedMeanwhile) await press('Close form');
+        spyOn(session, 'refresh').and.callFake(async () => {
+          session.set({ status: 'suspended' });
+          return session.state();
+        });
+
+        held.fail('notAllowed');
+        await settle();
+
+        expect(dialog().open).toBeFalse();
+        expect(addButton()).toBeUndefined();
+        expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
+      });
+    }
   });
 
   describe('for those who cannot add a link', () => {
