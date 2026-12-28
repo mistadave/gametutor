@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-06-PLAN.md
-last_updated: "2026-12-28T18:25:06.168Z"
+stopped_at: Completed 03-08-PLAN.md
+last_updated: "2026-12-28T18:37:57.962Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: aca387a8788cc7488a0404d700c0f73425770cf5
+state_head: "0bbb0fd542298ccbfab406fc06d8c8ee47e794db"
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 31
-  percent: 35
+  completed_plans: 32
+  percent: 36
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 7 of 14
+Plan: 8 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [████░░░░░░] 35%
+Progress: [████░░░░░░] 36%
 
 ## Performance Metrics
 
@@ -85,6 +85,7 @@ Progress: [████░░░░░░] 35%
 | Phase 03 P04 | 8 min | 2 tasks | 13 files |
 | Phase 03 P05 | 11min | 2 tasks | 14 files |
 | Phase 03 P06 | 9min | 2 tasks | 14 files |
+| Phase 03 P08 | 10 min | 2 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -146,6 +147,8 @@ Recent decisions affecting current work:
 - [Phase 03]: A fetched YouTube title that was not edited is emptied as soon as the address means another video or playlist
 - [Phase 03]: A title the member typed empties the YouTube line, also when YouTube gave no title
 - [Phase 03]: The limit of 5 tags counts the tags up to the last comma, so the fifth one can still be completed
+- [Phase 03]: my_links has no filter on the status of the game: an author sees every own link
+- [Phase 03]: My links asks for the session again when the database refuses the read, as the member page does
 
 ### Roadmap Evolution
 
@@ -174,6 +177,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T18:25:05.888Z
-Stopped at: Completed 03-06-PLAN.md
+Last session: 2026-12-28T18:37:57.687Z
+Stopped at: Completed 03-08-PLAN.md
 Resume file: None
