@@ -1,43 +1,43 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 02
-current_phase_name: Members by Invitation
-status: verifying
-stopped_at: Completed 02-14-PLAN.md
-last_updated: "2026-12-28T08:24:58.555Z"
-last_activity: 2026-12-27
-last_activity_desc: Phase 02 execution started
-state_head: 7c1a5b1b180e074c6b9c0faabdfa847926b9a321
+current_phase: 3
+current_phase_name: Tutorial Links
+status: planning
+stopped_at: Phase 02 complete, ready to plan Phase 3
+last_updated: "2026-12-28T09:38:58.856Z"
+last_activity: 2026-12-28
+last_activity_desc: Phase 02 complete, transitioned to Phase 3
+state_head: a7e35d3c5cebab0deddf3e173a056397ad2245f4
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 26
   completed_plans: 25
-  percent: 14
+  percent: 29
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-27)
+See: .planning/PROJECT.md (updated 2026-12-28)
 
 **Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
-**Current focus:** Phase 02 — Members by Invitation
+**Current focus:** Phase 3 — Tutorial Links
 
 ## Current Position
 
-Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 14 of 14 (all plans complete)
-Status: Phase complete — ready for verification
-Last activity: 2026-12-27 — Phase 02 execution started
+Phase: 3 — Tutorial Links
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-28 — Phase 02 complete, transitioned to Phase 3
 
-Progress: [█░░░░░░░░░] 14%
+Progress: [███░░░░░░░] 29%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 25
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -46,6 +46,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 11 | - | - |
+| 02 | 14 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -137,10 +138,10 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
 - [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
 - [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
 - [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
+- [Phase 7]: 07-01-PLAN.md was written before Phase 2 and must take over the README checklist "Settings of the hosted project" (email hook, password-guessing limits); backup and restore must reach the hosted database, and risk T-02-18 is judged again then
 - [Phase 7]: The user must create the Supabase project (region is hard to change later)
 - [Phase 5]: Which Wikidata entries may be proposed (DLC, editions, bundles) is undecided
 
@@ -155,5 +156,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-28T08:24:58.425Z
-Stopped at: Completed 02-14-PLAN.md
+Stopped at: Phase 02 complete, ready to plan Phase 3
 Resume file: None

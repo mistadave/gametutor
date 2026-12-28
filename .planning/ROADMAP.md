@@ -17,7 +17,7 @@ The app is modular in every phase. Phase 1 creates the shared UI components and 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design (completed 2026-12-27)
-- [ ] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym
+- [x] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym (completed 2026-12-28)
 - [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
 - [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
 - [ ] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides
@@ -73,7 +73,7 @@ Plans:
   3. Visitor can read the user guidelines and the privacy notice without an account, and a new member is asked to accept the guidelines before contributing
   4. Admin can see the member list and suspend or reinstate a member; a suspended member can still browse and sees that they cannot contribute
   5. Admin can restore a backup and find the games and member accounts as they were, with members able to sign in
-**Plans:** 14/14 plans executed
+**Plans:** 14/14 plans complete
 
 Plans:
 **Wave 1**
@@ -190,7 +190,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
-| 2. Members by Invitation | 14/14 | In Progress | - |
+| 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
 | 3. Tutorial Links | 0/TBD | Not started | - |
 | 4. Upvotes and Ranking | 0/TBD | Not started | - |
 | 5. Game Proposals | 0/TBD | Not started | - |
