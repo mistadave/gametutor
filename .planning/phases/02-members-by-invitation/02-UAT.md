@@ -3,15 +3,15 @@ status: testing
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:21:54Z
+updated: 2026-12-28T09:34:58Z
 ---
 
 ## Current Test
 
-number: 4
-name: Two tabs, long name and long reason
+number: 5
+name: Interrupted joining and forgotten password
 expected: |
-  Sign in at http://localhost:8080/sign-in as demo-admin@example.com (password from `npm run demo`; a new run sets a new one). Open http://localhost:8080/games in a second tab, press 'Sign out' there and look at the first tab. Sign in again, set the pseudonym on the account page to demo-admin-wwwwwwwwwwwww (24 characters) and look at the header at 320px and at 200% zoom; change it back to demo-admin afterwards. Under 'Members' reinstate demo-suspended, suspend it again with 200 letters without a space, and sign in as demo-suspended@example.com in a private window. `npm run demo` puts the reason back. Both tabs show the same. The header wraps into rows, nothing scrolls sideways, the wordmark stays visible, the reason breaks inside its box
+  In a second browser or browser profile (not a private window, its sign-in would be lost on closing) open the invite link that `npm run demo` printed (or 'New invite link' at demo-invited@example.com). Accept, reload, close the browser, open http://localhost:8080 again, choose 'Finish joining' and finish. Then as demo-admin create a recovery link for demo-member, open it in a private window, continue, reload, and set a new password. `npm run demo` resets that password. Each time the form is there again with the right email address, and at the end you are signed in. The old password is refused
 awaiting: user response
 
 ## Tests
@@ -30,7 +30,7 @@ result: pass
 
 ### 4. Two tabs, long name and long reason
 expected: Sign in at http://localhost:8080/sign-in as demo-admin@example.com (password from `npm run demo`; a new run sets a new one). Open http://localhost:8080/games in a second tab, press 'Sign out' there and look at the first tab. Sign in again, set the pseudonym on the account page to demo-admin-wwwwwwwwwwwww (24 characters) and look at the header at 320px and at 200% zoom; change it back to demo-admin afterwards. Under 'Members' reinstate demo-suspended, suspend it again with 200 letters without a space, and sign in as demo-suspended@example.com in a private window. `npm run demo` puts the reason back. Both tabs show the same. The header wraps into rows, nothing scrolls sideways, the wordmark stays visible, the reason breaks inside its box
-result: [pending]
+result: pass
 
 ### 5. Interrupted joining and forgotten password
 expected: In a second browser or browser profile (not a private window, its sign-in would be lost on closing) open the invite link that `npm run demo` printed (or 'New invite link' at demo-invited@example.com). Accept, reload, close the browser, open http://localhost:8080 again, choose 'Finish joining' and finish. Then as demo-admin create a recovery link for demo-member, open it in a private window, continue, reload, and set a new password. `npm run demo` resets that password. Each time the form is there again with the right email address, and at the end you are signed in. The old password is refused
@@ -48,9 +48,9 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 3
+passed: 4
 issues: 0
-pending: 3
+pending: 2
 skipped: 1
 blocked: 0
 
