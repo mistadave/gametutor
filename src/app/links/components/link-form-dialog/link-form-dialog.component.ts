@@ -21,10 +21,10 @@ import { InputFieldComponent } from '@shared/ui/input-field/input-field.componen
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { SelectFieldComponent } from '@shared/ui/select-field/select-field.component';
 import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
-import { AddResult, LinksApi, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { AddResult, LinksApi, LinksProblem, NOT_ANSWERED, problemOf } from '../../data/links.api';
 import { YoutubeApi } from '../../data/youtube.api';
 import { addressProblem, NOT_A_WEB_ADDRESS } from '../../model/address';
-import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType } from '../../model/link';
+import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType, OwnLink } from '../../model/link';
 import { MAX_TAG_LENGTH, MAX_TAGS, parseTags, suggestTags, takeTag } from '../../model/tags';
 import { youtubeAddress } from '../../model/youtube';
 
@@ -75,6 +75,9 @@ export class LinkFormDialogComponent {
   private readonly session = inject(SessionService);
   private readonly youtube = inject(YoutubeApi);
 
+  readonly link = input<OwnLink | null>(null);
+  readonly saved = output<void>();
+  readonly refused = output<LinksProblem>();
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
   readonly open = model(false);

@@ -1,6 +1,6 @@
 // Stands in for LinksApi in component tests. Import this from spec files of the links only.
 import { OwnLink, TutorialLink } from '../model/link';
-import { AddResult, LinksError, LinksProblem, NewLink } from './links.api';
+import { AddResult, LinkChange, LinksError, LinksProblem, NewLink } from './links.api';
 
 /** A visible link; `part` overrides what a test is about. */
 export function link(id: string, part: Partial<TutorialLink> = {}): TutorialLink {
@@ -122,5 +122,34 @@ export class FakeLinksApi {
   addLink(link: NewLink): Promise<AddResult> {
     this.sent.push(link);
     return this.addition();
+  }
+
+  /** Every change sent to updateLink, in order. */
+  readonly changes: LinkChange[] = [];
+  private change: () => Promise<void> = () => Promise.resolve();
+
+  failChange(problem: LinksProblem): void {
+    this.change = () => Promise.reject(new LinksError(problem));
+  }
+
+  answerChange(): void {
+    this.change = () => Promise.resolve();
+  }
+
+  /** The next changes wait until the test answers or fails them. */
+  holdChange(): { answer: () => void; fail: (problem: LinksProblem) => void } {
+    let answer!: () => void;
+    let reject!: (error: LinksError) => void;
+    const held = new Promise<void>((resolve, refuse) => {
+      answer = resolve;
+      reject = refuse;
+    });
+    this.change = () => held;
+    return { answer, fail: (problem) => reject(new LinksError(problem)) };
+  }
+
+  updateLink(link: LinkChange): Promise<void> {
+    this.changes.push(link);
+    return this.change();
   }
 }

@@ -5,6 +5,7 @@ import { SessionService } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
 import { LinksApi } from '../../data/links.api';
 import { FakeLinksApi, ownLink } from '../../data/links.testing';
+import { OwnLink } from '../../model/link';
 import { MyLinksPageComponent } from './my-links-page.component';
 
 describe('MyLinksPageComponent', () => {
@@ -163,5 +164,181 @@ describe('MyLinksPageComponent', () => {
     create();
     expect(titles()).toEqual([]);
     expect(api.ownReads).toBe(2);
+  });
+
+  // Two rounds: a dialog closes only with the rendering after an answer.
+  async function settle() {
+    for (let round = 0; round < 2; round++) {
+      fixture.detectChanges();
+      await new Promise((done) => setTimeout(done, 20));
+      fixture.detectChanges();
+    }
+  }
+
+  const form = () => element.querySelector<HTMLDialogElement>('app-link-form-dialog dialog')!;
+  const rowButtons = () => [...element.querySelectorAll<HTMLButtonElement>('li .actions button')];
+  const rowButton = (name: string) => rowButtons().find((b) => b.textContent!.trim() === name)!;
+  const announced = () => element.querySelector('.announcement')!.textContent!.trim();
+  const notice = () => form().querySelector('[role="alert"]')?.textContent?.trim();
+
+  async function press(control: HTMLButtonElement) {
+    control.focus();
+    control.click();
+    await settle();
+  }
+
+  /** The list with the links "a" and "b", and the form for "b". */
+  async function editing() {
+    api.answerOwn([ownLink('a'), ownLink('b')]);
+    create();
+    await loaded();
+    await press(rowButton('Edit link: Link b'));
+  }
+
+  async function retitle(text: string) {
+    const field = form().querySelector('input')!;
+    field.value = text;
+    field.dispatchEvent(new Event('input'));
+    await settle();
+  }
+
+  for (const status of ['member', 'admin'] as const) {
+    it(`offers "Edit link" with the title in its name in every row that is not removed, for ${status}`, async () => {
+      session.set({ status });
+      api.answerOwn([ownLink('a'), ownLink('b', { removedAt: new Date(2026, 1, 1) }), ownLink('c')]);
+      create();
+      await loaded();
+
+      const names = rowButtons().map((b) => b.textContent!.trim()).filter((name) => name.startsWith('Edit'));
+      expect(names).toEqual(['Edit link: Link a', 'Edit link: Link c']);
+    });
+  }
+
+  for (const status of ['suspended', 'detailsUnavailable'] as const) {
+    it(`offers no action for ${status}`, async () => {
+      session.set({ status });
+      api.answerOwn([ownLink('a')]);
+      create();
+      await loaded();
+
+      expect(rowButtons()).toEqual([]);
+    });
+  }
+
+  it('shows the new values in the same place after saving, says so and returns to "Edit link"', async () => {
+    await editing();
+    expect(form().open).toBeTrue();
+    expect(form().querySelector('input')!.value).toBe('Link b');
+    await retitle('Better');
+    const held = api.holdChange();
+    await press(button('Save changes'));
+    expect(button('Saving…')).toBeTruthy();
+    expect(titles()).toEqual(['Link a', 'Link b']);
+    expect(api.ownReads).toBe(1);
+
+    api.answerOwn([ownLink('a'), ownLink('b', { title: 'Better' })]);
+    held.answer();
+    await settle();
+
+    expect(form().open).toBeFalse();
+    expect(titles()).toEqual(['Link a', 'Better']);
+    expect(announced()).toBe('Changes saved.');
+    expect(element.querySelector('.announcement')!.getAttribute('role')).toBe('status');
+    expect(document.activeElement).toBe(rowButton('Edit link: Better'));
+  });
+
+  for (const [how, discard] of [
+    ['"Discard changes"', () => press(button('Discard changes'))],
+    ['Escape', async () => { form().close(); await settle(); }],
+  ] as const) {
+    it(`changes nothing with ${how} and returns to "Edit link"`, async () => {
+      await editing();
+      await retitle('Not saved');
+      await discard();
+
+      expect(form().open).toBeFalse();
+      expect(api.changes).toEqual([]);
+      expect(announced()).toBe('');
+      expect(document.activeElement).toBe(rowButton('Edit link: Link b'));
+    });
+  }
+
+  for (const [problem, after] of [
+    ['linkRemoved', [ownLink('a'), ownLink('b', { removedAt: new Date(2026, 1, 1) })]],
+    ['noSuchLink', [ownLink('a')]],
+  ] as const) {
+    for (const reload of ['answered', 'still running'] as const) {
+      it(`reads the list again for ${problem} and leaves the focus on the heading, the reload ${reload}`, async () => {
+        await editing();
+        if (reload === 'answered') api.answerOwn([...after]);
+        else api.holdOwn();
+        api.failChange(problem);
+        await press(button('Save changes'));
+
+        expect(api.ownReads).toBe(2);
+        expect(notice()).toContain("This link has been removed or deleted");
+        await press(button('Discard changes'));
+
+        expect(document.activeElement).toBe(heading());
+        if (reload === 'answered') expect(rowButton('Edit link: Link b')).toBeUndefined();
+      });
+    }
+  }
+
+  it('returns to "Edit link" of the next row after a link that was gone', async () => {
+    await editing();
+    api.failChange('noSuchLink');
+    await press(button('Save changes'));
+    await press(button('Discard changes'));
+    await press(rowButton('Edit link: Link a'));
+    await press(button('Discard changes'));
+
+    expect(document.activeElement).toBe(rowButton('Edit link: Link a'));
+  });
+
+  it('updates the list and says so for an answer that arrives after the form was closed', async () => {
+    await editing();
+    const held = api.holdChange();
+    await press(button('Save changes'));
+    await press(button('Discard changes'));
+    api.answerOwn([ownLink('a'), ownLink('b', { title: 'Better' })]);
+
+    held.answer();
+    await settle();
+
+    expect(titles()).toEqual(['Link a', 'Better']);
+    expect(announced()).toBe('Changes saved.');
+    expect(document.activeElement).toBe(rowButton('Edit link: Better'));
+  });
+
+  it('reads once more after a read that was running when a change was saved', async () => {
+    await editing();
+    let answer!: (links: OwnLink[]) => void;
+    const reads = spyOn(api, 'myLinks').and.returnValue(new Promise((done) => (answer = done)));
+    await press(button('Save changes'));
+    await press(rowButton('Edit link: Link a'));
+    await press(button('Save changes'));
+    expect(reads).toHaveBeenCalledTimes(1);
+
+    reads.and.resolveTo([ownLink('a', { title: 'Better' })]);
+    answer([ownLink('a'), ownLink('b')]);
+    await settle();
+
+    expect(reads).toHaveBeenCalledTimes(2);
+    expect(titles()).toEqual(['Better']);
+  });
+
+  it('closes the form and goes to the heading when the right is gone', async () => {
+    await editing();
+    spyOn(session, 'refresh').and.callFake(async () => {
+      session.set({ status: 'suspended' });
+      return session.state();
+    });
+    api.failChange('notAllowed');
+    await press(button('Save changes'));
+
+    expect(form().open).toBeFalse();
+    expect(rowButtons()).toEqual([]);
+    expect(document.activeElement).toBe(heading());
   });
 });

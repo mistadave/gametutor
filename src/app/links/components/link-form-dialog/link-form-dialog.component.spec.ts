@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SessionService, SessionStatus } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
 import { LinksApi, NOT_ANSWERED } from '../../data/links.api';
-import { FakeLinksApi } from '../../data/links.testing';
+import { FakeLinksApi, ownLink } from '../../data/links.testing';
 import { YoutubeApi } from '../../data/youtube.api';
 import { LinkFormDialogComponent } from './link-form-dialog.component';
 
@@ -782,6 +782,261 @@ describe('LinkFormDialogComponent', () => {
 
       await type(2, 'map, boss, x');
       expect(told().textContent!.trim()).toBe('');
+    });
+  });
+
+  describe('editing a link', () => {
+    const OWN = ownLink('link-1', {
+      url: ADDRESS,
+      title: 'All bosses',
+      type: 'wiki',
+      language: 'fr',
+      tags: ['boss', 'boss fight'],
+      description: 'All of them.\nIn order.',
+    });
+    const OTHER = ownLink('link-2', { title: 'The map', type: 'tool', language: 'de' });
+    const SAVED = ['All bosses', 'boss, boss fight', 'wiki', 'fr', 'All of them.\nIn order.'];
+    const GONE = "This link has been removed or deleted, so it can't be changed.";
+
+    beforeEach(() => {
+      fixture.componentInstance.saved.subscribe(() => reports.push(`saved${dialog().open ? ' while open' : ''}`));
+      fixture.componentInstance.refused.subscribe((problem) => reports.push(`refused ${problem}`));
+      // As the page does it: the form has its link only while it is open.
+      fixture.componentInstance.closed.subscribe(() => fixture.componentRef.setInput('link', null));
+    });
+
+    async function edit(own = OWN) {
+      fixture.componentRef.setInput('link', own);
+      await open();
+    }
+
+    it('is titled "Edit link", with the saved values and the focus on "Title"', async () => {
+      await edit();
+
+      expect(element.querySelector('h2')!.textContent!.trim()).toBe('Edit link');
+      expect(values()).toEqual(SAVED);
+      expect(document.activeElement).toBe(inputs()[0]!);
+      expect([...element.querySelectorAll('label')].map((l) => l.textContent!.trim())).toEqual([
+        'Title', 'Type', 'Language', 'Tags (optional)', 'Description (optional)',
+      ]);
+      expect(button('Save changes').type).toBe('submit');
+      expect(button('Discard changes').type).toBe('button');
+      expect(button('Add link')).toBeUndefined();
+      expect(button('Close form')).toBeUndefined();
+    });
+
+    it('shows the address as text that wraps and says that it cannot be changed', async () => {
+      const long = `https://example.com/${'a'.repeat(300)}`;
+      await edit(ownLink('link-3', { url: long }));
+
+      const shown = [...element.querySelectorAll('p')].find((p) => p.textContent!.trim() === long)!;
+      expect(getComputedStyle(shown).overflowWrap).toBe('anywhere');
+      expect(dialog().scrollWidth).toBe(dialog().clientWidth);
+      expect(shown.previousElementSibling!.textContent!.trim()).toBe('Address');
+      expect(shown.nextElementSibling!.textContent!.trim()).toBe(
+        "The address can't be changed. To change it, delete the link and add it again.",
+      );
+      expect(element.querySelector('input[type=url]')).toBeNull();
+    });
+
+    for (const url of [VIDEO, PLAYLIST]) {
+      it(`asks YouTube nothing for ${url}`, async () => {
+        jasmine.clock().install();
+        try {
+          fixture.componentRef.setInput('link', ownLink('link-3', { url }));
+          fixture.componentInstance.open.set(true);
+          fixture.detectChanges();
+          jasmine.clock().tick(1_000);
+          fixture.detectChanges();
+
+          expect(youtube.asked).toEqual([]);
+          expect(element.querySelector('.title-line')!.textContent!.trim()).toBe('');
+        } finally {
+          jasmine.clock().uninstall();
+        }
+      });
+    }
+
+    it('sends the five values cleaned, and no address', async () => {
+      await edit();
+      await type(0, 'All bosses, in order');
+      await type(1, ' Boss,  MAP ,');
+      await write('  New.  ');
+      await choose(0, 'video');
+      await choose(1, 'en');
+      await press('Save changes');
+
+      expect(api.changes).toEqual([
+        {
+          id: 'link-1',
+          title: 'All bosses, in order',
+          type: 'video',
+          language: 'en',
+          tags: ['boss', 'map'],
+          description: 'New.',
+        },
+      ]);
+      // toEqual takes an address of undefined for none, so the key is looked for as well.
+      expect('url' in api.changes[0]!).toBeFalse();
+      expect(api.sent).toEqual([]);
+    });
+
+    it('saves a link whatever its stored address looks like', async () => {
+      await edit(ownLink('link-3', { url: 'https://kim@example.com' }));
+      await press('Save changes');
+
+      expect(api.changes.map((change) => change.id)).toEqual(['link-3']);
+    });
+
+    it('keeps the rules of the fields', async () => {
+      await edit();
+      await type(0, '   ');
+      await press('Save changes');
+
+      expect(errors()).toEqual({ Title: 'Enter a title.' });
+      expect(api.changes).toEqual([]);
+    });
+
+    it('shows "Saving…", sends once, and closes after the server has saved', async () => {
+      const held = api.holdChange();
+      await edit();
+      await press('Save changes');
+
+      expect(button('Saving…').getAttribute('aria-disabled')).toBe('true');
+      await press('Saving…');
+      expect(api.changes.length).toBe(1);
+      expect(reports).toEqual([]);
+
+      held.answer();
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(reports).toEqual(['saved while open', 'closed']);
+    });
+
+    for (const [how, discard] of [
+      ['"Discard changes"', () => press('Discard changes')],
+      ['Escape', async () => { dialog().close(); await settle(); }],
+    ] as const) {
+      it(`discards with ${how}, and shows the saved values again, also after another link`, async () => {
+        await edit();
+        await type(0, 'Changed');
+        await choose(0, 'forum');
+        await discard();
+
+        expect(dialog().open).toBeFalse();
+        expect(api.changes).toEqual([]);
+        await edit();
+        expect(values()).toEqual(SAVED);
+        await discard();
+
+        await edit(OTHER);
+        expect(values()).toEqual(['The map', '', 'tool', 'de', '']);
+        await choose(1, 'it');
+        await discard();
+        await edit();
+        expect(values()).toEqual(SAVED);
+      });
+    }
+
+    it('takes over nothing typed into the add form', async () => {
+      await open();
+      await fill();
+      await press('Close form');
+      await edit();
+
+      expect(values()).toEqual(SAVED);
+    });
+
+    for (const problem of ['linkRemoved', 'noSuchLink'] as const) {
+      it(`says that the link cannot be changed any more for ${problem}`, async () => {
+        const held = api.holdChange();
+        await edit();
+        await press('Save changes');
+        expect(button('Saving…')).toBeTruthy();
+
+        held.fail(problem);
+        await settle();
+
+        expect(dialog().open).toBeTrue();
+        expect(alert()).toBe(GONE);
+        expect(element.querySelector('app-notice[role="alert"]')).not.toBeNull();
+        expect(values()).toEqual(SAVED);
+        expect(reports).toEqual([`refused ${problem}`]);
+      });
+    }
+
+    it('says that there was no answer, keeps the values, and a second try works', async () => {
+      const held = api.holdChange();
+      await edit();
+      await type(0, 'Changed');
+      await press('Save changes');
+
+      held.fail('unreachable');
+      await settle();
+
+      expect(alert()).toBe(NOT_ANSWERED);
+      expect(inputs()[0]!.value).toBe('Changed');
+      expect(button('Save changes').hasAttribute('aria-disabled')).toBeFalse();
+
+      api.answerChange();
+      await press('Save changes');
+
+      expect(dialog().open).toBeFalse();
+      expect(reports).toContain('saved while open');
+    });
+
+    it('reports a late answer, and leaves the form of another link as it is', async () => {
+      const held = api.holdChange();
+      await edit();
+      await press('Save changes');
+      await press('Discard changes');
+      await edit(OTHER);
+      expect(button('Save changes').hasAttribute('aria-disabled')).toBeFalse();
+
+      held.answer();
+      await settle();
+
+      expect(dialog().open).toBeTrue();
+      expect(inputs()[0]!.value).toBe('The map');
+      expect(reports).toEqual(['closed', 'saved while open']);
+    });
+
+    it('starts the next link without the notice of the last one', async () => {
+      api.failChange('unreachable');
+      await edit();
+      await press('Save changes');
+      await press('Discard changes');
+      await edit(OTHER);
+
+      expect(alert()).toBeUndefined();
+    });
+
+    for (const when of ['open', 'closed'] as const) {
+      it(`closes and reports it when the right is gone, with the form ${when}`, async () => {
+        sessionBecomes('suspended');
+        const held = api.holdChange();
+        await edit();
+        await press('Save changes');
+        if (when === 'closed') await press('Discard changes');
+
+        held.fail('notAllowed');
+        await settle();
+
+        expect(dialog().open).toBeFalse();
+        expect(reports.filter((report) => !report.startsWith('refused'))).toEqual(['closed', 'rightGone']);
+      });
+    }
+
+    it('shows the notice for no answer when the person may still change links', async () => {
+      const refresh = sessionBecomes('member');
+      api.failChange('notAllowed');
+      await edit();
+      await press('Save changes');
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(alert()).toBe(NOT_ANSWERED);
+      expect(dialog().open).toBeTrue();
     });
   });
 });
