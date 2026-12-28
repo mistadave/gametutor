@@ -198,14 +198,18 @@ describe('LinksApi', () => {
     });
   }
 
-  it('sends a removal with its reason', async () => {
+  it('sends a removal with its reason, and a restoration with the id alone', async () => {
     const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
+    const sent = () => {
+      const [input, init] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL, RequestInit];
+      return [new URL(String(input)).pathname, JSON.parse(String(init.body))];
+    };
 
     await api.removeLink('link-1', 'Off topic');
+    expect(sent()).toEqual(['/rest/v1/rpc/admin_remove_link', { p_id: 'link-1', p_reason: 'Off topic' }]);
 
-    const [input, init] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL, RequestInit];
-    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/admin_remove_link');
-    expect(JSON.parse(String(init.body))).toEqual({ p_id: 'link-1', p_reason: 'Off topic' });
+    await api.restoreLink('link-1');
+    expect(sent()).toEqual(['/rest/v1/rpc/admin_restore_link', { p_id: 'link-1' }]);
   });
 
   const moderation: [number, { code: string; message: string }, LinksProblem][] = [
@@ -214,10 +218,11 @@ describe('LinksApi', () => {
     [400, { code: 'P0001', message: 'no_such_link' }, 'noSuchLink'],
   ];
   for (const [status, error, expected] of moderation) {
-    it(`reports ${expected} when a removal is refused with ${error.message}`, async () => {
+    it(`reports ${expected} when a removal or a restoration is refused with ${error.message}`, async () => {
       const { api } = setup(() => json(error, status));
 
       await expectAsync(api.removeLink('link-1', 'Off topic')).toBeRejectedWith(problem(expected));
+      await expectAsync(api.restoreLink('link-1')).toBeRejectedWith(problem(expected));
     });
   }
 

@@ -681,6 +681,194 @@ describe('TutorialsSectionComponent', () => {
       expect(rowButtons('Remove link')).toEqual([]);
       expect(document.activeElement).toBe(heading());
     });
+
+    const title = (name: string) =>
+      [...element.querySelectorAll('li h3')].find((h) => h.textContent!.includes(name))!;
+    const FAILED = "That didn't work. The server is not responding. Check your connection and try again.";
+    /** The row of a removed link. */
+    const removedRow = (id: string) =>
+      [...removedSection()!.querySelectorAll('li')].find((li) => li.textContent!.includes(`Link ${id}`))!;
+    const rowAlert = (id: string) => removedRow(id).querySelector('[role="alert"]')?.textContent?.trim();
+
+    it('offers "Restore link" with the title in every removed row', async () => {
+      await showAs('admin', [link('a'), gone('x'), gone('y')]);
+
+      expect(rowButtons('Restore link').map((b) => b.textContent!.trim())).toEqual([
+        'Restore link: Link x',
+        'Restore link: Link y',
+      ]);
+      expect(rowButtons('Restore link')[0]!.querySelector('.visually-hidden')!.textContent).toBe(': Link x');
+    });
+
+    it('restores at once: the row is back by its date, announced and focused, and the empty section goes', async () => {
+      await showAs('admin', [link('new'), gone('x'), link('old')]);
+      const held = api.holdRestore();
+
+      await press(rowButton('Restore link', 'x'));
+
+      expect(element.querySelector('app-remove-link-dialog dialog[open]')).toBeNull();
+      const pending = rowButtons('Restoring…')[0]!;
+      expect(pending.getAttribute('aria-disabled')).toBe('true');
+      await press(pending);
+      expect(api.restorations).toEqual(['x']);
+      expect(listTitles()).toEqual(['Link new', 'Link old']);
+
+      held[0]!.answer();
+      await settle();
+
+      expect(listTitles()).toEqual(['Link new', 'Link x', 'Link old']);
+      expect(removedSection()).toBeNull();
+      expect(count()).toBe('3 links');
+      expect(status()).toBe('"Link x" restored.');
+      expect(document.activeElement).toBe(title('Link x'));
+      expect(element.textContent).not.toContain('Off topic');
+    });
+
+    it('clears the filters that would hide the restored link', async () => {
+      await TestBed.inject(Router).navigateByUrl('/?type=wiki');
+      await showAs('admin', [link('a', { type: 'wiki' }), gone('x')]);
+
+      await press(rowButton('Restore link', 'x'));
+      await settle();
+
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(listTitles()).toEqual(['Link a', 'Link x']);
+      expect(document.activeElement).toBe(title('Link x'));
+    });
+
+    it('keeps each result in its own row when two restorations wait at once', async () => {
+      await showAs('admin', [gone('x'), gone('y'), gone('z')]);
+      const held = api.holdRestore();
+
+      await press(rowButton('Restore link', 'x'));
+      await press(rowButton('Restore link', 'y'));
+
+      expect(rowButtons('Restoring…').map((b) => b.textContent!.trim())).toEqual([
+        'Restoring…: Link x',
+        'Restoring…: Link y',
+      ]);
+      expect(rowButton('Restore link', 'z').getAttribute('aria-disabled')).toBeNull();
+      held[1]!.fail('unreachable');
+      await settle();
+
+      expect(rowAlert('y')).toBe(FAILED);
+      expect(rowAlert('x')).toBeUndefined();
+      expect(rowButtons('Restoring…').map((b) => b.textContent!.trim())).toEqual(['Restoring…: Link x']);
+
+      held[0]!.answer();
+      await settle();
+
+      expect(listTitles()).toEqual(['Link x']);
+      expect(removedTitles()).toEqual(['Link y', 'Link z']);
+      expect(rowAlert('y')).toBe(FAILED);
+      expect(document.activeElement).toBe(title('Link x'));
+    });
+
+    it('shows a failure in the row, changes nothing and takes a second try', async () => {
+      await showAs('admin', [gone('x')]);
+      const held = api.holdRestore();
+      await press(rowButton('Restore link', 'x'));
+
+      held[0]!.fail('unreachable');
+      await settle();
+
+      expect(rowAlert('x')).toBe(FAILED);
+      expect(removedTitles()).toEqual(['Link x']);
+      expect(listTitles()).toEqual([]);
+      expect(status()).toBe('');
+
+      api.answerRestore();
+      await press(rowButton('Restore link', 'x'));
+
+      expect(listTitles()).toEqual(['Link x']);
+      expect(removedSection()).toBeNull();
+    });
+
+    it('reads the list again and focuses the heading when the link is no longer removed', async () => {
+      await showAs('admin', [gone('x')]);
+      const held = api.holdRestore();
+      await press(rowButton('Restore link', 'x'));
+      api.answerLinks([link('x')]);
+
+      held[0]!.fail('noSuchLink');
+      await settle();
+
+      expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
+      expect(listTitles()).toEqual(['Link x']);
+      expect(removedSection()).toBeNull();
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('drops the removed links of somebody whom the database no longer takes for the admin', async () => {
+      await showAs('admin', [gone('x')]);
+      const held = api.holdRestore();
+      await press(rowButton('Restore link', 'x'));
+      spyOn(session, 'refresh').and.callFake(async () => {
+        session.set({ status: 'member' });
+        return session.state();
+      });
+
+      held[0]!.fail('notAllowed');
+      await settle();
+
+      expect(session.refresh).toHaveBeenCalledTimes(1);
+      expect(removedSection()).toBeNull();
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('drops title and reason of every removed link at once when the admin signs out, before any request', async () => {
+      await showAs('admin', [link('a'), link('b')]);
+      await press(rowButton('Remove link', 'a'));
+      api.answerLinks([gone('a'), link('b')]);
+      await giveReason();
+      expect(status()).toBe('"Link a" removed.');
+
+      session.set({ status: 'signedOut' });
+      fixture.detectChanges();
+
+      expect(removedSection()).toBeNull();
+      expect(element.textContent).not.toContain('Link a');
+      expect(element.textContent).not.toContain('Off topic');
+      expect(api.reads.length).toBe(2);
+    });
+
+    it('reads the links once more, without the loading box, when the state becomes admin', async () => {
+      await showAs('unknown', [link('a')]);
+      let arrive!: (links: TutorialLink[]) => void;
+      spyOn(api, 'gameLinks').and.returnValue(new Promise((done) => (arrive = done)));
+
+      session.set({ status: 'admin' });
+      await settle();
+
+      expect(api.gameLinks).toHaveBeenCalledTimes(1);
+      expect(element.textContent).not.toContain('Loading links…');
+      expect(listTitles()).toEqual(['Link a']);
+
+      arrive([link('a'), gone('x')]);
+      await settle();
+
+      expect(removedTitles()).toEqual(['Link x']);
+    });
+
+    for (const read of [true, false]) {
+      const which = read ? 'that the list has' : 'that has to be read first';
+      it(`leads the admin to a removed link ${which} on "Show the link", whatever the filters say`, async () => {
+        await TestBed.inject(Router).navigateByUrl('/?type=wiki');
+        await showAs('admin', read ? [gone('x')] : []);
+        api.answerLinks([gone('x')]);
+        const form: LinkFormDialogComponent = fixture.debugElement.query(
+          By.directive(LinkFormDialogComponent),
+        ).componentInstance;
+
+        // What the form reports after it has closed.
+        form.shown.emit('x');
+        await settle();
+
+        expect(document.activeElement).toBe(title('Link x'));
+        expect(TestBed.inject(Router).url).toBe('/?type=wiki');
+        expect(api.reads.length).toBe(read ? 1 : 2);
+      });
+    }
   });
 
   describe('filters', () => {

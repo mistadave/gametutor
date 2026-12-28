@@ -206,4 +206,27 @@ export class FakeLinksApi {
     this.removals.push([id, reason]);
     return this.removal();
   }
+
+  /** The id of every link sent to restoreLink, in order. */
+  readonly restorations: string[] = [];
+  private restoration: () => Promise<void> = () => Promise.resolve();
+
+  answerRestore(): void {
+    this.restoration = () => Promise.resolve();
+  }
+
+  /** The next restorations wait. Each call adds its own entry to the returned list, to answer or fail it. */
+  holdRestore(): { answer: () => void; fail: (problem: LinksProblem) => void }[] {
+    const held: { answer: () => void; fail: (problem: LinksProblem) => void }[] = [];
+    this.restoration = () =>
+      new Promise<void>((resolve, reject) =>
+        held.push({ answer: resolve, fail: (problem) => reject(new LinksError(problem)) }),
+      );
+    return held;
+  }
+
+  restoreLink(id: string): Promise<void> {
+    this.restorations.push(id);
+    return this.restoration();
+  }
 }

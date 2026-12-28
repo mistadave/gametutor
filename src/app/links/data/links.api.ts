@@ -152,6 +152,8 @@ export class LinksApi {
     );
   }
 
+  async restoreLink(_id: string): Promise<void> {}
+
   /** One call of a database function, given up after ten seconds. */
   private async call<T>(
     request: (

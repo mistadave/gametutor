@@ -226,3 +226,82 @@ test('a filtered list keeps the way back to the search, and its address opens th
   assert.equal(await browser.js(pressed), 'Video,English', 'the filters of the address are not pressed');
   assert.ok(await browser.js(`!${listed(article.title)}`), 'the filter of the address does not filter');
 });
+
+test('the admin removes a link with a reason and restores it, and only its author reads the reason', async () => {
+  const member = await joinedMember();
+  const admin = await joinedMember({ admin: true });
+  const hex = randomBytes(6).toString('hex');
+  const title = `Bad ${hex}`;
+  const reason = `Off topic ${hex}`;
+  const { error } = await member.client.rpc('add_link', {
+    p_slug: 'elden-ring',
+    p_url: `https://example.com/${hex}/bad`,
+    p_title: title,
+    p_type: 'article',
+    p_language: 'en',
+  });
+  assert.equal(error, null);
+
+  const signIn = async ({ email, password }) => {
+    await browser.open('/sign-in');
+    await browser.type('Email', email);
+    await browser.type('Password', password);
+    await browser.js("document.querySelector('main button[type=submit]').click()");
+    await browser.waitForText('Search games');
+  };
+  const signOut = async () => {
+    await browser.click('Sign out');
+    await browser.waitForText('Sign in');
+  };
+  const page = () => browser.js(`document.querySelector('app-tutorials-section').textContent`);
+  /** Rows or the empty box: the list has been read, so nothing is missed in it for being too early. */
+  const openGame = async () => {
+    await browser.open('/games/elden-ring');
+    await waitFor(
+      `!!document.querySelector('app-tutorials-section app-link-row')
+        || !!document.querySelector('app-tutorials-section')?.textContent.includes('No tutorials yet')`,
+      'the list of the game',
+    );
+  };
+  const rowButton = (name) =>
+    `[...document.querySelectorAll('app-tutorials-section li button')]
+      .find((button) => button.textContent.trim() === ${JSON.stringify(`${name}: ${title}`)})`;
+  const removedSection = `document.querySelector('section[aria-labelledby="removed-heading"]')`;
+
+  await signIn(admin);
+  await openGame();
+  await waitFor(`!!${rowButton('Remove link')}`, 'the button "Remove link"');
+  await browser.js(`${rowButton('Remove link')}.click()`);
+  await browser.waitForText(`"${title}" disappears for visitors.`);
+  await browser.type('Reason', reason);
+  await browser.js("document.querySelector('app-remove-link-dialog button[type=submit]').click()");
+  await browser.waitForText(`"${title}" removed.`);
+  await waitFor(`${removedSection}?.textContent.includes('${reason}')`, 'the link under "Removed links"');
+  await waitFor(`document.activeElement === document.querySelector('#tutorials-heading')`, 'the focus on the heading');
+
+  // Signed out on the same page: the removed link goes with the admin.
+  await signOut();
+  assert.ok(!(await page()).includes(hex), 'the removed link stayed on the page after signing out');
+  await openGame();
+  assert.ok(!(await page()).includes(hex), 'a visitor sees the removed link');
+
+  await signIn(member);
+  await browser.click('My links');
+  await browser.waitForText(`Reason: ${reason}`);
+  await signOut();
+
+  await signIn(admin);
+  await openGame();
+  await waitFor(`!!${rowButton('Restore link')}`, 'the button "Restore link"');
+  await browser.js(`${rowButton('Restore link')}.click()`);
+  await browser.waitForText(`"${title}" restored.`);
+  await waitFor(
+    `document.activeElement.tagName === 'H3' && document.activeElement.textContent.includes('${title}')`,
+    'the focus on the restored title',
+  );
+  assert.ok(await browser.js(`!${removedSection}?.textContent.includes('${hex}')`), 'the link is still listed as removed');
+  await signOut();
+  await openGame();
+  assert.ok((await page()).includes(title), 'a visitor does not see the restored link');
+  assert.ok(!(await page()).includes(reason), 'a visitor reads the reason of the removal');
+});
