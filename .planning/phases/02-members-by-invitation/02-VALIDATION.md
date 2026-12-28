@@ -1,7 +1,7 @@
 ---
 phase: "2"
 slug: "members-by-invitation"
-status: draft
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-27"
@@ -148,4 +148,14 @@ There is no separate Wave 0 plan: each file is created by the task that needs it
 - [x] No watch-mode flags
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+## Validation Audit 2026-12-28
+
+| Metric | Count |
+|--------|-------|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
+
+Every task and requirement has a green automated check. Full run at `6163ca6`, after the review fixes: unit 601, database 160, stack 40, function logic 4, architecture check and smoke test on 8080 passed.
+
+**Approval:** 2026-12-28
