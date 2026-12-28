@@ -1040,6 +1040,46 @@ describe('LinkFormDialogComponent', () => {
       expect(reports).toEqual(['closed', 'saved while open']);
     });
 
+    for (const [when, meanwhile] of [
+      ['while "Saving…" is shown', async () => undefined],
+      ['after discarding and opening the same link again', async () => {
+        await press('Discard changes');
+        await edit();
+      }],
+    ] as const) {
+      it(`keeps what was typed ${when} when the answer comes late`, async () => {
+        const held = api.holdChange();
+        await edit();
+        await type(0, 'Changed');
+        await press('Save changes');
+        await meanwhile();
+        await type(0, 'Changed again');
+
+        held.answer();
+        await settle();
+
+        expect(dialog().open).toBeTrue();
+        expect(inputs()[0]!.value).toBe('Changed again');
+        expect(reports).toContain('saved while open');
+        expect(button('Save changes').hasAttribute('aria-disabled')).toBeFalse();
+      });
+    }
+
+    it('closes the same link opened again when the answer comes late and nothing was typed', async () => {
+      const held = api.holdChange();
+      await edit();
+      await type(0, 'Changed');
+      await press('Save changes');
+      await press('Discard changes');
+      await edit();
+
+      held.answer();
+      await settle();
+
+      // It would show, and save, the values from before the change.
+      expect(dialog().open).toBeFalse();
+    });
+
     it('starts the next link without the notice of the last one', async () => {
       api.failChange('unreachable');
       await edit();

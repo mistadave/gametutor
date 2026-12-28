@@ -118,7 +118,9 @@ export class LinkFormDialogComponent {
   protected readonly pending = linkedSignal(() => (this.link(), false));
   /** A failure of the whole form. Not a form error: that would block the next try. */
   protected readonly problem = linkedSignal(() => (this.link(), ''));
-  private readonly data = linkedSignal(() => valuesOf(this.link()));
+  /** The form holds this very object until something is typed. */
+  private readonly savedValues = computed(() => valuesOf(this.link()));
+  private readonly data = linkedSignal(() => this.savedValues());
   private readonly address = computed(() => this.data().url);
   /** Says something about one address only, so another one empties it. */
   private readonly refusal = linkedSignal({ source: this.address, computation: (): Refusal | null => null });
@@ -299,7 +301,8 @@ export class LinkFormDialogComponent {
     if (this.pending()) return;
     this.pending.set(true);
     this.problem.set('');
-    const { title, type, language, tags, description } = this.data();
+    const sent = this.data();
+    const { title, type, language, tags, description } = sent;
     try {
       await this.api.updateLink({
         id: link.id,
@@ -310,8 +313,10 @@ export class LinkFormDialogComponent {
         description: description.trim(),
       });
       this.saved.emit();
-      // An answer that comes late must not close the form of another link.
-      if (this.link() === link) this.open.set(false);
+      // An answer that comes late must not close the form of another link, nor lose what was typed since.
+      // Opened again and untouched, the form holds the values from before the change, so it closes too.
+      const untouched = this.data() === sent || this.data() === this.savedValues();
+      if (this.link() === link && untouched) this.open.set(false);
     } catch (error) {
       const problem = problemOf(error);
       if (problem === 'notAllowed') await this.checkRight(link);

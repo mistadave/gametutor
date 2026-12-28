@@ -105,10 +105,10 @@ tried by hand in a browser.
 
 ## Note
 
-- Found while fixing, not in the review and not changed: if a member presses "Save changes", discards
-  the form and opens "Edit link" for the same link before the answer arrives, the late answer closes
-  the new form and what was typed there is lost. A throwaway spec confirmed it. The new form also
-  starts with the values from before that save, so WR-03's guard does not cover it.
+- Found while fixing, not in the review, fixed afterwards by the orchestrator: if a member pressed
+  "Save changes" and typed on, also after discarding and opening the same link again, the late answer
+  closed the form and what was typed was lost. `save()` now closes the form only if nothing was typed
+  since. Three specs in `link-form-dialog.component.spec.ts`; two of them failed before the fix.
 - These fixes belong to phase 3 and the unreleased 0.3.0, so no version or `CHANGELOG.md` entry was
   made.
 
