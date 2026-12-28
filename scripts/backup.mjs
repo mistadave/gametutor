@@ -40,19 +40,25 @@ function backUp() {
   const file = join(folder, `${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.sql`);
   const partial = `${file}.partial`;
   try {
-    execFileSync(
-      'npx',
-      ['--no-install', 'supabase', 'db', 'dump', '--workdir', workdir, '--data-only',
-        '--schema', 'auth,public,private', '-x', LEFT_OUT, '-f', partial],
-      { cwd: ROOT, stdio: 'ignore' },
-    );
+    try {
+      execFileSync(
+        'npx',
+        ['--no-install', 'supabase', 'db', 'dump', '--workdir', workdir, '--data-only',
+          '--schema', 'auth,public,private', '-x', LEFT_OUT, '-f', partial],
+        { cwd: ROOT, stdio: 'ignore' },
+      );
+    } catch {
+      throw new Error('"npx supabase db dump" failed');
+    }
     const dump = readFileSync(partial, 'utf8');
     if (!dump.trimEnd().endsWith('\nRESET ALL;')) throw new Error('the dump is incomplete');
+    // Without that part nothing would be emptied, and the file would hold working links.
+    if (!ACCOUNT_ROWS.test(dump)) throw new Error('the accounts were not found in the dump');
     writeFileSync(partial, dump.replace(ACCOUNT_ROWS, (rows) => rows.replace(LINK_TOKEN, "''")));
     renameSync(partial, file);
-  } catch {
+  } catch (error) {
     rmSync(partial, { force: true });
-    throw new Error('no backup was written, "npx supabase db dump" failed');
+    throw new Error(`no backup was written, ${error.message}`);
   }
 
   console.log(`Backup written: ${file} (${Math.ceil(statSync(file).size / 1024)} KB)
