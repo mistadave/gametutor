@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
-status: executing
-stopped_at: Completed 02-13-PLAN.md
-last_updated: "2026-12-28T08:08:15.847Z"
+status: verifying
+stopped_at: Completed 02-14-PLAN.md
+last_updated: "2026-12-28T08:24:58.555Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: d088c298b537ce22390e848b31140167716eabbb
+state_head: 7c1a5b1b180e074c6b9c0faabdfa847926b9a321
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 24
+  completed_plans: 25
   percent: 14
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 14 of 14 (plans 1 to 13 are complete)
-Status: Ready to execute
+Plan: 14 of 14 (all plans complete)
+Status: Phase complete — ready for verification
 Last activity: 2026-12-27 — Phase 02 execution started
 
 Progress: [█░░░░░░░░░] 14%
@@ -77,6 +77,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 02 P11 | 8 min | 2 tasks | 18 files |
 | Phase 02 P12 | 11 min | 2 tasks | 22 files |
 | Phase 02 P13 | 13 min | 3 tasks | 20 files |
+| Phase 02 P14 | 16 min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,8 @@ Recent decisions affecting current work:
 - [Phase 02]: Somebody who has not finished joining is sent from /new-password to /join
 - [Phase 02]: 02-12: app-dialog reports every close; a created link is held by one signal of the page and is gone once the dialog closes
 - [Phase 02]: Member data stay in a resource of the members page; dates are formatted without DatePipe to keep the initial bundle small
+- [Phase 02]: 02-14: a backup empties the tokens of open links, which would otherwise let the holder of the file use them
+- [Phase 02]: 02-14: CI job stack-tests runs the integration and browser tests; not yet run on GitHub
 
 ### Roadmap Evolution
 
@@ -151,6 +154,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T08:08:15.724Z
-Stopped at: Completed 02-13-PLAN.md
+Last session: 2026-12-28T08:24:58.425Z
+Stopped at: Completed 02-14-PLAN.md
 Resume file: None

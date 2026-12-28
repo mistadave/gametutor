@@ -11,12 +11,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Accounts
 
-- [ ] **ACC-01**: Admin can create a personal invite link for an email address and copy it to send by chat
-- [ ] **ACC-02**: Invitee can accept the invite by setting a password and a unique pseudonym; there is no other way to get an account
-- [ ] **ACC-03**: Invitee must accept the user guidelines before first contributing
-- [ ] **ACC-04**: Member can sign in, stay signed in across browser sessions, and sign out
-- [ ] **ACC-05**: Admin can create a password recovery link for a member, who can then set a new password
-- [ ] **ACC-06**: Admin can see the member list and suspend or reinstate a member; a suspended member can read but not contribute
+- [x] **ACC-01**: Admin can create a personal invite link for an email address and copy it to send by chat
+- [x] **ACC-02**: Invitee can accept the invite by setting a password and a unique pseudonym; there is no other way to get an account
+- [x] **ACC-03**: Invitee must accept the user guidelines before first contributing
+- [x] **ACC-04**: Member can sign in, stay signed in across browser sessions, and sign out
+- [x] **ACC-05**: Admin can create a password recovery link for a member, who can then set a new password
+- [x] **ACC-06**: Admin can see the member list and suspend or reinstate a member; a suspended member can read but not contribute
 - [ ] **ACC-07**: When a member's account is deleted, their links remain, shown as "former member", and their upvotes are removed
 
 ### Catalogue
@@ -59,7 +59,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Moderation
 
-- [ ] **MOD-01**: Visitor can read the user guidelines
+- [x] **MOD-01**: Visitor can read the user guidelines
 - [ ] **MOD-02**: Member can report a link with a reason (broken, wrong game, spam, breaks guidelines, other) and an optional note
 - [ ] **MOD-03**: Admin can see open reports and pending proposals in one place, with a count
 - [ ] **MOD-04**: Admin can remove any link with a reason, and restore it
@@ -73,8 +73,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Release
 
 - [ ] **REL-01**: Visitor can use the portal at a public web address, including opening direct links to a game page
-- [ ] **REL-02**: Visitor can read a privacy notice describing what is stored about members
-- [ ] **REL-03**: Admin can restore the portal's data from a backup
+- [x] **REL-02**: Visitor can read a privacy notice describing what is stored about members
+- [x] **REL-03**: Admin can restore the portal's data from a backup
 
 ## v2 Requirements
 
@@ -115,12 +115,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ACC-01 | Phase 2 | Pending |
-| ACC-02 | Phase 2 | Pending |
-| ACC-03 | Phase 2 | Pending |
-| ACC-04 | Phase 2 | Pending |
-| ACC-05 | Phase 2 | Pending |
-| ACC-06 | Phase 2 | Pending |
+| ACC-01 | Phase 2 | Complete |
+| ACC-02 | Phase 2 | Complete |
+| ACC-03 | Phase 2 | Complete |
+| ACC-04 | Phase 2 | Complete |
+| ACC-05 | Phase 2 | Complete |
+| ACC-06 | Phase 2 | Complete |
 | ACC-07 | Phase 4 | Pending |
 | CAT-01 | Phase 1 | Complete |
 | CAT-02 | Phase 1 | Complete |
@@ -148,7 +148,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRP-03 | Phase 5 | Pending |
 | PRP-04 | Phase 5 | Pending |
 | PRP-05 | Phase 1 | Complete |
-| MOD-01 | Phase 2 | Pending |
+| MOD-01 | Phase 2 | Complete |
 | MOD-02 | Phase 6 | Pending |
 | MOD-03 | Phase 6 | Pending |
 | MOD-04 | Phase 3 | Pending |
@@ -156,8 +156,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MOD-06 | Phase 6 | Pending |
 | UI-01 | Phase 1 | Complete |
 | REL-01 | Phase 7 | Pending |
-| REL-02 | Phase 2 | Pending |
-| REL-03 | Phase 2 | Pending |
+| REL-02 | Phase 2 | Complete |
+| REL-03 | Phase 2 | Complete |
 
 **Coverage:**
 - v1 requirements: 43 total
