@@ -43,7 +43,7 @@ coverage:
     verification:
       - kind: integration
         ref: supabase/tests/database/members_admin.test.sql
-        status: unknown
+        status: pass
     human_judgment: false
   - id: D2
     description: The admin can issue and renew invite links, including an account that opened its first link before joining.
@@ -51,7 +51,7 @@ coverage:
     verification:
       - kind: integration
         ref: tests/integration/invite.test.mjs
-        status: unknown
+        status: pass
     human_judgment: false
   - id: D3
     description: Recovery links replace earlier links, including when requests overlap.
@@ -59,7 +59,7 @@ coverage:
     verification:
       - kind: integration
         ref: tests/integration/invite.test.mjs
-        status: unknown
+        status: pass
     human_judgment: false
 duration: 8 min
 completed: 2026-12-27
@@ -100,6 +100,19 @@ npm run test:stack
 ```
 
 The dry run should report the local schema up to date. The dedicated integration suite checks the function's responses, concurrent invite and recovery issuance, the join/remove race, log secrecy, and cleanup. After its first invocation, inspect the local Edge Runtime's cached `jose` version without printing runtime logs or credentials. D-13 approves 6.3.1.
+
+## Deferred Run (2026-12-28)
+
+| Check | Result |
+|---|---|
+| `supabase db push --dry-run`, `db lint` | Up to date, no findings |
+| `supabase test db` | 150 passed |
+| `logic.test.ts` | 4 passed |
+| `invite.test.mjs` | First failed in the test of three simultaneous invitations, after the fix 6 runs in a row with 10 passed |
+| `jose` in the Edge Runtime | 6.3.1 |
+
+- Two first invites for one address at the same moment made the auth server answer 500 for the slower one, and the function passed that on. It now tries once more, which renews the account the other request created. auth-js drops the error code of a 5xx, so the function looks at the status.
+- The Edge Runtime keeps old function code in memory: run `docker restart supabase_edge_runtime_gametutor` after a change. It also does not come back by itself after a restart of the computer; every call then answers 503.
 
 ## Self-Check: PASSED
 

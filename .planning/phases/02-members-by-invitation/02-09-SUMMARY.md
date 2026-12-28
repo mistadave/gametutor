@@ -51,10 +51,10 @@ coverage:
     verification:
       - kind: unit
         ref: src/app/account/pages/account-page/account-page.component.spec.ts
-        status: unknown
+        status: pass
       - kind: unit
         ref: src/app/account/data/account.api.spec.ts
-        status: unknown
+        status: pass
     human_judgment: false
 duration: 5 min
 completed: 2026-12-27
@@ -78,12 +78,17 @@ status: complete
 | Task 1 `node scripts/check-architecture.mjs` | 114 files, 0 problems |
 | Task 1 `npm run build` | Passed, initial total 324.32 kB |
 | Task 1 `node scripts/render.mjs /account "Sign in to continue"` | Passed, 11 page requests, none to a foreign host |
-| Task 2 full suite, architecture check and build budget | Deferred to final Phase 2 verification at the user's request |
+| Task 2 full suite, architecture check and build budget | Run on 2026-12-28: first failed (see below), after the fixes 392 passed, 114 files with 0 problems, initial total 324.32 kB |
 
 ## TDD Evidence
 
 - Before Task 1 implementation, the gate rendered no signed-out explanation and the account scaffold did not refresh on entry. GSD validated both named failing assertions. Task 1 verification then passed.
 - Before Task 2 implementation, the API scaffold resolved instead of reporting `notAllowed`, and the account form still lacked the editable field and reserved-name hint. GSD validated both named failures. The implementation is committed. Passing results are pending the final phase test run.
+
+## Fixes After the Deferred Run (2026-12-28)
+
+- `d2df6a0` did not compile (TS7030 in `save`), so neither the tests nor the build ran. Every path now returns a value.
+- The account page spec imported the shell, against rule R2. It now checks the session; the header name and the suspension notice are covered by the shell's own specs.
 
 ## Follow-up
 

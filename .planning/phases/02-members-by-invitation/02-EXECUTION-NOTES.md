@@ -2,7 +2,7 @@
 
 ## Resume here
 - Plans 02-01 to 02-10 are done. The user asked to stop at this boundary. Resume with 02-11, then continue in order in the main working copy.
-- Run the remaining test suites at the end of Phase 2, as requested by the user.
+- The test suites deferred in 02-09 and 02-10 were run and repaired on 2026-12-28 (see both summaries).
 - User's choices: one plan at a time, no parallel lanes; commit always, push only on request; local only; stop when the user says the allowance is nearly used up.
 - Before dispatching an executor: `gsd-tools query dispatch-isolation --raw --phase 02 --plan 02-NN --force-isolation none`.
 - The containers on 8080 and 8081 still run the build before 02-06: rebuild and smoke test both.
@@ -28,7 +28,7 @@
 <execution>
 You work on the main working tree (SEQUENTIAL=true in your Step 0 commit guard), branch gsd/phase-02-members-by-invitation.
 Use normal git commits with hooks. Never --no-verify. Never push. Never use git stash, git clean, git reset --hard or git checkout of files you did not change.
-Before your first Edit/Write and before every commit run: bash /tmp/claude-1000/s/231510878029/scratchpad/root-pin.sh
+Before your first Edit/Write and before every commit run the root pin guard from your prompt.
 Non-zero exit = HALT and report.
 Stage files by name, never `git add -A` or `.`; commit with explicit paths.
 REQUIRED ORDER: write SUMMARY.md, commit it, only then narrate.
@@ -101,3 +101,5 @@ Final report to the orchestrator: under 250 words. Commits, verify results, devi
 - 02-04: `npm run test:stack` includes the restore test (own stack on ports 55320-55329 and 8084, about 30 s).
 - 02-05: validators need a `message`, otherwise the field is not marked invalid. With `[formField]` do not bind value, checked, errors, touched, required, readonly, disabled, name or maxLength. `withDeadline` rejects with TimeoutError but does not stop the call: a late verifyOtp can still create a session, so a retry must check for one. The join page does not use withDeadline or focusHeading yet.
 - 02-06: for 02-11: a dead link with an existing session currently continues with that session; add the signed-in states before the token is used. `app-link-step` is reusable. "Too many attempts" on step 1 shows the server-not-responding text. Welcome message belongs to 02-08. One GamePageComponent test failed once (possibly flaky).
+- 02-10: the Edge Runtime serves old function code until `docker restart supabase_edge_runtime_gametutor`, and stays down after a computer restart (503 on every call): `npx supabase stop`, then `start`. auth-js gives no error code for a 5xx answer, only the status.
+- 02-09: always run the build before a commit. TS7030: in a function that returns a value, every path returns one. A feature spec must not import the shell (R2).
