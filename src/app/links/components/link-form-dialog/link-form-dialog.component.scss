@@ -1,0 +1,10 @@
+.title-line {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-label);
+  overflow-wrap: anywhere;
+}
+
+// Only with a text, so that the empty line adds no space below the field.
+.title-line:not(:empty) {
+  padding-top: var(--space-xs);
+}

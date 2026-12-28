@@ -2,12 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 
@@ -19,15 +21,24 @@ import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { SelectFieldComponent } from '@shared/ui/select-field/select-field.component';
 import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
 import { AddResult, LinksApi, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { YoutubeApi } from '../../data/youtube.api';
 import { addressProblem, NOT_A_WEB_ADDRESS } from '../../model/address';
 import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType } from '../../model/link';
 import { MAX_TAG_LENGTH, MAX_TAGS, parseTags } from '../../model/tags';
+import { youtubeAddress } from '../../model/youtube';
 
 /** Why the last try did not add the link: what the database said about the address. */
 type Refusal = Exclude<AddResult, { outcome: 'added' }> | { outcome: 'invalid' };
 
 const EMPTY = { url: '', title: '', type: '', language: '', tags: '', description: '' };
 const NO_TITLE = 'Enter a title.';
+/** The line below the title, for each step of asking YouTube. */
+const TITLE_LINES = {
+  none: '',
+  running: 'Getting the title from YouTube…',
+  filled: 'Title filled in from YouTube. You can change it.',
+  failed: "YouTube didn't give a title. Type one yourself.",
+};
 
 const asError = (message: string | null) => (message ? { kind: 'rule', message } : undefined);
 
@@ -55,10 +66,12 @@ function tagsProblem(text: string): string | null {
     TextAreaComponent,
   ],
   templateUrl: './link-form-dialog.component.html',
+  styleUrl: './link-form-dialog.component.scss',
 })
 export class LinkFormDialogComponent {
   private readonly api = inject(LinksApi);
   private readonly session = inject(SessionService);
+  private readonly youtube = inject(YoutubeApi);
 
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
@@ -124,6 +137,26 @@ export class LinkFormDialogComponent {
     },
   );
 
+  private readonly titleState = signal<keyof typeof TITLE_LINES>('none');
+  protected readonly titleLine = computed(() => TITLE_LINES[this.titleState()]);
+  /** The title that came from YouTube. As long as the field holds it, it may be replaced. */
+  private readonly fetchedTitle = signal('');
+  /** The plain address the title was last asked for, while the address field still means it. */
+  private askedFor: string | null = null;
+  private titleRequest?: AbortController;
+
+  constructor() {
+    effect((onCleanup) => {
+      // Every change of the address starts the wait anew.
+      const plain = youtubeAddress(this.address());
+      const open = this.open();
+      if (plain !== this.askedFor) untracked(() => this.forgetTitle());
+      if (!open || !plain || plain === this.askedFor) return;
+      const wait = setTimeout(() => void this.fetchTitle(plain), 500);
+      onCleanup(() => clearTimeout(wait));
+    });
+  }
+
   /** What to report once the dialog has closed: until then the page behind it takes no focus. */
   private readonly leaving = signal<(() => void) | null>(null);
 
@@ -144,6 +177,33 @@ export class LinkFormDialogComponent {
     if (!this.open()) return report();
     this.leaving.set(report);
     this.open.set(false);
+  }
+
+  private async fetchTitle(plain: string): Promise<void> {
+    const request = new AbortController();
+    this.titleRequest = request;
+    this.askedFor = plain;
+    this.titleState.set('running');
+    const title = await this.youtube.title(plain, request.signal);
+    // Meanwhile the address means something else, or the form was emptied.
+    if (request.signal.aborted || youtubeAddress(this.address()) !== plain) return;
+    const typed = this.data().title;
+    // What the member typed stays, and there is nothing to say about it.
+    if (typed && typed !== this.fetchedTitle()) return this.titleState.set('none');
+    if (title === null) return this.titleState.set('failed');
+    this.fetchedTitle.set(title);
+    this.data.update((data) => ({ ...data, title }));
+    this.titleState.set('filled');
+  }
+
+  /** The address changed: no answer is awaited, and a fetched title that was not edited goes. */
+  private forgetTitle(): void {
+    this.titleRequest?.abort();
+    this.askedFor = null;
+    this.titleState.set('none');
+    const fetched = this.fetchedTitle();
+    if (fetched && this.data().title === fetched) this.data.update((data) => ({ ...data, title: '' }));
+    this.fetchedTitle.set('');
   }
 
   private async add(): Promise<void> {

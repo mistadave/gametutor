@@ -4,7 +4,7 @@
     <app-input-field
       label="Address"
       type="url"
-      hint="Starts with http:// or https://."
+      hint="Starts with http:// or https://. For a YouTube video or playlist, your browser asks YouTube for the title."
       [plain]="true"
       [error]="addressError()"
       [formField]="linkForm.url"
@@ -12,7 +12,12 @@
     @if (refusedId(); as id) {
       <button appButton type="button" (click)="show(id)">Show the link</button>
     }
-    <app-input-field label="Title" [maxlength]="150" [formField]="linkForm.title" />
+    <!-- One block, so that the empty line takes no gap of the column. -->
+    <div>
+      <app-input-field label="Title" [maxlength]="150" [formField]="linkForm.title" />
+      <!-- In the page before it has a text, or the text would not be read out. -->
+      <p class="title-line" role="status">{{ titleLine() }}</p>
+    </div>
     <app-select-field label="Type" placeholder="Choose a type" [options]="types" [formField]="linkForm.type" />
     <app-select-field
       label="Language"

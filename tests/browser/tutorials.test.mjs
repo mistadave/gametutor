@@ -139,3 +139,54 @@ test('a member adds a link in the dialog, is led to it on a second try, and a vi
   assert.ok(section.includes(pseudonym), 'the pseudonym of the member is not shown');
   assert.ok(await browser.js(`localStorage.getItem('gametutor-auth') === null`), 'the visitor is still signed in');
 });
+
+test('a member adds a YouTube video with the title from YouTube', async () => {
+  const { email, password } = await joinedMember();
+  // Eleven characters, as YouTube gives them, and new with every run.
+  const id = randomBytes(9).toString('base64url').slice(0, 11);
+  const title = `Video ${randomBytes(6).toString('hex')}`;
+
+  await browser.open('/games/elden-ring');
+  await browser.click('Sign in');
+  await browser.type('Email', email);
+  await browser.type('Password', password);
+  await browser.js("document.querySelector('main button[type=submit]').click()");
+  await browser.waitForText('Add link');
+  await browser.click('Add link');
+  await browser.waitForText('Add a link for Elden Ring');
+  // The test never reaches YouTube: its requests get a made-up answer.
+  await browser.js(`(() => {
+    const real = window.fetch;
+    window.asked = [];
+    window.fetch = (input, init) => {
+      if (!String(input).startsWith('https://www.youtube.com/oembed')) return real.call(window, input, init);
+      window.asked.push(String(input));
+      const body = JSON.stringify({ title: ${JSON.stringify(title)} });
+      return Promise.resolve(new Response(body, { headers: { 'Content-Type': 'application/json' } }));
+    };
+  })()`);
+  await browser.type('Address', `https://youtu.be/${id}?si=abc`);
+  await browser.waitForText('Title filled in from YouTube. You can change it.');
+
+  const field = `[...document.querySelectorAll('dialog[open] label')]
+    .find((element) => element.innerText.trim() === 'Title').control.value`;
+  assert.equal(await browser.js(field), title, 'the title is not in the field');
+  const plain = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
+  assert.deepEqual(await browser.js('window.asked'), [`https://www.youtube.com/oembed?format=json&url=${plain}`]);
+
+  await browser.js(`(() => {
+    for (const [index, value] of ['video', 'en'].entries()) {
+      const select = document.querySelectorAll('dialog[open] select')[index];
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    document.querySelector('dialog[open] button[type=submit]').click();
+  })()`);
+  await browser.waitForText('Link added.');
+  assert.ok(
+    await browser.js(`document.activeElement.innerText.startsWith(${JSON.stringify(title)})`),
+    'the title is not in the row',
+  );
+  await browser.click('Sign out');
+  await browser.waitForText('Sign in');
+});
