@@ -30,6 +30,7 @@ jobs:
       - run: node --test scripts/check-architecture.test.mjs
       - run: npm run build
       - run: bash scripts/check-secrets.sh
+      - run: node --test supabase/functions/invite-member/logic.test.ts
       - run: npm run test:ci
 
   # The access rules are the only protection of the data, so every change runs their tests.
@@ -48,3 +49,21 @@ jobs:
       # Only the database: it applies the migrations, and the tests need no other service.
       - run: npx supabase db start
       - run: npx supabase test db
+
+  # Links, accounts, the invite function and the pages in a real browser need the whole backend.
+  stack-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Without the services no test uses. The normal output lists the keys, so it is dropped.
+      - run: npx supabase start -x studio,mailpit,realtime,storage-api,imgproxy,logflare,vector,postgres-meta,supavisor > /dev/null
+      - run: npm run build
+      - run: npm run test:stack

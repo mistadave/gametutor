@@ -18,9 +18,10 @@ docker compose up --build --detach --wait
 
 The portal is at http://localhost:8080. The first start downloads the images and takes a while.
 
-Check it from end to end:
+Check it from end to end (the check for secret keys reads the build in `dist/`):
 
 ```bash
+npm run build
 bash scripts/smoke.sh http://localhost:8080
 ```
 
@@ -36,6 +37,71 @@ The browser talks to the backend itself, so the backend address must be one the 
 ```bash
 PORTAL_BIND=0.0.0.0 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
 ```
+
+## Create the admin
+
+Accounts are by invitation, and only the admin invites. There is one admin: you. No screen makes
+one, a command does. It works on the local stack only.
+
+1. Start the portal:
+
+```bash
+npx supabase start
+docker compose up --build --detach --wait
+```
+
+2. Make your link, with your own address:
+
+```bash
+npm run admin -- you@example.com
+```
+
+3. Open the printed link, accept the invitation, choose a password and a pseudonym and accept the
+   user guidelines. You are signed in, and "Members" in the header is where you invite others.
+
+The link works once and for 24 hours. No email is sent. It opens the portal on port 8080; for
+`ng serve` replace its beginning with `http://localhost:4200`.
+
+- **Forgotten password:** run the same command again. It prints a link that sets a new password.
+- **Mistyped address:** that made an admin invite for the wrong address. Run the command again with
+  the right one, join, then remove the wrong entry under "Members" → "Open invites".
+
+## Tests
+
+```bash
+# pages and logic of the portal, in headless Chrome
+npm run test:ci
+
+# what the invite function accepts
+node --test supabase/functions/invite-member/logic.test.ts
+
+# access rules, pseudonyms and the starting games, in the database
+npx supabase test db
+
+# links, the invite function, backup and restore, and joining, signing in and inviting in a real browser
+npm run build
+npm run test:stack
+```
+
+- The unit tests and the tests of `test:stack` in a browser need Chrome or Chromium (`CHROME_BIN`).
+- `test db` needs the local stack running (`npx supabase start`).
+- `test:stack` needs the running stack, Docker and a build. It adds accounts at `example.com` to your
+  local database and deletes them again. Its restore test starts a second, temporary stack on the
+  ports 55320 to 55329 and 8084, and leaves your data alone.
+
+The stack does not notice every change by itself:
+
+```bash
+# after a change to supabase/config.jsonc, or a new function (this keeps the data)
+npx supabase stop
+npx supabase start
+
+# after a change to the code of a function
+docker restart supabase_edge_runtime_gametutor
+```
+
+After a restart of the computer the container that runs the invite function stays down, and every
+invite answers 503 ("server not responding"). `npx supabase stop` and then `start` brings it back.
 
 ## Put the portal on a web server
 
@@ -78,14 +144,47 @@ From any machine with a copy of this repository, Node 22 and Chrome or Chromium 
 bash scripts/smoke.sh https://<your domain>
 ```
 
-Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, and that sign-up is closed.
+Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, that sign-up is closed, and that the pages for the games, the guidelines, the privacy notice, signing in, joining and members show what a visitor should see. Before the check for secret keys it needs a build (`npm ci && npm run build`).
+
+## Settings of the hosted project
+
+**Not tried yet:** no hosted project exists. This list comes from the documentation and from the
+local settings in `supabase/config.jsonc`, which do not reach a hosted project by themselves. Do all
+of it before the first real invite.
+
+- [ ] 1. Sign-up off, anonymous sign-ins off.
+- [ ] 2. Expiry of the email one-time code: 86400 seconds (24 hours).
+- [ ] 3. Minimum password length 10; "Secure password change" off.
+- [ ] 4. "Send Email" hook on, as the Postgres function `private.refuse_email`. Without it anybody can
+      break an open invite or recovery link.
+- [ ] 5. Asymmetric signing keys for the tokens (the invite function needs them).
+- [ ] 6. Deploy the function `invite-member`.
+- [ ] 7. Check two things there again:
+      - A request for a password reset of a known address is refused, and a link that was open for
+        this address still works afterwards. Use a test address. The request:
+        ```bash
+        curl -i "https://<project>.supabase.co/auth/v1/recover" \
+          -H "apikey: <publishable key>" -H 'Content-Type: application/json' \
+          --data '{"email":"<test address>"}'
+        ```
+        The answer must say "This portal sends no email".
+      - Visitors can call no function. This query, in the SQL editor, must return no row:
+        ```sql
+        select n.nspname, p.proname
+        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute');
+        ```
+- [ ] 8. Limits per IP address for sign-in, link and code requests are on. The local server enforces none.
+- [ ] 9. The commands `admin`, `backup` and `restore` know only the local stack. They have to be
+      extended before the release (Phase 7).
 
 ## Database
 
 With the local stack running:
 
 ```bash
-# rebuild the local database from the migrations (deletes local data)
+# rebuild the local database from the migrations
+# deletes all local data, also every account: run "npm run backup" first
 npx supabase db reset
 
 # check the access rules and the starting games

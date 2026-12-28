@@ -156,6 +156,10 @@ render /privacy 'Who is responsible'
 render /games/elden-ring 'Elden Ring'
 render /games/no-such-game 'Game not found'
 render /no-such-page 'Page not found'
+# The account pages, as a visitor without an account or a link sees them.
+render /sign-in 'Accounts are by invitation only.'
+render /join 'This link is incomplete'
+render /admin/members 'You need to be signed in to see this page.'
 
 bash "$(dirname "$0")/check-secrets.sh" || failed=1
 
