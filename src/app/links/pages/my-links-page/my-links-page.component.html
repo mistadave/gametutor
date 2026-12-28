@@ -1,10 +1,14 @@
 <h1 #heading tabindex="-1">My links</h1>
 
+@if (account().status === 'suspended') {
+  <p>You can't edit or delete links while your account is suspended.</p>
+}
+
 @if (links.hasValue()) {
   @if (links.value().length > 0) {
     <ul>
       @for (link of links.value(); track link.id) {
-        <li><app-link-row [link]="link" /></li>
+        <li><app-link-row [link]="link" [game]="link.game" [headingLevel]="2" /></li>
       }
     </ul>
   } @else {

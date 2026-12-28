@@ -45,7 +45,7 @@ describe('MyLinksPageComponent', () => {
   }
 
   const heading = () => element.querySelector('h1')!;
-  const titles = () => [...element.querySelectorAll('li app-link-row a')].map((a) => a.firstChild!.textContent);
+  const titles = () => [...element.querySelectorAll('li h2 a')].map((a) => a.firstChild!.textContent);
   const button = (name: string) =>
     [...element.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
 

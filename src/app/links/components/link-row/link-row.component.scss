@@ -10,12 +10,23 @@
   overflow-wrap: anywhere;
 }
 
+h2,
 h3,
 p,
 ul {
   margin: 0;
 }
 
+// The tag "Removed" stands beside the title, and below it when the line is full.
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+// The same look at both levels, instead of the global headings.
+h2,
 h3 {
   font-family: var(--font-body);
   font-size: var(--font-size-body);
@@ -23,11 +34,13 @@ h3 {
   line-height: 1.5;
 }
 
+h2 app-icon,
 h3 app-icon {
   margin-left: var(--space-xs);
   vertical-align: middle;
 }
 
+.game,
 .meta,
 .byline {
   font-size: var(--font-size-label);

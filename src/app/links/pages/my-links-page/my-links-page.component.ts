@@ -26,6 +26,8 @@ import { LinksApi, problemOf } from '../../data/links.api';
 export class MyLinksPageComponent {
   private readonly api = inject(LinksApi);
   private readonly session = inject(SessionService);
+  /** Decides what the page says, never what it reads. */
+  protected readonly account = this.session.state;
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   // Held by the page and by no service: own links and reasons must not outlive the page or a sign-out.
