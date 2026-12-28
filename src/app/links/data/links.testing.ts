@@ -74,6 +74,36 @@ export class FakeLinksApi {
     return this.own();
   }
 
+  /** The signal of every read of the counts, in order. */
+  readonly countReads: AbortSignal[] = [];
+  private counts: () => Promise<ReadonlyMap<string, number>> = () => Promise.resolve(new Map());
+
+  answerCounts(counts: Record<string, number>): void {
+    this.counts = () => Promise.resolve(new Map(Object.entries(counts)));
+  }
+
+  failCounts(problem: LinksProblem = 'unreachable'): void {
+    this.counts = () => Promise.reject(new LinksError(problem));
+  }
+
+  /** The next reads wait. Each call adds its own entry to the returned list, to answer or fail it. */
+  holdCounts(): { answer: (counts: Record<string, number>) => void; fail: (problem?: LinksProblem) => void }[] {
+    const held: { answer: (counts: Record<string, number>) => void; fail: (problem?: LinksProblem) => void }[] = [];
+    this.counts = () =>
+      new Promise((resolve, reject) =>
+        held.push({
+          answer: (counts) => resolve(new Map(Object.entries(counts))),
+          fail: (problem = 'unreachable') => reject(new LinksError(problem)),
+        }),
+      );
+    return held;
+  }
+
+  linkCounts(abortSignal: AbortSignal): Promise<ReadonlyMap<string, number>> {
+    this.countReads.push(abortSignal);
+    return this.counts();
+  }
+
   /** How often the tags in use were asked for. */
   tagReads = 0;
   private tags: () => Promise<string[]> = () => Promise.resolve([]);

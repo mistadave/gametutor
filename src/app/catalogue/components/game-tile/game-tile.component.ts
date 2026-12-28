@@ -19,6 +19,7 @@ import { platformInfos } from '../../model/platforms';
 })
 export class GameTileComponent {
   readonly game = input.required<Game>();
+  readonly linkCount = input<number>();
 
   protected readonly genre = computed(() => genreInfo(this.game().mainGenre));
   protected readonly genres = computed(() => genreLabels(this.game()));

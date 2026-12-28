@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { LinksApi } from '../../../links';
 import { GamesApi } from '../../data/games.api';
 import { EXAMPLE_GAMES, FakeGamesApi } from '../../data/games.testing';
 import type { Game } from '../../model/game';
@@ -9,13 +10,16 @@ import { CataloguePageComponent } from './catalogue-page.component';
 
 describe('CataloguePageComponent', () => {
   let api: FakeGamesApi;
+  let linkCounts: jasmine.Spy<(abortSignal: AbortSignal) => Promise<ReadonlyMap<string, number>>>;
 
   beforeEach(() => {
     api = new FakeGamesApi();
+    linkCounts = jasmine.createSpy('linkCounts').and.resolveTo(new Map());
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'games', component: CataloguePageComponent }]),
         { provide: GamesApi, useValue: api },
+        { provide: LinksApi, useValue: { linkCounts } },
       ],
     });
   });
@@ -88,6 +92,111 @@ describe('CataloguePageComponent', () => {
     // The body padding of 16px and the border of 2px.
     expect(new Set(gaps.map(Math.round))).toEqual(new Set([18]));
     page.remove();
+  });
+
+  describe('the number of links', () => {
+    function open() {
+      const fixture = TestBed.createComponent(CataloguePageComponent);
+      fixture.detectChanges();
+      const page = fixture.nativeElement as HTMLElement;
+      /** Lets the answers arrive. No whenStable: a held read never ends. */
+      const settle = async () => {
+        await new Promise((done) => setTimeout(done));
+        fixture.detectChanges();
+      };
+      const numbers = () => [...page.querySelectorAll('li a .count')].map((line) => line.textContent?.trim());
+      const names = () => [...page.querySelectorAll('li h2')].map((h2) => h2.textContent);
+      return { fixture, page, settle, numbers, names };
+    }
+
+    /** The counts stay away until the test answers. */
+    function hold() {
+      const held: ((counts: Record<string, number>) => void)[] = [];
+      linkCounts.and.callFake(
+        () => new Promise((resolve) => held.push((counts) => resolve(new Map(Object.entries(counts))))),
+      );
+      return held;
+    }
+
+    const unknown = EXAMPLE_GAMES.map(() => '');
+
+    it('shows the tiles first and puts each number on its own tile when it arrives, moving nothing', async () => {
+      const held = hold();
+      const { page, settle, numbers, names } = open();
+      document.body.appendChild(page);
+      await settle();
+      const places = () =>
+        [...page.querySelectorAll('li a')].map((a) => JSON.stringify(a.getBoundingClientRect()));
+      const before = places();
+
+      expect(numbers()).toEqual(unknown);
+      expect(page.querySelector('app-status-message')).toBeNull();
+
+      held[0]({ 'pokemon-go': 12, celeste: 1, doom: 1 });
+      await settle();
+
+      // The order stays the one of the store, also for games with the same number.
+      expect(names()).toEqual(EXAMPLE_GAMES.map((game) => game.name));
+      expect(numbers()).toEqual([
+        'No links yet',
+        '1 link',
+        '1 link',
+        'No links yet',
+        'No links yet',
+        '12 links',
+        'No links yet',
+      ]);
+      expect(places()).toEqual(before);
+      expect(page.querySelector('app-status-message')).toBeNull();
+      page.remove();
+    });
+
+    it('stays usable without the numbers, and writes the problem to the console', async () => {
+      const log = spyOn(console, 'error');
+      linkCounts.and.rejectWith(new Error('unreachable'));
+      const { page, settle, numbers } = open();
+      await settle();
+
+      expect(numbers()).toEqual(unknown);
+      expect(page.textContent).not.toContain('No links yet');
+      expect(page.querySelector('app-status-message')).toBeNull();
+      expect(page.querySelectorAll('li a').length).toBe(EXAMPLE_GAMES.length);
+      expect(log).toHaveBeenCalledWith(jasmine.objectContaining({ message: 'unreachable' }));
+    });
+
+    it('asks once on the first opening, and on the next one again, showing the old numbers meanwhile', async () => {
+      linkCounts.and.resolveTo(new Map([['celeste', 1]]));
+      const first = open();
+      await first.settle();
+      expect(linkCounts).toHaveBeenCalledTimes(1);
+      first.fixture.destroy();
+      const held = hold();
+
+      const second = open();
+      await second.settle();
+
+      expect(linkCounts).toHaveBeenCalledTimes(2);
+      expect(second.numbers()[1]).toBe('1 link');
+      expect(second.page.querySelector('app-status-message')).toBeNull();
+
+      held[0]({ celeste: 2 });
+      await second.settle();
+
+      expect(second.numbers()[1]).toBe('2 links');
+    });
+
+    it('asks again with "Reload games"', async () => {
+      spyOn(console, 'error');
+      api.fail();
+      const { page, settle } = open();
+      await settle();
+      api.answer(EXAMPLE_GAMES);
+
+      page.querySelector('button')?.click();
+      await settle();
+
+      expect(linkCounts).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('while there are no tiles to show', () => {

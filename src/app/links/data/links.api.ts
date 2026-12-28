@@ -92,6 +92,10 @@ export class LinksApi {
     return rows!.map(toLink);
   }
 
+  linkCounts(_abortSignal: AbortSignal): Promise<ReadonlyMap<string, number>> {
+    return Promise.resolve(new Map());
+  }
+
   /** The tags of the listed links, the most used first. For members only. */
   async linkTags(abortSignal: AbortSignal): Promise<string[]> {
     const rows = await this.call(
