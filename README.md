@@ -4,9 +4,9 @@
 
 
 A game tutorial portal for a small group of friends. Games are shown as tiles, and every game has its
-own page. Anyone can browse; accounts are by invitation only. Links to tutorials, which members add
-and upvote, come with the next versions. What changed in each version is in
-[CHANGELOG.md](CHANGELOG.md).
+own page with links to tutorials. Members add the links under their pseudonym; anyone can browse them
+and filter them by type and language. Accounts are by invitation only. There is no upvoting yet. What
+changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 The frontend is Angular 22. Supabase holds the database, the accounts and the access rules. There is
 no hosted version yet: everything below runs on your own machine.
@@ -24,7 +24,7 @@ docker compose up --build --detach --wait
 ```
 
 The first start downloads the images and takes a while. The portal is then at http://localhost:8080,
-with 15 games and no accounts.
+with 15 games, no accounts and no links.
 
 2. Create accounts to try it with:
 
@@ -35,13 +35,21 @@ npm run demo
 This makes an admin, a member, a suspended member and an open invite, all at `example.com`, and prints
 their addresses, one password for all and the invite link. The password is new with every run.
 
-3. Sign in at http://localhost:8080/sign-in. As the admin, open "Members" to invite, suspend and
-   reinstate. No email is ever sent, so you can invite made-up addresses too. Open an invite link in
-   a private window, otherwise you are still signed in as the admin.
+It also adds a few example links to Elden Ring and Hollow Knight, of several types and languages.
+One of them the admin has removed with a reason, and one belongs to the suspended member. They lead to
+`example.com`, so there is no real tutorial behind them.
+
+3. Sign in at http://localhost:8080/sign-in.
+   - As the member, open a game, add a link and filter the links. Under "My links" you find your own
+     ones, where you can change and delete them, and read why one was removed.
+   - As the admin, remove a link on the page of its game with a reason, and restore it under "Removed
+     links" further down. Open "Members" to invite, suspend and reinstate. No email is ever sent, so
+     you can invite made-up addresses too. Open an invite link in a private window, otherwise you are
+     still signed in as the admin.
 
 For your own account instead of the demo ones, see [Create the admin](#create-the-admin).
 
-Stop both. The games and accounts are kept for the next start:
+Stop both. The games, links and accounts are kept for the next start:
 
 ```bash
 docker compose down
@@ -98,8 +106,8 @@ npx supabase test db
 npx supabase gen types --lang=typescript > src/app/core/database.types.ts
 ```
 
-The code is split into features (`src/app/catalogue`, `account`, `members`, `legal`), shared interface
-parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
+The code is split into features (`src/app/catalogue`, `links`, `account`, `members`, `legal`), shared
+interface parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
 
 ```bash
 node scripts/check-architecture.mjs
@@ -154,7 +162,8 @@ node --test supabase/functions/invite-member/logic.test.ts
 # access rules, pseudonyms and the starting games, in the database
 npx supabase test db
 
-# links, the invite function, the admin and demo accounts, backup and restore, and joining, signing in and inviting in a real browser
+# tutorial links, invite links, the invite function, the admin and demo accounts, backup and restore,
+# and in a real browser: joining, signing in, inviting and handling tutorial links
 npm run build
 npm run test:stack
 ```
@@ -213,7 +222,7 @@ From any machine with a copy of this repository, Node 22 and Chrome or Chromium 
 bash scripts/smoke.sh https://<your domain>
 ```
 
-Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, that sign-up is closed, and that the pages for the games, the guidelines, the privacy notice, signing in, joining and members show what a visitor should see. Before the check for secret keys it needs a build (`npm ci && npm run build`).
+Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, that sign-up is closed, and that the pages for the games, the guidelines, the privacy notice, signing in, joining, members and "My links" show what a visitor should see. Before the check for secret keys it needs a build (`npm ci && npm run build`).
 
 ## Settings of the hosted project
 
@@ -237,11 +246,13 @@ of it before the first real invite.
           --data '{"email":"<test address>"}'
         ```
         The answer must say "This portal sends no email".
-      - Visitors can call no function. This query, in the SQL editor, must return no row:
+      - Visitors can call two functions only, which read the links and count them. This query, in the
+        SQL editor, must return exactly `public` `game_links` and `public` `link_counts`:
         ```sql
         select n.nspname, p.proname
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-        where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute');
+        where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute')
+        order by 1, 2;
         ```
 - [ ] 8. Limits per IP address for sign-in, link and code requests are on. The local server enforces none.
 - [ ] 9. The commands `admin`, `backup` and `restore` know only the local stack. They have to be
@@ -252,24 +263,26 @@ of it before the first real invite.
 With the local stack running:
 
 ```bash
-# save games and accounts to backups/<date and time>.sql
+# save games, links and accounts to backups/<date and time>.sql
 npm run backup
 
-# replace games and accounts with those of a file
+# replace games, links and accounts with those of a file
 npm run restore -- backups/<date and time>.sql
 ```
 
-A backup holds the games and the accounts: email addresses, password hashes, pseudonyms, the admin
-role and suspensions with their reasons. Sessions and invite or recovery links are not in it, and
-neither is the database structure, which comes from `supabase/migrations/`. So restore with the same
-or a newer version of this repository.
+A backup holds the games, the tutorial links and the accounts: email addresses, password hashes,
+pseudonyms, the admin role and suspensions with their reasons. The links are saved with their authors,
+removed ones too, with the reasons of their removal. Sessions and invite or recovery links are not in
+it, and neither is the database structure, which comes from `supabase/migrations/`. So restore with
+the same or a newer version of this repository. A backup of an older version has no links, so the
+portal has none after restoring it.
 
 The file is not encrypted. It can be read only by your own user and is ignored by Git and Docker.
 Copy it to a private place outside this computer, and never send it by chat or email.
 
-A restore **replaces** all games and accounts: what was added after the backup is gone. It asks you
-to type `restore` first. Afterwards everybody signs in again with the password of that time, and
-open links no longer work. A file that is cut off or not a backup changes nothing.
+A restore **replaces** all games, links and accounts: what was added after the backup is gone. It asks
+you to type `restore` first. Afterwards everybody signs in again with the password of that time, and
+open invite and recovery links no longer work. A file that is cut off or not a backup changes nothing.
 
 Both commands work on the local stack only. Backing up a hosted database comes with the release.
 

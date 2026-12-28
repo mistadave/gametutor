@@ -6,6 +6,37 @@ version stays at 0.x.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+Tutorial links.
+
+### Added
+
+- A game's page lists its tutorial links, newest first, with title, website, type, language, tags,
+  description and the pseudonym of the member who added it. Anyone can read them and filter them by
+  type and language; the filters are kept in the address.
+- Members add links with up to five tags and a description. The title of a YouTube video or playlist is
+  filled in; for it, the member's browser asks YouTube while the link is added. An address that the game
+  has already leads to the existing link.
+- "My links" lists a member's own links, to change everything but the address, or to delete them.
+- The admin removes a link with a reason and restores it.
+- Each game tile shows the number of its links.
+- `npm run demo` also makes example links, and `npm run backup` and `npm run restore` include all links.
+
+### Changed
+
+- The user guidelines and the privacy notice are in version 2 and speak of links. Who has joined before
+  is not asked to accept them again.
+- To update an installation, apply the migrations (`npx supabase db push`) and rebuild the portal. An
+  older build cannot let anybody join the updated database.
+
+### Security
+
+- The rules of links are enforced in the database: only members who have joined and are not suspended
+  add, change or delete links, and only their own. Only `http` and `https` addresses are accepted.
+- Removed links and their reasons are hidden from everybody but their author and the admin. A removed
+  address cannot be added to the same game again.
+
 ## [0.2.0] - 2026-12-28
 
 Members by invitation.
