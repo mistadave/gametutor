@@ -5,7 +5,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(46);
+select plan(69);
 
 -- Games: "hidden" is not approved. People: c1 is joining, c2 a member, c3 suspended, c4 the admin,
 -- c5 a member who only wrote the links of the game "order" and whose account gets deleted.
@@ -349,6 +349,203 @@ select isnt_empty($$select 1 from public.link_tags() where tag = 'zz-c1-top'$$, 
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
 select throws_ok($$select * from public.link_tags()$$, '42501', null, 'a visitor cannot read the tags');
+
+-- My links: the own links of c5, as they were inserted above
+
+reset role;
+insert into private.links (id, game_id, author_id, url, title, type, language, created_at)
+select '00000000-0000-0000-0000-0000000011a5', id, '00000000-0000-0000-0000-0000000000c2',
+  'https://example.com/zz-c1-11a5', 'Of another member', 'article', 'en', '2002-01-01'
+from public.games where slug = 'zz-c1-other';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select results_eq(
+  $$select title, game_slug, game_name, removal_reason from public.my_links()$$,
+  $$values
+    ('Removed', 'zz-c1-order', 'zz c1 order', 'zz reason'),
+    ('Second A', 'zz-c1-order', 'zz c1 order', null),
+    ('Second B', 'zz-c1-order', 'zz c1 order', null),
+    ('Oldest', 'zz-c1-order', 'zz c1 order', null),
+    ('One', 'zz-c1-two', 'zz c1 two', null),
+    ('Two', 'zz-c1-two', 'zz c1 two', null),
+    ('Removed', 'zz-c1-two', 'zz c1 two', 'zz reason'),
+    ('Removed', 'zz-c1-gone', 'zz c1 gone', 'zz reason'),
+    ('Hidden', 'zz-c1-hidden', 'zz c1 hidden', null)$$,
+  'the own links of all games, newest first, equal times by id, the removed ones with their reason, and no link of another between them'
+);
+select results_eq(
+  $$select distinct pseudonym, removed_at is null, removal_reason is null from public.my_links() order by 2$$,
+  $$values ('zz-c5', false, false), ('zz-c5', true, true)$$,
+  'a removed link has its date and reason, and every row the own pseudonym'
+);
+create temp table zz_mine on commit drop as select * from public.my_links();
+reset role;
+update private.accounts set suspended_at = now(), suspension_reason = 'zz reason'
+where user_id = '00000000-0000-0000-0000-0000000000c5';
+set local role authenticated;
+select results_eq(
+  $$select * from public.my_links()$$, $$select * from zz_mine$$,
+  'a suspended member reads the same own links'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
+select results_eq(
+  $$select distinct pseudonym from public.my_links()$$, array['zz-c2'],
+  'another member gets their own links only'
+);
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select throws_ok($$select * from public.my_links()$$, '42501', null, 'a visitor has no own links to read');
+
+-- Changing and deleting: links of c5 in a game of their own, so that nothing above or below moves
+
+reset role;
+update private.accounts set suspended_at = null, suspension_reason = null
+where user_id = '00000000-0000-0000-0000-0000000000c5';
+insert into private.links (id, game_id, author_id, url, title, type, language, created_at, removed_at, removal_reason)
+select ('00000000-0000-0000-0000-00000000' || v.id)::uuid, g.id, '00000000-0000-0000-0000-0000000000c5',
+  'https://example.com/zz-c1-' || v.id, v.title, 'article', 'en', v.created,
+  case when v.removed then now() end, case when v.removed then 'zz reason' end
+from (values
+  ('5100', 'To change', timestamptz '2001-01-01', false),
+  ('5200', 'Newer', '2002-01-01', false),
+  ('5300', 'Removed', '2003-01-01', true)
+) v(id, title, created, removed)
+join public.games g on g.slug = 'zz-c1-empty';
+
+-- One call of update_link or delete_link: what it did, or the refusal.
+create function pg_temp.change(p_id text, p_title text default 'zz changed', p_tags text[] default '{}',
+  p_description text default '') returns text language plpgsql as $$
+begin
+  perform public.update_link(('00000000-0000-0000-0000-00000000' || p_id)::uuid, p_title, 'wiki', 'fr',
+    p_tags, p_description);
+  return 'changed';
+exception when others then
+  return case sqlstate when 'P0001' then sqlerrm else sqlstate end;
+end $$;
+create function pg_temp.remove(p_id text) returns text language plpgsql as $$
+begin
+  perform public.delete_link(('00000000-0000-0000-0000-00000000' || p_id)::uuid);
+  return 'deleted';
+exception when others then
+  return case sqlstate when 'P0001' then sqlerrm else sqlstate end;
+end $$;
+grant execute on function pg_temp.change(text, text, text[], text), pg_temp.remove(text) to anon, authenticated;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select is(
+  pg_temp.change('5100', '  New   title ', array[' Boss ', 'BOSS', 'fight'], E' First\r\nsecond \n'),
+  'changed', 'the author changes their link'
+);
+reset role;
+select results_eq(
+  $$select url, url_key, title, type::text, language::text, tags, description, created_at
+    from private.links where id = '00000000-0000-0000-0000-000000005100'$$,
+  $$values ('https://example.com/zz-c1-5100', md5(private.url_key('https://example.com/zz-c1-5100')),
+    'New title', 'wiki', 'fr', array['boss', 'fight'], E'First\nsecond', timestamptz '2001-01-01')$$,
+  'all five values are changed and cleaned; address, key and time of adding stay'
+);
+set local role authenticated;
+select results_eq(
+  $$select title from public.my_links() where game_slug = 'zz-c1-empty'$$,
+  array['Removed', 'Newer', 'New title'],
+  'a changed link keeps its place in the list'
+);
+select is(
+  pg_temp.change('5100', repeat('é', 150),
+    array(select repeat('é', 29) || n from generate_series(1, 5) n), repeat('é', 500)),
+  'changed', 'a title of 150, five tags of 30 and a description of 500 characters are accepted'
+);
+
+reset role;
+create temp table zz_before on commit drop as
+  select * from private.links where id::text ~ '-000000005[123]00$';
+
+set local role authenticated;
+select is(
+  array[
+    pg_temp.change('5100', ''),
+    pg_temp.change('5100', repeat('é', 151)),
+    pg_temp.change('5100', p_tags => array['a', 'b', 'c', 'd', 'e', 'f']),
+    pg_temp.change('5100', p_tags => array[repeat('é', 31)]),
+    pg_temp.change('5100', p_tags => array['a,b']),
+    pg_temp.change('5100', p_description => repeat('é', 501))
+  ],
+  array_fill('23514'::text, array[6]),
+  'a change has the limits of a new link'
+);
+select is(
+  array[pg_temp.change('5300'), pg_temp.remove('5300')],
+  array['link_removed', 'link_removed'],
+  'the author can neither change nor delete a removed link'
+);
+select is(
+  array[pg_temp.change('9999'), pg_temp.remove('9999')],
+  array['no_such_link', 'no_such_link'],
+  'an unknown id is refused'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
+select is(
+  array[pg_temp.change('5100'), pg_temp.remove('5100'), pg_temp.change('5300'), pg_temp.remove('5300')],
+  array_fill('no_such_link'::text, array[4]),
+  'a member gets the same answer for the link of somebody else, removed or not, as for no link'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c4","role":"authenticated"}';
+select is(
+  array[pg_temp.change('5100'), pg_temp.remove('5100')],
+  array['no_such_link', 'no_such_link'],
+  'the admin cannot change or delete the link of somebody else this way'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
+select is(
+  array[pg_temp.change('5100'), pg_temp.remove('5100')],
+  array['42501', '42501'],
+  'a joining person can change and delete nothing'
+);
+reset role;
+update private.accounts set suspended_at = now(), suspension_reason = 'zz reason'
+where user_id = '00000000-0000-0000-0000-0000000000c5';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select is(
+  array[pg_temp.change('5100'), pg_temp.remove('5100'), pg_temp.change('5300'), pg_temp.remove('5300')],
+  array_fill('42501'::text, array[4]),
+  'a suspended author can change and delete nothing'
+);
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select is(
+  array[pg_temp.change('5100'), pg_temp.remove('5100')],
+  array['42501', '42501'],
+  'a visitor can change and delete nothing'
+);
+reset role;
+select results_eq(
+  $$select * from private.links where id::text ~ '-000000005[123]00$' order by id$$,
+  $$select * from zz_before order by id$$,
+  'no refused call changes a row'
+);
+
+update private.accounts set suspended_at = null, suspension_reason = null
+where user_id = '00000000-0000-0000-0000-0000000000c5';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select is(
+  array[pg_temp.remove('5100'), pg_temp.remove('5100')],
+  array['deleted', 'no_such_link'],
+  'the author deletes a link once; a second call is refused'
+);
+select results_eq(
+  $$select title from public.my_links() where game_slug = 'zz-c1-empty'$$,
+  array['Removed', 'Newer'],
+  'the second call deleted nothing else, and the removed link stays'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
+select results_eq(
+  $$select outcome from public.add_link('zz-c1-empty', 'https://example.com/zz-c1-5100', 'zz title', 'article', 'en')$$,
+  array['added'],
+  'another member can add the address of a deleted link'
+);
 
 -- A deleted account
 
