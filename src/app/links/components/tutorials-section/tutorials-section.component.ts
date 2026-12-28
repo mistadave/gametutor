@@ -12,26 +12,52 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
+import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { LinksApi } from '../../data/links.api';
+import {
+  filterLinks,
+  LinkFilter,
+  NO_LINK_FILTER,
+  offeredLanguages,
+  offeredTypes,
+  readLinkFilter,
+  toLinkQueryParams,
+} from '../../model/filter-links';
+import { LINK_LANGUAGES, LINK_TYPES } from '../../model/link';
 import { LinkFormDialogComponent } from '../link-form-dialog/link-form-dialog.component';
 import { LinkRowComponent } from '../link-row/link-row.component';
+
+/** The selection with the value added or taken out, in the fixed order. */
+const toggle = <T extends string>(all: readonly { value: T }[], selected: readonly T[], value: string): T[] =>
+  all.map((entry) => entry.value).filter((item) => selected.includes(item) !== (item === value));
 
 /** The section "Tutorials" on the page of a game, in every state of its links. */
 @Component({
   selector: 'app-tutorials-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, LinkFormDialogComponent, LinkRowComponent, RouterLink, StatusMessageComponent],
+  imports: [
+    ButtonComponent,
+    FilterGroupComponent,
+    LinkFormDialogComponent,
+    LinkRowComponent,
+    RouterLink,
+    StatusMessageComponent,
+  ],
   templateUrl: './tutorials-section.component.html',
   styleUrl: './tutorials-section.component.scss',
 })
 export class TutorialsSectionComponent {
   private readonly api = inject(LinksApi);
   private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
 
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
@@ -47,6 +73,13 @@ export class TutorialsSectionComponent {
   protected readonly visible = computed(() =>
     this.links.hasValue() ? this.links.value().filter((link) => link.removedAt === null) : [],
   );
+
+  // The address is the only place where the filter is kept (D-08).
+  protected readonly filter = computed(() => readLinkFilter(this.params()));
+  protected readonly types = computed(() => offeredTypes(this.visible(), this.filter()));
+  protected readonly languages = computed(() => offeredLanguages(this.visible(), this.filter()));
+  protected readonly shown = computed(() => filterLinks(this.visible(), this.filter()));
+  protected readonly active = computed(() => this.filter().types.length + this.filter().languages.length > 0);
 
   // Cosmetic only: the database decides who may add. Never a parameter of the read, or the list
   // would flash while the sign-in is checked.
@@ -68,7 +101,8 @@ export class TutorialsSectionComponent {
     if (!this.links.hasValue()) return '';
     const total = this.visible().length;
     if (total === 0) return '';
-    return total === 1 ? '1 link' : `${total} links`;
+    const all = `${total} ${total === 1 ? 'link' : 'links'}`;
+    return this.active() ? `${this.shown().length} of ${all}` : all;
   });
 
   constructor() {
@@ -126,13 +160,46 @@ export class TutorialsSectionComponent {
     if (!this.visible().some((link) => link.id === id)) this.stale.set(true);
   }
 
-  protected focusHeading(): void {
-    this.heading().nativeElement.focus();
+  protected toggleType(value: string): void {
+    this.keepFocus(offeredTypes(this.visible(), NO_LINK_FILTER), value);
+    this.change({ ...this.filter(), types: toggle(LINK_TYPES, this.filter().types, value) });
+  }
+
+  protected toggleLanguage(value: string): void {
+    this.keepFocus(offeredLanguages(this.visible(), NO_LINK_FILTER), value);
+    this.change({ ...this.filter(), languages: toggle(LINK_LANGUAGES, this.filter().languages, value) });
+  }
+
+  protected clearFilters(): void {
+    this.change(NO_LINK_FILTER);
+    // The pressed button disappears with the filters, so the focus would be lost.
+    this.focusHeading({ preventScroll: true });
+  }
+
+  protected focusHeading(options?: FocusOptions): void {
+    this.heading().nativeElement.focus(options);
   }
 
   protected reload(): void {
     // The pressed button disappears with the error box. The heading stays in every state.
-    this.heading().nativeElement.focus({ preventScroll: true });
+    this.focusHeading({ preventScroll: true });
     this.links.reload();
+  }
+
+  /** Writes the filter into the address, without a history entry and without scrolling. */
+  private change(filter: LinkFilter): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: toLinkQueryParams(filter),
+      replaceUrl: true,
+      scroll: 'manual',
+    });
+  }
+
+  /** A value that no link has is offered only while selected, so releasing it removes its button. */
+  private keepFocus(ofTheLinks: readonly { value: string }[], pressed: string): void {
+    if (!ofTheLinks.some((option) => option.value === pressed)) {
+      this.focusHeading({ preventScroll: true });
+    }
   }
 }
