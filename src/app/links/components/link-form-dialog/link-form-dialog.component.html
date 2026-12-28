@@ -9,6 +9,9 @@
       [error]="addressError()"
       [formField]="linkForm.url"
     />
+    @if (refusedId(); as id) {
+      <button appButton type="button" (click)="show(id)">Show the link</button>
+    }
     <app-input-field label="Title" [maxlength]="150" [formField]="linkForm.title" />
     <app-select-field label="Type" placeholder="Choose a type" [options]="types" [formField]="linkForm.type" />
     <app-select-field
@@ -16,6 +19,18 @@
       placeholder="Choose a language"
       [options]="languages"
       [formField]="linkForm.language"
+    />
+    <app-input-field
+      label="Tags (optional)"
+      hint="Up to 5, separated by commas, for example: boss, build"
+      [plain]="true"
+      [formField]="linkForm.tags"
+    />
+    <app-text-area
+      label="Description (optional)"
+      [maxlength]="500"
+      [hint]="counter()"
+      [formField]="linkForm.description"
     />
     @if (problem()) {
       <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>

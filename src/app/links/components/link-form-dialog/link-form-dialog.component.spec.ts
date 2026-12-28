@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { SessionService, SessionStatus } from '@core/session.service';
+import { FakeSessionService } from '@core/session.testing';
 import { LinksApi, NOT_ANSWERED } from '../../data/links.api';
 import { FakeLinksApi } from '../../data/links.testing';
 import { LinkFormDialogComponent } from './link-form-dialog.component';
@@ -12,12 +14,22 @@ describe('LinkFormDialogComponent', () => {
   let fixture: ComponentFixture<LinkFormDialogComponent>;
   let element: HTMLElement;
   let api: FakeLinksApi;
+  let session: FakeSessionService;
+  /** What the dialog reported, in order, and whether it was closed by then. */
+  let reports: string[];
   let added: { id: string }[];
   let closes: number;
 
   beforeEach(() => {
     api = new FakeLinksApi();
-    TestBed.configureTestingModule({ providers: [{ provide: LinksApi, useValue: api }] });
+    session = new FakeSessionService();
+    session.set({ status: 'member' });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LinksApi, useValue: api },
+        { provide: SessionService, useValue: session },
+      ],
+    });
     fixture = TestBed.createComponent(LinkFormDialogComponent);
     fixture.componentRef.setInput('slug', 'elden-ring');
     fixture.componentRef.setInput('gameName', 'Elden Ring');
@@ -25,8 +37,15 @@ describe('LinkFormDialogComponent', () => {
     document.body.appendChild(element);
     added = [];
     closes = 0;
+    reports = [];
+    const report = (name: string) => reports.push(`${name}${dialog().open ? ' while open' : ''}`);
     fixture.componentInstance.added.subscribe((entry) => added.push(entry));
-    fixture.componentInstance.closed.subscribe(() => closes++);
+    fixture.componentInstance.closed.subscribe(() => {
+      closes++;
+      report('closed');
+    });
+    fixture.componentInstance.shown.subscribe((id) => report(`shown ${id}`));
+    fixture.componentInstance.rightGone.subscribe(() => report('rightGone'));
     fixture.detectChanges();
   });
 
@@ -34,11 +53,14 @@ describe('LinkFormDialogComponent', () => {
 
   const dialog = () => element.querySelector('dialog')!;
   const inputs = () => [...element.querySelectorAll('input')];
+  const area = () => element.querySelector('textarea')!;
   const selects = () => [...element.querySelectorAll('select')];
   const address = () => inputs()[0]!;
   const button = (name: string) =>
     [...element.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
   const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
+  /** The line below the field with this index of `inputs()`, or below the text area. */
+  const hint = (field: HTMLElement) => field.closest('app-input-field, app-text-area')!.querySelector('.hint')?.textContent;
   /** The messages at the fields, by the label of the field. */
   const errors = () =>
     Object.fromEntries(
@@ -74,6 +96,12 @@ describe('LinkFormDialogComponent', () => {
     await settle();
   }
 
+  async function write(text: string) {
+    area().value = text;
+    area().dispatchEvent(new Event('input'));
+    await settle();
+  }
+
   async function choose(index: number, value: string) {
     const field = selects()[index]!;
     field.value = value;
@@ -88,10 +116,12 @@ describe('LinkFormDialogComponent', () => {
     await choose(1, 'en');
   }
 
-  const values = () => [...inputs(), ...selects()].map((field) => field.value);
-  const FILLED = [ADDRESS, 'All bosses', 'video', 'en'];
+  /** Address, title and tags, type and language, description. */
+  const values = () => [...inputs(), ...selects(), area()].map((field) => field.value);
+  const FILLED = [ADDRESS, 'All bosses', '', 'video', 'en', ''];
+  const EMPTIED = ['', '', '', '', '', ''];
 
-  it('asks for address, title, type and language, with the name of the game and nothing chosen', async () => {
+  it('asks for six values, with the name of the game, the hints and nothing chosen', async () => {
     await open();
 
     expect(dialog().matches(':modal')).toBeTrue();
@@ -101,8 +131,10 @@ describe('LinkFormDialogComponent', () => {
       'Title',
       'Type',
       'Language',
+      'Tags (optional)',
+      'Description (optional)',
     ]);
-    expect(values()).toEqual(['', '', '', '']);
+    expect(values()).toEqual(EMPTIED);
     expect([...selects()[0]!.options].map((o) => o.textContent!.trim())).toEqual([
       'Choose a type', 'Video', 'Article', 'Wiki', 'Forum', 'Tool', 'Other',
     ]);
@@ -111,10 +143,24 @@ describe('LinkFormDialogComponent', () => {
     ]);
     expect(address().type).toBe('url');
     expect(address().hasAttribute('maxlength')).toBeFalse();
-    expect(element.querySelector('.hint')!.textContent).toBe('Starts with http:// or https://.');
+    expect(hint(address())).toBe('Starts with http:// or https://.');
     expect(inputs()[1]!.maxLength).toBe(150);
-    expect([...inputs(), ...selects()].every((f) => f.getAttribute('aria-required') === 'true')).toBeTrue();
+    expect(hint(inputs()[2]!)).toBe('Up to 5, separated by commas, for example: boss, build');
+    expect(area().rows).toBe(4);
+    expect(area().maxLength).toBe(500);
+    const required = [inputs()[0]!, inputs()[1]!, ...selects()];
+    expect(required.every((f) => f.getAttribute('aria-required') === 'true')).toBeTrue();
+    expect([inputs()[2]!, area()].some((f) => f.hasAttribute('aria-required'))).toBeFalse();
     expect(document.activeElement).toBe(address());
+  });
+
+  it('counts the characters of the description while it is typed', async () => {
+    await open();
+    expect(hint(area())).toBe('0 of 500 characters. Plain text only.');
+
+    await write('Best start\n!');
+
+    expect(hint(area())).toBe('12 of 500 characters. Plain text only.');
   });
 
   it('names all four missing values at once, focuses "Address" and sends nothing', async () => {
@@ -142,7 +188,66 @@ describe('LinkFormDialogComponent', () => {
     expect(api.sent).toEqual([]);
   });
 
-  it('sends the values for the game, without tags and description', async () => {
+  const local: [string, string][] = [
+    ['ftp://example.com', INVALID],
+    ['https://kim@example.com', INVALID],
+    [`https://example.com/${'a'.repeat(2000)}`, 'Use an address of at most 2000 characters.'],
+  ];
+
+  for (const [text, message] of local) {
+    it(`refuses "${text.slice(0, 30)}" at the address field and sends nothing`, async () => {
+      await open();
+      await fill();
+      await type(0, text);
+      await press('Add link');
+
+      expect(errors()).toEqual({ Address: message });
+      expect(document.activeElement).toBe(address());
+      expect(api.sent).toEqual([]);
+    });
+  }
+
+  it('takes 5 different tags of 30 characters', async () => {
+    const tags = ['a', 'b', 'c', 'd', 'e'].map((letter) => letter.repeat(30));
+    await open();
+    await fill();
+    await type(2, `${tags.join(', ')}, ${tags[0]!.toUpperCase()},`);
+    await press('Add link');
+
+    expect(errors()).toEqual({});
+    expect(api.sent.map((sent) => sent.tags)).toEqual([tags]);
+  });
+
+  const tagProblems: [string, string][] = [
+    ['one,two,three,four,five,six', 'Use at most 5 tags.'],
+    [`boss, ${'a'.repeat(31)}`, 'Each tag can have at most 30 characters.'],
+  ];
+
+  for (const [text, message] of tagProblems) {
+    it(`says "${message}" at the tags, focuses them and sends nothing`, async () => {
+      await open();
+      await fill();
+      await type(2, text);
+      await press('Add link');
+
+      expect(errors()).toEqual({ 'Tags (optional)': message });
+      expect(document.activeElement).toBe(inputs()[2]!);
+      expect(api.sent).toEqual([]);
+    });
+  }
+
+  it('sends tags and description cleaned', async () => {
+    await open();
+    await fill();
+    await type(2, ' Boss, BOSS,  boss  fight ,, ');
+    await write('  All of them.\nIn order.  \n');
+    await press('Add link');
+
+    expect(api.sent[0]!.tags).toEqual(['boss', 'boss fight']);
+    expect(api.sent[0]!.description).toBe('All of them.\nIn order.');
+  });
+
+  it('sends the values for the game, with tags and description empty when left out', async () => {
     await open();
     await fill();
     await press('Add link');
@@ -177,7 +282,7 @@ describe('LinkFormDialogComponent', () => {
     expect(closes).toBe(1);
 
     await open();
-    expect(values()).toEqual(['', '', '', '']);
+    expect(values()).toEqual(EMPTIED);
     expect(errors()).toEqual({});
     expect(button('Add link').hasAttribute('aria-disabled')).toBeFalse();
   });
@@ -208,12 +313,124 @@ describe('LinkFormDialogComponent', () => {
     expect(alert()).toBeUndefined();
   });
 
-  it('explains a removed address with one fixed sentence, without title or id', async () => {
-    await refused((held) => held.answer({ outcome: 'removed', id: 'link-secret' }));
+  it('explains a removed address with one fixed sentence and no button, as a member gets it', async () => {
+    await refused((held) => held.answer({ outcome: 'removed', id: null }));
 
     expect(errors()).toEqual({ Address: REMOVED });
-    expect(element.textContent).not.toContain('link-secret');
+    expect(button('Show the link')).toBeUndefined();
     expect(document.activeElement).toBe(address());
+  });
+
+  it('offers "Show the link" for a removed address with an id, as the admin gets it', async () => {
+    await refused((held) => held.answer({ outcome: 'removed', id: 'link-7' }));
+
+    expect(errors()).toEqual({ Address: REMOVED });
+    expect(element.textContent).not.toContain('link-7');
+    await press('Show the link');
+    expect(reports).toEqual(['closed', 'shown link-7']);
+  });
+
+  it('closes on "Show the link", then reports the listed link, and keeps the typed values', async () => {
+    await refused((held) => held.answer({ outcome: 'listed', id: 'link-1', title: 'Boss guide' }));
+    const show = button('Show the link');
+    expect(show.type).toBe('button');
+    expect(show.previousElementSibling).toBe(address().closest('app-input-field'));
+
+    await press('Show the link');
+
+    expect(dialog().open).toBeFalse();
+    expect(reports).toEqual(['closed', 'shown link-1']);
+    expect(api.sent.length).toBe(1);
+
+    await open();
+    expect(values()).toEqual(FILLED);
+  });
+
+  it('drops the error and the button as soon as the address is changed', async () => {
+    await refused((held) => held.answer({ outcome: 'listed', id: 'link-1', title: 'Boss guide' }));
+
+    await type(1, 'Another title');
+    expect(Object.keys(errors())).toEqual(['Address']);
+
+    await type(0, `${ADDRESS}-2`);
+
+    expect(errors()).toEqual({});
+    expect(button('Show the link')).toBeUndefined();
+  });
+
+  it('says nothing about an address that was changed while it was added', async () => {
+    const held = api.holdAdd();
+    await open();
+    await fill();
+    await press('Add link');
+    await type(0, `${ADDRESS}-2`);
+
+    held.answer({ outcome: 'listed', id: 'link-1', title: 'Boss guide' });
+    await settle();
+
+    expect(errors()).toEqual({});
+    expect(button('Show the link')).toBeUndefined();
+    expect(button('Add link').hasAttribute('aria-disabled')).toBeFalse();
+  });
+
+  /** The answer "not allowed", after which the check of the session finds this state. */
+  function sessionBecomes(status: SessionStatus) {
+    return spyOn(session, 'refresh').and.callFake(async () => {
+      session.set({ status });
+      return session.state();
+    });
+  }
+
+  for (const status of ['suspended', 'signedOut', 'detailsUnavailable'] as const) {
+    it(`closes and reports it when the right to add is gone, for the state ${status}`, async () => {
+      const refresh = sessionBecomes(status);
+      const held = api.holdAdd();
+      await open();
+      await fill();
+      await press('Add link');
+      expect(button('Adding…')).toBeTruthy();
+
+      held.fail('notAllowed');
+      await settle();
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(dialog().open).toBeFalse();
+      expect(reports).toEqual(['closed', 'rightGone']);
+      expect(values()).toEqual(FILLED);
+    });
+  }
+
+  it('reports the lost right also when the form was closed meanwhile', async () => {
+    sessionBecomes('suspended');
+    const held = api.holdAdd();
+    await open();
+    await fill();
+    await press('Add link');
+    await press('Close form');
+
+    held.fail('notAllowed');
+    await settle();
+
+    expect(reports).toEqual(['closed', 'rightGone']);
+  });
+
+  it('shows the notice for no answer when the person may still add links', async () => {
+    const refresh = sessionBecomes('member');
+    const consoleError = spyOn(console, 'error');
+    await refused((held) => held.fail('notAllowed'));
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(alert()).toBe(NOT_ANSWERED);
+    expect(errors()).toEqual({});
+    expect(reports).toEqual([]);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('shows markup in the title of the listed link as text', async () => {
+    await refused((held) => held.answer({ outcome: 'listed', id: 'link-1', title: '<img src="x">' }));
+
+    expect(element.querySelector('img')).toBeNull();
+    expect(errors()).toEqual({ Address: 'This address is already listed for this game as "<img src="x">".' });
   });
 
   it('explains an address the database refuses', async () => {

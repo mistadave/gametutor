@@ -1,19 +1,44 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 
+import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { SelectFieldComponent } from '@shared/ui/select-field/select-field.component';
+import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
 import { AddResult, LinksApi, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { addressProblem, NOT_A_WEB_ADDRESS } from '../../model/address';
 import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType } from '../../model/link';
+import { MAX_TAG_LENGTH, MAX_TAGS, parseTags } from '../../model/tags';
 
 /** Why the last try did not add the link: what the database said about the address. */
 type Refusal = Exclude<AddResult, { outcome: 'added' }> | { outcome: 'invalid' };
 
-const EMPTY = { url: '', title: '', type: '', language: '' };
+const EMPTY = { url: '', title: '', type: '', language: '', tags: '', description: '' };
 const NO_TITLE = 'Enter a title.';
+
+const asError = (message: string | null) => (message ? { kind: 'rule', message } : undefined);
+
+function tagsProblem(text: string): string | null {
+  const tags = parseTags(text);
+  if (tags.length > MAX_TAGS) return `Use at most ${MAX_TAGS} tags.`;
+  // Characters as the database counts them.
+  return tags.some((tag) => [...tag].length > MAX_TAG_LENGTH)
+    ? `Each tag can have at most ${MAX_TAG_LENGTH} characters.`
+    : null;
+}
 
 /** The form for adding a link to a game. What was typed stays until the link is added. */
 @Component({
@@ -27,11 +52,13 @@ const NO_TITLE = 'Enter a title.';
     InputFieldComponent,
     NoticeComponent,
     SelectFieldComponent,
+    TextAreaComponent,
   ],
   templateUrl: './link-form-dialog.component.html',
 })
 export class LinkFormDialogComponent {
   private readonly api = inject(LinksApi);
+  private readonly session = inject(SessionService);
 
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
@@ -39,6 +66,10 @@ export class LinkFormDialogComponent {
   /** The database has added the link, also if the dialog was closed meanwhile. */
   readonly added = output<{ id: string }>();
   readonly closed = output<void>();
+  /** The id of the listed or removed link to show, after the dialog has closed. */
+  readonly shown = output<string>();
+  /** The member may no longer add links. Reported after the dialog has closed. */
+  readonly rightGone = output<void>();
 
   protected readonly types = LINK_TYPES;
   protected readonly languages = LINK_LANGUAGES;
@@ -46,7 +77,15 @@ export class LinkFormDialogComponent {
   protected readonly pending = signal(false);
   /** A failure of the whole form. Not a form error: that would block the next try. */
   protected readonly problem = signal('');
-  private readonly refusal = signal<Refusal | null>(null);
+  private readonly data = signal(EMPTY);
+  private readonly address = computed(() => this.data().url);
+  /** Says something about one address only, so another one empties it. */
+  private readonly refusal = linkedSignal({ source: this.address, computation: (): Refusal | null => null });
+  /** The link the database named with its refusal. */
+  protected readonly refusedId = computed(() => {
+    const refusal = this.refusal();
+    return refusal && 'id' in refusal ? refusal.id : null;
+  });
   protected readonly addressError = computed(() => {
     const refusal = this.refusal();
     switch (refusal?.outcome) {
@@ -55,24 +94,26 @@ export class LinkFormDialogComponent {
       case 'removed':
         return 'The admin removed this address from this game. Only the admin can restore it.';
       case 'invalid':
-        return 'Enter a web address that starts with http:// or https://.';
+        return NOT_A_WEB_ADDRESS;
       default:
         return '';
     }
   });
 
-  private readonly data = signal(EMPTY);
+  protected readonly counter = computed(
+    () => `${this.data().description.length} of 500 characters. Plain text only.`,
+  );
 
   protected readonly linkForm = form(
     this.data,
     (path) => {
       required(path.url, { message: 'Enter the address of the link.' });
+      validate(path.url, ({ value }) => asError(addressProblem(value())));
       required(path.title, { message: NO_TITLE });
-      validate(path.title, ({ value }) =>
-        value() && !value().trim() ? { kind: 'rule', message: NO_TITLE } : undefined,
-      );
+      validate(path.title, ({ value }) => asError(value() && !value().trim() ? NO_TITLE : null));
       required(path.type, { message: 'Choose a type.' });
       required(path.language, { message: 'Choose a language.' });
+      validate(path.tags, ({ value }) => asError(tagsProblem(value())));
     },
     {
       submission: {
@@ -83,9 +124,26 @@ export class LinkFormDialogComponent {
     },
   );
 
+  /** What to report once the dialog has closed: until then the page behind it takes no focus. */
+  private readonly leaving = signal<(() => void) | null>(null);
+
   protected close(): void {
     this.open.set(false);
     this.closed.emit();
+    const report = this.leaving();
+    this.leaving.set(null);
+    report?.();
+  }
+
+  protected show(id: string): void {
+    this.leave(() => this.shown.emit(id));
+  }
+
+  private leave(report: () => void): void {
+    // Closed already, for example with "Close form" while the answer was on its way.
+    if (!this.open()) return report();
+    this.leaving.set(report);
+    this.open.set(false);
   }
 
   private async add(): Promise<void> {
@@ -93,7 +151,7 @@ export class LinkFormDialogComponent {
     this.pending.set(true);
     this.problem.set('');
     this.refusal.set(null);
-    const { url, title, type, language } = this.data();
+    const { url, title, type, language, tags, description } = this.data();
     try {
       const result = await this.api.addLink({
         slug: this.slug(),
@@ -101,8 +159,8 @@ export class LinkFormDialogComponent {
         title,
         type: type as LinkType,
         language: language as LinkLanguage,
-        tags: [],
-        description: '',
+        tags: parseTags(tags),
+        description: description.trim(),
       });
       if (result.outcome === 'added') {
         this.linkForm().reset(EMPTY);
@@ -110,16 +168,28 @@ export class LinkFormDialogComponent {
         this.added.emit({ id: result.id });
         this.open.set(false);
       } else {
-        this.refuse(result);
+        this.refuse(url, result);
       }
     } catch (error) {
-      if (problemOf(error) === 'invalidAddress') this.refuse({ outcome: 'invalid' });
+      const problem = problemOf(error);
+      if (problem === 'invalidAddress') this.refuse(url, { outcome: 'invalid' });
+      else if (problem === 'notAllowed') await this.checkRight();
       else this.problem.set(NOT_ANSWERED);
     }
     this.pending.set(false);
   }
 
-  private refuse(refusal: Refusal): void {
+  /** The database refused the right to add, of which the session may not know yet. */
+  private async checkRight(): Promise<void> {
+    await this.session.refresh();
+    const { status } = this.session.state();
+    if (status === 'member' || status === 'admin') this.problem.set(NOT_ANSWERED);
+    else this.leave(() => this.rightGone.emit());
+  }
+
+  private refuse(sent: string, refusal: Refusal): void {
+    // The address was changed while the answer was on its way.
+    if (this.address() !== sent) return;
     this.refusal.set(refusal);
     this.linkForm.url().focusBoundControl();
   }
