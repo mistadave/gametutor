@@ -16,6 +16,7 @@ import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.compo
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+import { LinkCounts } from '../../../links';
 import { GameTileComponent } from '../../components/game-tile/game-tile.component';
 import { GameStore } from '../../data/game.store';
 import {
@@ -56,6 +57,7 @@ export class CataloguePageComponent {
     { read: ElementRef },
   );
   protected readonly games = inject(GameStore).games;
+  protected readonly linkCounts = inject(LinkCounts);
 
   // The address is the only place where the filter is kept (D-14).
   protected readonly filter = computed(() => readFilter(this.params()));
@@ -71,6 +73,8 @@ export class CataloguePageComponent {
   });
 
   constructor() {
+    // Read on every opening: links may have been added or removed since the last one.
+    this.linkCounts.refresh();
     // The visitor reads a fixed text; what really went wrong is for the console.
     effect(() => {
       const error = this.games.error();
@@ -110,6 +114,7 @@ export class CataloguePageComponent {
     // The pressed button disappears with the error box. The heading stays in every state.
     this.heading().nativeElement.focus({ preventScroll: true });
     this.games.reload();
+    this.linkCounts.refresh();
   }
 
   /** A value that no game has is offered only while selected, so releasing it removes its button. */

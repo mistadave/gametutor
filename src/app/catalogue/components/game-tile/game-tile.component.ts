@@ -24,4 +24,11 @@ export class GameTileComponent {
   protected readonly genre = computed(() => genreInfo(this.game().mainGenre));
   protected readonly genres = computed(() => genreLabels(this.game()));
   protected readonly platforms = computed(() => platformInfos(this.game()));
+  /** Empty while the number is not known: never a wrong zero. */
+  protected readonly links = computed(() => {
+    const count = this.linkCount();
+    if (count === undefined) return '';
+    if (count === 0) return 'No links yet';
+    return count === 1 ? '1 link' : `${count} links`;
+  });
 }

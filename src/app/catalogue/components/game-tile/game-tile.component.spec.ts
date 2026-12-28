@@ -233,7 +233,8 @@ describe('GameTileComponent', () => {
   }
 
   it('wraps a very long word inside the tile, without cutting it', () => {
-    const host = render({ ...example('celeste'), name: 'W'.repeat(200) });
+    const platforms: Game['platforms'] = ['pc', 'playstation', 'xbox', 'nintendo', 'mobile'];
+    const host = render({ ...example('celeste'), name: 'W'.repeat(200), platforms }, 1234);
     document.body.appendChild(host);
     host.style.width = '256px';
     const link = host.querySelector('a');
@@ -242,6 +243,8 @@ describe('GameTileComponent', () => {
     expect(name).not.toBeNull();
     expect(link?.getBoundingClientRect().width).toBe(256);
     expect(name!.scrollWidth).toBeLessThanOrEqual(name!.clientWidth);
+    // Neither the number nor a tag sticks out of the tile.
+    expect(link!.scrollWidth).toBeLessThanOrEqual(link!.clientWidth);
     // Nothing hides what does not fit: no hidden overflow and no line clamp.
     const style = getComputedStyle(name!);
     expect(style.overflow).toBe('visible');
