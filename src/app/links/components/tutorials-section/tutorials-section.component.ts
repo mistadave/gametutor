@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -57,6 +58,7 @@ export class TutorialsSectionComponent {
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
 
   readonly slug = input.required<string>();
@@ -93,8 +95,8 @@ export class TutorialsSectionComponent {
   private readonly stale = signal(false);
   /** The new link, while the dialog that added it is still open. */
   private readonly behindDialog = signal<string | undefined>(undefined);
-  /** The link whose row gets the focus as soon as it is there. */
-  private readonly focusId = signal<string | undefined>(undefined);
+  /** A link that has to be on the page, also against the filters; with `focus`, its title gets it. */
+  private readonly wanted = signal<{ id: string; focus: boolean } | undefined>(undefined);
 
   /** The line above the list. Empty while there are no rows. */
   protected readonly count = computed(() => {
@@ -114,15 +116,23 @@ export class TutorialsSectionComponent {
       }
     });
     afterRenderEffect(() => {
-      const id = this.focusId();
-      if (id === undefined) return;
-      const row = this.rows().find((entry) => entry.link().id === id);
-      if (row) row.focusTitle();
+      const wanted = this.wanted();
+      if (!wanted) return;
+      const link = this.visible().find((entry) => entry.id === wanted.id);
+      // The filters would hide it. Its row is there in a later run.
+      if (link && !filterLinks([link], this.filter()).length) {
+        this.change(NO_LINK_FILTER);
+        return;
+      }
+      const row = this.rows().find((entry) => entry.link().id === wanted.id);
+      if (row) {
+        if (wanted.focus) row.focusTitle();
+      }
       // A read is still to come or on its way, or the row is not rendered yet.
-      else if (this.stale() || this.links.isLoading() || this.visible().some((link) => link.id === id)) return;
+      else if (this.stale() || this.links.isLoading() || link) return;
       // The link is gone.
-      else this.focusHeading();
-      this.focusId.set(undefined);
+      else if (wanted.focus) this.focusHeading();
+      this.wanted.set(undefined);
     });
     // The visitor reads a fixed text; what really went wrong is for the console.
     effect(() => {
@@ -142,8 +152,13 @@ export class TutorialsSectionComponent {
   protected added({ id }: { id: string }): void {
     this.stale.set(true);
     // Behind the open dialog the page is inert, where nothing is announced or focused.
-    if (this.formOpen()) this.behindDialog.set(id);
-    else this.announcement.set('Link added.');
+    if (this.formOpen()) {
+      this.behindDialog.set(id);
+      return;
+    }
+    this.announcement.set('Link added.');
+    // Too late to take the focus along.
+    this.wanted.set({ id, focus: false });
   }
 
   protected formClosed(): void {
@@ -151,12 +166,12 @@ export class TutorialsSectionComponent {
     if (id === undefined) return;
     this.behindDialog.set(undefined);
     this.announcement.set('Link added.');
-    this.focusId.set(id);
+    this.wanted.set({ id, focus: true });
   }
 
   /** For a link that the database named when it refused the same address. */
   protected showLink(id: string): void {
-    this.focusId.set(id);
+    this.wanted.set({ id, focus: true });
     if (!this.visible().some((link) => link.id === id)) this.stale.set(true);
   }
 
@@ -188,11 +203,14 @@ export class TutorialsSectionComponent {
 
   /** Writes the filter into the address, without a history entry and without scrolling. */
   private change(filter: LinkFilter): void {
+    // "Back to games" reads the state of the history entry, which a navigation replaces.
+    const state = this.location.getState() as { fromCatalogue?: boolean } | null;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: toLinkQueryParams(filter),
       replaceUrl: true,
       scroll: 'manual',
+      state: { fromCatalogue: !!state?.fromCatalogue },
     });
   }
 
