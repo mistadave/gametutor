@@ -2,7 +2,7 @@
 
 <section aria-labelledby="invite-heading">
   <h2 id="invite-heading">Invite someone</h2>
-  <app-invite-form (created)="invited($event)" />
+  <app-invite-form [busy]="working() !== null || shown() !== null" (created)="invited($event)" />
 </section>
 
 @if (accounts.hasValue()) {
@@ -15,7 +15,8 @@
             <app-account-row
               [account]="account"
               [own]="account.userId === ownId()"
-              [working]="working().has(account.userId)"
+              [working]="working() === account.userId"
+              [busy]="linking()"
               [problem]="problems()[account.userId] ?? ''"
               (picked)="act(account, $event)"
             />
@@ -34,7 +35,8 @@
           <app-account-row
             [account]="account"
             [own]="account.userId === ownId()"
-            [working]="working().has(account.userId)"
+            [working]="working() === account.userId"
+            [busy]="linking()"
             [problem]="problems()[account.userId] ?? ''"
             (picked)="act(account, $event)"
           />

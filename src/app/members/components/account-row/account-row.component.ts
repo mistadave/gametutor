@@ -26,6 +26,8 @@ export class AccountRowComponent {
   readonly own = input<boolean>(false);
   /** A link is being created for this person. */
   readonly working = input<boolean>(false);
+  /** A link is being created or shown for somebody: none can be asked for now. */
+  readonly busy = input<boolean>(false);
   /** Why the last action of this row failed. */
   readonly problem = input<string>('');
   readonly picked = output<RowAction>();

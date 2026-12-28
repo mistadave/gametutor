@@ -75,8 +75,15 @@ export class MembersPageComponent {
   /** The account whose row asked for that link; null for the invite form. */
   private linkFor: Account | null = null;
 
-  /** User ids for which a link is being created. */
-  protected readonly working = signal<ReadonlySet<string>>(new Set());
+  /** The user id whose row is creating a link. */
+  protected readonly working = signal<string | null>(null);
+  /**
+   * One link at a time: the answer of a second request would replace the link in the dialog, and the
+   * first one would be lost.
+   */
+  protected readonly linking = computed(
+    () => this.working() !== null || this.shown() !== null || this.inviteForm().pending(),
+  );
   /** Why the last action of a row failed, by user id. */
   protected readonly problems = signal<Readonly<Record<string, string>>>({});
   /** The question that is open. The dialogs are here, so reading the lists cannot close them. */
@@ -129,8 +136,8 @@ export class MembersPageComponent {
   /** New invite link or recovery link, without a question. */
   private async createLink(account: Account): Promise<void> {
     const { userId, email, pseudonym, joinedAt } = account;
-    if (this.working().has(userId)) return;
-    this.working.update((ids) => new Set(ids).add(userId));
+    if (this.linking()) return;
+    this.working.set(userId);
     this.setProblem(userId, '');
     try {
       const link = await (joinedAt ? this.api.createRecovery(userId) : this.api.createInvite(email));
@@ -140,7 +147,7 @@ export class MembersPageComponent {
       this.setProblem(userId, problem === 'alreadyMember' ? 'This person has already joined. Reload the members.' : NOT_ANSWERED);
       this.refused(problem);
     }
-    this.working.update((ids) => new Set([...ids].filter((id) => id !== userId)));
+    this.working.set(null);
   }
 
   private show(name: string, link: CreatedLink, from: Account | null): void {

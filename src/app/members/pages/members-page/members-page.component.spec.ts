@@ -299,19 +299,49 @@ describe('MembersPageComponent', () => {
       expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Recovery link for Pixel_Pete');
     });
 
-    it('ignores repeated presses while a row works and leaves the other rows usable', async () => {
+    const links = () => api.calls.filter(([method]) => method === 'createInvite' || method === 'createRecovery');
+    const disabled = (name: string) => button(name).getAttribute('aria-disabled') === 'true';
+
+    it('asks for one link at a time, over all rows and the invite form', async () => {
       api.wait();
 
       await press(NEW_LINK);
       const working = button('Creating link… for kim@example.com');
       working.click();
-      await settle();
-
-      expect(working.getAttribute('aria-disabled')).toBe('true');
-      expect(api.calls.filter(([method]) => method === 'createInvite').length).toBe(1);
-      expect(button(RECOVERY).getAttribute('aria-disabled')).toBeNull();
       await press(RECOVERY);
-      expect(api.calls).toContain(['createRecovery', 'member-1']);
+      await invite('second@example.com');
+
+      expect(links()).toEqual([['createInvite', 'kim@example.com']]);
+      expect(working.getAttribute('aria-disabled')).toBe('true');
+      expect(disabled(RECOVERY)).toBeTrue();
+      expect(disabled('Create invite link')).toBeTrue();
+      expect(email().value).toBe('second@example.com');
+    });
+
+    it('asks for no row link while the invite form creates one', async () => {
+      api.wait();
+
+      await invite('second@example.com');
+      await press(RECOVERY);
+
+      expect(links()).toEqual([['createInvite', 'second@example.com']]);
+      expect(disabled(RECOVERY)).toBeTrue();
+      expect(disabled(NEW_LINK)).toBeTrue();
+    });
+
+    it('asks for no link while one is shown, and again once the dialog is closed', async () => {
+      await press(NEW_LINK);
+      await press(RECOVERY);
+      await invite('second@example.com');
+
+      expect(links()).toEqual([['createInvite', 'kim@example.com']]);
+      expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Invite link for kim@example.com');
+
+      await press('Close link');
+      expect(disabled(RECOVERY)).toBeFalse();
+      expect(disabled('Create invite link')).toBeFalse();
+      await press(RECOVERY);
+      expect(links().at(-1)).toEqual(['createRecovery', 'member-1']);
     });
 
     it('shows a failure in that row, leaves the list and takes a second try', async () => {

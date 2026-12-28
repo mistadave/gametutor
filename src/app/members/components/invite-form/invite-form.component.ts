@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { FieldTree, form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 
 import { SessionService } from '@core/session.service';
@@ -33,7 +33,7 @@ const NOT_AN_ADDRESS = 'Enter a valid email address, like name@example.com.';
       @if (problem()) {
         <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
       }
-      <button appButton variant="primary" type="submit" [attr.aria-disabled]="inviteForm().submitting() || null">
+      <button appButton variant="primary" type="submit" [attr.aria-disabled]="pending() || busy() || null">
         {{ inviteForm().submitting() ? 'Creating link…' : 'Create invite link' }}
       </button>
     </form>
@@ -44,7 +44,11 @@ export class InviteFormComponent {
   private readonly session = inject(SessionService);
   private readonly emailField = viewChild.required(InputFieldComponent);
 
+  /** A link of somebody's row is being created or shown: none can be asked for now. */
+  readonly busy = input<boolean>(false);
   readonly created = output<{ email: string; link: CreatedLink }>();
+  /** A link is being created here. */
+  readonly pending = computed((): boolean => this.inviteForm().submitting());
 
   /** A failure of the whole form. Not a form error: that would block the next try. */
   protected readonly problem = signal('');
@@ -72,6 +76,7 @@ export class InviteFormComponent {
   }
 
   private async invite(tree: FieldTree<InviteData>) {
+    if (this.busy()) return undefined;
     this.problem.set('');
     const email = this.data().email.trim();
     try {
