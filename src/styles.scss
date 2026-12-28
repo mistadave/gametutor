@@ -97,6 +97,17 @@ app-notice p {
   margin: 0;
 }
 
+// Paragraphs are projected into a dialog too; its own gap spaces them. Buttons stand in a row.
+app-dialog p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
 // Read by screen readers, not shown. The skip link is shown as soon as it has the focus.
 .visually-hidden,
 .skip-link:not(:focus, :active) {

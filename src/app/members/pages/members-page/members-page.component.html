@@ -1,0 +1,8 @@
+<h1>Members</h1>
+
+<section aria-labelledby="invite-heading">
+  <h2 id="invite-heading">Invite someone</h2>
+  <app-invite-form (created)="invited($event)" />
+</section>
+
+<app-link-dialog [link]="shown()" (closed)="linkClosed()" />

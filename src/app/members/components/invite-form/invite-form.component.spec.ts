@@ -47,6 +47,8 @@ describe('InviteFormComponent', () => {
   async function invite(email: string) {
     field().value = email;
     field().dispatchEvent(new Event('input'));
+    // As in the running app, where the page is rendered again between typing and pressing.
+    fixture.detectChanges();
     button().click();
     await settle();
   }

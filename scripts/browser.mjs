@@ -88,6 +88,8 @@ export async function openBrowser(base, existingProfile) {
     if (error) call.failed(new Error(error.message));
     else call.done(result);
   });
+  // Headless Chrome lets only the page in front write to the clipboard.
+  await send('Page.bringToFront');
 
   return {
     js,

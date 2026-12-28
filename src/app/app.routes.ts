@@ -22,6 +22,16 @@ export const routes: Routes = [
     }],
   },
   {
+    path: 'admin/members',
+    loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
+    data: { access: 'admin' },
+    children: [{
+      path: '',
+      title: 'Members',
+      loadComponent: () => import('./members').then((m) => m.MembersPageComponent),
+    }],
+  },
+  {
     path: 'guidelines',
     title: 'User guidelines',
     loadComponent: () => import('./legal').then((m) => m.GuidelinesPageComponent),
