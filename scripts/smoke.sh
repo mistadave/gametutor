@@ -160,6 +160,7 @@ render /no-such-page 'Page not found'
 render /sign-in 'Accounts are by invitation only.'
 render /join 'This link is incomplete'
 render /admin/members 'You need to be signed in to see this page.'
+render /my-links 'You need to be signed in to see this page.'
 
 bash "$(dirname "$0")/check-secrets.sh" || failed=1
 

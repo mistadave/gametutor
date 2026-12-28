@@ -1,11 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 
+import type { Database } from '@core/database.types';
 import { withDeadline } from '@core/deadline';
 import { retryAsVisitor } from '@core/refused-session';
 import { SupabaseService } from '@core/supabase.service';
 import { LinkLanguage, LinkType, OwnLink, TutorialLink } from '../model/link';
 
 type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
+type LinkRow = Database['public']['Functions']['game_links']['Returns'][number];
 
 export type LinksProblem = 'notAllowed' | 'invalidAddress' | 'noSuchGame' | 'noSuchLink' | 'linkRemoved' | 'unreachable';
 
@@ -56,6 +58,24 @@ export type AddResult =
 /** What the author sends to change a link; the address stays. */
 export type LinkChange = Pick<NewLink, 'title' | 'type' | 'language' | 'tags' | 'description'> & { id: string };
 
+// The generated types call every column non-null; description, pseudonym and dates can be null.
+function toLink(row: LinkRow): TutorialLink {
+  return {
+    id: row.id,
+    url: row.url,
+    title: row.title,
+    type: row.type,
+    language: row.language,
+    tags: row.tags,
+    description: row.description ?? '',
+    pseudonym: row.pseudonym,
+    createdAt: new Date(row.created_at),
+    upvotes: 0,
+    removedAt: row.removed_at ? new Date(row.removed_at) : null,
+    removalReason: row.removal_reason,
+  };
+}
+
 /** The calls of the links. Every method rejects with a LinksError only. */
 @Injectable({ providedIn: 'root' })
 export class LinksApi {
@@ -69,23 +89,7 @@ export class LinksApi {
       ),
       abortSignal,
     );
-
-    const date = (value: string | null) => (value ? new Date(value) : null);
-    // The generated types call every column non-null; description, pseudonym and dates can be null.
-    return rows!.map((row): TutorialLink => ({
-      id: row.id,
-      url: row.url,
-      title: row.title,
-      type: row.type,
-      language: row.language,
-      tags: row.tags,
-      description: row.description ?? '',
-      pseudonym: row.pseudonym,
-      createdAt: new Date(row.created_at),
-      upvotes: 0,
-      removedAt: date(row.removed_at),
-      removalReason: row.removal_reason,
-    }));
+    return rows!.map(toLink);
   }
 
   /** The tags of the listed links, the most used first. For members only. */
@@ -115,13 +119,31 @@ export class LinksApi {
     return { outcome: 'removed', id: row.link_id ?? null };
   }
 
-  async myLinks(_abortSignal: AbortSignal): Promise<OwnLink[]> {
-    return [];
+  /** The own links of all games, the newest first, the removed ones with them. */
+  async myLinks(abortSignal: AbortSignal): Promise<OwnLink[]> {
+    const rows = await this.call(
+      (client, signal) => client.rpc('my_links').abortSignal(signal).retry(false),
+      abortSignal,
+    );
+    return rows!.map((row) => ({ ...toLink(row), game: { slug: row.game_slug, name: row.game_name } }));
   }
 
-  async updateLink(_link: LinkChange): Promise<void> {}
+  async updateLink(link: LinkChange): Promise<void> {
+    await this.call(
+      (client, signal) => client.rpc('update_link', {
+        p_id: link.id,
+        p_title: link.title,
+        p_type: link.type,
+        p_language: link.language,
+        p_tags: link.tags,
+        p_description: link.description,
+      }).abortSignal(signal).retry(false),
+    );
+  }
 
-  async deleteLink(_id: string): Promise<void> {}
+  async deleteLink(id: string): Promise<void> {
+    await this.call((client, signal) => client.rpc('delete_link', { p_id: id }).abortSignal(signal).retry(false));
+  }
 
   /** One call of a database function, given up after ten seconds. */
   private async call<T>(

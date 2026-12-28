@@ -38,6 +38,8 @@ describe('MyLinksPageComponent', () => {
 
   /** Lets the read finish and renders the answer. */
   async function loaded() {
+    // A reload after a click starts only with the rendering.
+    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
   }
