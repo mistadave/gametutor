@@ -4,8 +4,11 @@ import { RouterLink } from '@angular/router';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 
-/** Why the link of the address cannot be used, or why there is none to use. */
-export type LinkProblem = 'dead' | 'incomplete' | 'signOutFirst' | 'signedIn';
+/**
+ * Why the link of the address cannot be used, or why there is none to use. `unavailable`: without a
+ * link and without the account, nothing is known to say.
+ */
+export type LinkProblem = 'dead' | 'incomplete' | 'signOutFirst' | 'signedIn' | 'unavailable';
 
 /** The message boxes for links, shared by the pages for invite and recovery links. */
 @Component({
@@ -14,7 +17,7 @@ export type LinkProblem = 'dead' | 'incomplete' | 'signOutFirst' | 'signedIn';
   imports: [ButtonComponent, RouterLink, StatusMessageComponent],
   template: `
     <app-status-message
-      kind="empty"
+      [kind]="problem() === 'unavailable' ? 'error' : 'empty'"
       icon="warning-diamond"
       [headingLevel]="1"
       [heading]="content().heading"
@@ -25,6 +28,8 @@ export type LinkProblem = 'dead' | 'incomplete' | 'signOutFirst' | 'signedIn';
           Sign out and continue
         </button>
         <a appButton routerLink="/games">Back to games</a>
+      } @else if (problem() === 'unavailable') {
+        <button appButton variant="primary" type="button" (click)="reload.emit()">Reload account</button>
       } @else {
         <a appButton variant="primary" routerLink="/games">Back to games</a>
       }
@@ -37,12 +42,19 @@ export class LinkProblemComponent {
   readonly pseudonym = input<string>();
   readonly pending = input<boolean>(false);
   readonly signOut = output<void>();
+  readonly reload = output<void>();
 
   private readonly message = viewChild.required(StatusMessageComponent);
 
   protected readonly content = computed(() => {
     const signedInAs = this.pseudonym() ? `You are signed in as ${this.pseudonym()}.` : 'You are signed in.';
     switch (this.problem()) {
+      case 'unavailable':
+        // The words of the access gate.
+        return {
+          heading: "Your account can't be loaded",
+          text: "The server is not responding. It may be paused after a quiet period. Try again in a few minutes. If it still fails, tell the group's admin.",
+        };
       case 'dead':
         return {
           heading: `This ${this.kind()} link no longer works`,

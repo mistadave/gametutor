@@ -191,6 +191,9 @@ describe('NewPasswordPageComponent', () => {
       expect(fake.calls).toEqual([]);
     });
 
+  }
+
+  for (const status of ['member', 'suspended', 'admin'] as const) {
     it(`tells a signed-in account (${status}) without a mark that it needs a link`, async () => {
       session.set(signedIn(status));
       await open('/new-password');
@@ -198,6 +201,32 @@ describe('NewPasswordPageComponent', () => {
       expect(heading()).toBe('You need a recovery link');
     });
   }
+
+  it('claims nothing while the account cannot be loaded, and shows the form after a reload', async () => {
+    session.set(signedIn('member'));
+    session.markPasswordPending();
+    session.set(signedIn('detailsUnavailable'));
+    await open('/new-password');
+
+    expect(heading()).toBe("Your account can't be loaded");
+    expect(element.textContent).not.toContain('recovery link');
+    expect(button().textContent!.trim()).toBe('Reload account');
+
+    signsIn();
+    await press();
+    expect(heading()).toBe('Choose a new password');
+  });
+
+  it('leads to the join page when a reload finds that joining is not finished', async () => {
+    session.set(signedIn('detailsUnavailable'));
+    await open('/new-password');
+    signsIn('joining');
+    await press();
+    // The navigation starts with the rendering after the answer.
+    await settle();
+
+    expect(url()).toBe('/join');
+  });
 
   it('signs out and continues with the same link', async () => {
     session.set(signedIn('member'));

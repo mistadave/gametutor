@@ -70,6 +70,7 @@ export class NewPasswordPageComponent {
 
   protected readonly state = this.session.state;
   protected readonly signingOut = signal(false);
+  private readonly reloading = signal(false);
   protected readonly showPassword = signal(false);
   /** A failure of the whole form. Not a form error: that would block the next try. */
   protected readonly problem = signal('');
@@ -82,7 +83,9 @@ export class NewPasswordPageComponent {
 
     const { status, email } = this.state();
     const link = this.link();
-    if (status === 'unknown') return { step: 'unknown' };
+    if (status === 'unknown' || this.reloading()) return { step: 'unknown' };
+    // Not even that somebody is signed in: the next reading of the account decides.
+    if (status === 'detailsUnavailable' && !link) return { step: 'unavailable' };
     if (status === 'signedOut') return { step: link ? 'ready' : 'incomplete' };
     if (link) return { step: status === 'joining' ? 'ready' : 'signOutFirst' };
     if (status === 'joining') return { step: 'joining' };
@@ -166,6 +169,12 @@ export class NewPasswordPageComponent {
       const dead = error instanceof AccountError && error.problem === 'linkDead';
       this.progress.set({ step: dead ? 'dead' : 'unreachable' });
     }
+  }
+
+  protected async reload(): Promise<void> {
+    this.reloading.set(true);
+    await this.session.refresh();
+    this.reloading.set(false);
   }
 
   protected async signOutAndContinue(): Promise<void> {

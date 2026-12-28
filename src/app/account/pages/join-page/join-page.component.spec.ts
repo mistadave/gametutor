@@ -211,6 +211,47 @@ describe('JoinPageComponent', () => {
     expect(fake.calls).toEqual([]);
   });
 
+  async function unloaded() {
+    session.set(signedIn('detailsUnavailable'));
+    await open('/join');
+  }
+
+  it('claims nothing without a token while the account cannot be loaded, and offers a reload', async () => {
+    await unloaded();
+
+    expect(heading()).toBe("Your account can't be loaded");
+    expect(element.querySelector('app-status-message')!.getAttribute('role')).toBe('alert');
+    expect(element.textContent).not.toContain('signed in');
+    expect(button().textContent!.trim()).toBe('Reload account');
+  });
+
+  it('shows that it is checking while it reloads the account', async () => {
+    await unloaded();
+    spyOn(session, 'refresh').and.returnValue(new Promise<SessionState>(() => undefined));
+    await accept();
+
+    expect(element.textContent).toContain('Checking your sign-in…');
+    expect(element.querySelector('button')).toBeNull();
+  });
+
+  for (const [status, expected] of [
+    ['joining', 'Create your account'],
+    ['member', 'You are already signed in'],
+    ['signedOut', 'This link is incomplete'],
+    ['detailsUnavailable', "Your account can't be loaded"],
+  ] as const) {
+    it(`continues after a reload that finds ${status}`, async () => {
+      await unloaded();
+      spyOn(session, 'refresh').and.callFake(async () => {
+        session.set(signedIn(status));
+        return session.state();
+      });
+      await accept();
+
+      expect(heading()).toBe(expected);
+    });
+  }
+
   for (const status of ['member', 'suspended', 'admin', 'detailsUnavailable'] as const) {
     const who = status === 'detailsUnavailable' ? 'You are signed in.' : 'You are signed in as Sam.';
 
@@ -225,6 +266,9 @@ describe('JoinPageComponent', () => {
       expect(fake.calls).toEqual([]);
     });
 
+  }
+
+  for (const status of ['member', 'suspended', 'admin'] as const) {
     it(`tells a signed-in account (${status}) without a token that it is signed in`, async () => {
       session.set(signedIn(status));
       await open('/join');

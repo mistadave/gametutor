@@ -53,6 +53,7 @@ export class JoinPageComponent {
 
   protected readonly state = this.session.state;
   protected readonly signingOut = signal(false);
+  private readonly reloading = signal(false);
 
   /** Until the link is pressed the session decides, from then on the progress. */
   protected readonly view = computed<View>(() => {
@@ -62,7 +63,9 @@ export class JoinPageComponent {
 
     const { status, email } = this.state();
     const link = this.link();
-    if (status === 'unknown') return { step: 'unknown' };
+    if (status === 'unknown' || this.reloading()) return { step: 'unknown' };
+    // Not even that somebody is signed in: the next reading of the account decides.
+    if (status === 'detailsUnavailable' && !link) return { step: 'unavailable' };
     if (status === 'signedOut') return { step: link ? 'ready' : 'incomplete' };
     // Joining was interrupted: the session is there, so the form is.
     if (status === 'joining') return link ? { step: 'ready' } : { step: 'accepted', email: email ?? '' };
@@ -132,6 +135,12 @@ export class JoinPageComponent {
     const state = await this.session.refresh();
     this.messages.showOnNextPage(`Welcome, ${state.pseudonym ?? pseudonym}. You are signed in.`);
     await this.leave();
+  }
+
+  protected async reload(): Promise<void> {
+    this.reloading.set(true);
+    await this.session.refresh();
+    this.reloading.set(false);
   }
 
   protected async signOutAndContinue(): Promise<void> {
