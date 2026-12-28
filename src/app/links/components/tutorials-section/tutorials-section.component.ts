@@ -81,9 +81,13 @@ export class TutorialsSectionComponent {
     });
     afterRenderEffect(() => {
       const id = this.focusId();
+      if (id === undefined) return;
       const row = this.rows().find((entry) => entry.link().id === id);
-      if (!row) return;
-      row.focusTitle();
+      if (row) row.focusTitle();
+      // A read is still to come or on its way, or the row is not rendered yet.
+      else if (this.stale() || this.links.isLoading() || this.visible().some((link) => link.id === id)) return;
+      // The link is gone.
+      else this.focusHeading();
       this.focusId.set(undefined);
     });
     // The visitor reads a fixed text; what really went wrong is for the console.
@@ -114,6 +118,16 @@ export class TutorialsSectionComponent {
     this.behindDialog.set(undefined);
     this.announcement.set('Link added.');
     this.focusId.set(id);
+  }
+
+  /** For a link that the database named when it refused the same address. */
+  protected showLink(id: string): void {
+    this.focusId.set(id);
+    if (!this.visible().some((link) => link.id === id)) this.stale.set(true);
+  }
+
+  protected focusHeading(): void {
+    this.heading().nativeElement.focus();
   }
 
   protected reload(): void {

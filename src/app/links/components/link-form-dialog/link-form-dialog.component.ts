@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 
+import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
@@ -47,6 +58,7 @@ function tagsProblem(text: string): string | null {
 })
 export class LinkFormDialogComponent {
   private readonly api = inject(LinksApi);
+  private readonly session = inject(SessionService);
 
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
@@ -54,7 +66,9 @@ export class LinkFormDialogComponent {
   /** The database has added the link, also if the dialog was closed meanwhile. */
   readonly added = output<{ id: string }>();
   readonly closed = output<void>();
+  /** The id of the listed or removed link to show, after the dialog has closed. */
   readonly shown = output<string>();
+  /** The member may no longer add links. Reported after the dialog has closed. */
   readonly rightGone = output<void>();
 
   protected readonly types = LINK_TYPES;
@@ -63,7 +77,15 @@ export class LinkFormDialogComponent {
   protected readonly pending = signal(false);
   /** A failure of the whole form. Not a form error: that would block the next try. */
   protected readonly problem = signal('');
-  private readonly refusal = signal<Refusal | null>(null);
+  private readonly data = signal(EMPTY);
+  private readonly address = computed(() => this.data().url);
+  /** Says something about one address only, so another one empties it. */
+  private readonly refusal = linkedSignal({ source: this.address, computation: (): Refusal | null => null });
+  /** The link the database named with its refusal. */
+  protected readonly refusedId = computed(() => {
+    const refusal = this.refusal();
+    return refusal && 'id' in refusal ? refusal.id : null;
+  });
   protected readonly addressError = computed(() => {
     const refusal = this.refusal();
     switch (refusal?.outcome) {
@@ -78,7 +100,6 @@ export class LinkFormDialogComponent {
     }
   });
 
-  private readonly data = signal(EMPTY);
   protected readonly counter = computed(
     () => `${this.data().description.length} of 500 characters. Plain text only.`,
   );
@@ -103,9 +124,26 @@ export class LinkFormDialogComponent {
     },
   );
 
+  /** What to report once the dialog has closed: until then the page behind it takes no focus. */
+  private readonly leaving = signal<(() => void) | null>(null);
+
   protected close(): void {
     this.open.set(false);
     this.closed.emit();
+    const report = this.leaving();
+    this.leaving.set(null);
+    report?.();
+  }
+
+  protected show(id: string): void {
+    this.leave(() => this.shown.emit(id));
+  }
+
+  private leave(report: () => void): void {
+    // Closed already, for example with "Close form" while the answer was on its way.
+    if (!this.open()) return report();
+    this.leaving.set(report);
+    this.open.set(false);
   }
 
   private async add(): Promise<void> {
@@ -130,16 +168,28 @@ export class LinkFormDialogComponent {
         this.added.emit({ id: result.id });
         this.open.set(false);
       } else {
-        this.refuse(result);
+        this.refuse(url, result);
       }
     } catch (error) {
-      if (problemOf(error) === 'invalidAddress') this.refuse({ outcome: 'invalid' });
+      const problem = problemOf(error);
+      if (problem === 'invalidAddress') this.refuse(url, { outcome: 'invalid' });
+      else if (problem === 'notAllowed') await this.checkRight();
       else this.problem.set(NOT_ANSWERED);
     }
     this.pending.set(false);
   }
 
-  private refuse(refusal: Refusal): void {
+  /** The database refused the right to add, of which the session may not know yet. */
+  private async checkRight(): Promise<void> {
+    await this.session.refresh();
+    const { status } = this.session.state();
+    if (status === 'member' || status === 'admin') this.problem.set(NOT_ANSWERED);
+    else this.leave(() => this.rightGone.emit());
+  }
+
+  private refuse(sent: string, refusal: Refusal): void {
+    // The address was changed while the answer was on its way.
+    if (this.address() !== sent) return;
     this.refusal.set(refusal);
     this.linkForm.url().focusBoundControl();
   }

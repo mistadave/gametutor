@@ -9,6 +9,9 @@
       [error]="addressError()"
       [formField]="linkForm.url"
     />
+    @if (refusedId(); as id) {
+      <button appButton type="button" (click)="show(id)">Show the link</button>
+    }
     <app-input-field label="Title" [maxlength]="150" [formField]="linkForm.title" />
     <app-select-field label="Type" placeholder="Choose a type" [options]="types" [formField]="linkForm.type" />
     <app-select-field

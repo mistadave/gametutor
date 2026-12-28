@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { openBrowser } from '../../scripts/browser.mjs';
 import { serveBuild } from '../../scripts/serve-build.mjs';
@@ -23,6 +24,13 @@ after(async () => {
     cleanUp();
   }
 });
+
+/** For what is not text on the page, such as the focus. */
+async function waitFor(expression, what) {
+  for (const end = Date.now() + 15_000; !(await browser.js(expression)); await sleep(100)) {
+    assert.ok(Date.now() < end, `${what} did not happen`);
+  }
+}
 
 test('a visitor reads the links of a member, the newest first', async () => {
   const member = await joinedMember();
@@ -50,7 +58,7 @@ test('a visitor reads the links of a member, the newest first', async () => {
   assert.ok(section.includes(member.pseudonym), 'the pseudonym of the member is not shown');
 });
 
-test('a member adds a link in the dialog, and a visitor sees it', async () => {
+test('a member adds a link in the dialog, is led to it on a second try, and a visitor sees it', async () => {
   const { email, password, pseudonym } = await joinedMember();
   const hex = randomBytes(6).toString('hex');
   const url = `https://example.com/${hex}/dialog`;
@@ -76,6 +84,8 @@ test('a member adds a link in the dialog, and a visitor sees it', async () => {
   await browser.type('Title', title);
   await choose('Type', 'article');
   await choose('Language', 'en');
+  await browser.type('Tags (optional)', `Boss, ${hex},  BOSS`);
+  await browser.type('Description (optional)', `All about ${hex}.`);
   await browser.js("document.querySelector('dialog[open] button[type=submit]').click()");
   await browser.waitForText(title);
   await browser.waitForText('Link added.');
@@ -85,6 +95,41 @@ test('a member adds a link in the dialog, and a visitor sees it', async () => {
     await browser.js(`document.activeElement.innerText.startsWith(${JSON.stringify(title)})`),
     'the new title does not have the focus',
   );
+  // textContent: the look of a tag may change the case of its innerText.
+  const row = await browser.js(`document.activeElement.closest('li').textContent`);
+  assert.ok(row.includes(`All about ${hex}.`), 'the description is not in the row');
+  assert.ok(row.includes('boss') && !row.includes('BOSS'), 'the tags are not in the row, or not cleaned');
+
+  // The same address in another spelling.
+  const again = `http://www.example.com/${hex}/dialog/`;
+  await browser.click('Add link');
+  await browser.waitForText('Add a link for Elden Ring');
+  await browser.type('Address', again);
+  await browser.type('Title', `Again ${hex}`);
+  await choose('Type', 'video');
+  await choose('Language', 'de');
+  await browser.js("document.querySelector('dialog[open] button[type=submit]').click()");
+  await browser.waitForText(`This address is already listed for this game as "${title}".`);
+  await browser.click('Show the link');
+  // The dialog closes, and only then the title can take the focus.
+  await waitFor(
+    `document.querySelector('dialog[open]') === null && document.activeElement.innerText.startsWith(${JSON.stringify(title)})`,
+    'the focus on the title of the listed link',
+  );
+  assert.ok(
+    await browser.js(`!document.querySelector('app-tutorials-section ul').innerText.includes('Again ${hex}')`),
+    'the second try added a link',
+  );
+
+  const address = () => browser.js(`document.querySelector('app-link-form-dialog input[type=url]').value`);
+  assert.equal(await address(), again, 'the typed address was not kept');
+  // Another game, without leaving the portal: its form is empty.
+  await browser.js(`history.pushState(null, '', '/games/baldurs-gate-3'); dispatchEvent(new PopStateEvent('popstate'))`);
+  await waitFor(
+    `document.querySelector('app-link-form-dialog h2')?.textContent.includes("Baldur's Gate 3")`,
+    'the form of the other game',
+  );
+  assert.equal(await address(), '', 'the other game has the typed address of the first one');
 
   await browser.click('Sign out');
   await browser.waitForText('Sign in');
