@@ -211,6 +211,25 @@ test('a restore that is not confirmed, cut off or broken changes nothing', async
   }
 });
 
+test('a database without the tables of this version is refused before anything changes', () => {
+  // A backup of the version before the links: the database would take it, and only the count would fail.
+  const older = join(workdir, 'older.sql');
+  const text = readFileSync(backup, 'utf8').replace(/\n-- Data for Name: links; [\s\S]*?(?=\n--\n-- |\nRESET ALL;)/, '');
+  assert.doesNotMatch(text, /"private"\."links"/);
+  writeFileSync(older, text);
+
+  sql('alter table private.links rename to links_away');
+  try {
+    const run = npm('restore', [older], 'restore\n');
+    assert.equal(run.status, 1, run.output);
+    assert.match(run.output, /apply the migrations first/);
+    assert.doesNotMatch(run.output, /Type "restore"/);
+  } finally {
+    sql('alter table private.links_away rename to links');
+  }
+  assert.deepEqual(rows(), changed);
+});
+
 test('the good file brings back every row and no session', () => {
   const run = npm('restore', [backup], 'restore\n');
   assert.equal(run.status, 0, run.output);

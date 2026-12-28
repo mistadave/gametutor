@@ -44,18 +44,23 @@ async function restore() {
   const backup = readBackup(positionals[0]);
 
   const { databaseContainer } = stackEnv(resolve(values.workdir));
-  console.log(`Target: the local stack, database container ${databaseContainer}
-All games, links and accounts of this project are replaced, everybody signs in again and open invite
-and recovery links stop working.
-Type "restore" to go on:`);
-  if ((await readLine()) !== 'restore') throw new Error('not confirmed, nothing was changed');
-
   const psql = (args, input) =>
     execFileSync(
       'docker',
       ['exec', '-i', databaseContainer, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', ...args],
       { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 },
     );
+  // A backup of an earlier version has no links, so without the table only the count at the end would fail,
+  // after everything is replaced.
+  if (psql(['-Atc', "select to_regclass('private.links') is null"]).trim() === 't') {
+    throw new Error('the database lacks tables of this version, apply the migrations first (npx supabase db push). Nothing was changed.');
+  }
+  console.log(`Target: the local stack, database container ${databaseContainer}
+All games, links and accounts of this project are replaced, everybody signs in again and open invite
+and recovery links stop working.
+Type "restore" to go on:`);
+  if ((await readLine()) !== 'restore') throw new Error('not confirmed, nothing was changed');
+
   try {
     psql(['-q', '--single-transaction', '-f', '-'], CLEAR + backup);
   } catch (error) {
