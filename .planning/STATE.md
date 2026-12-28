@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-12-28T15:42:46.777Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-12-28T17:11:19.265Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: 65f0a361918f5a84bc3540f995c40209d3c99573
+state_head: d1afe6f07b0f30b102a9d10350cd9968b8f4015a
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 26
-  percent: 30
+  completed_plans: 27
+  percent: 31
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 2 of 14
+Plan: 3 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [███░░░░░░░] 30%
+Progress: [███░░░░░░░] 31%
 
 ## Performance Metrics
 
@@ -80,6 +80,7 @@ Progress: [███░░░░░░░] 30%
 | Phase 02 P13 | 13 min | 3 tasks | 20 files |
 | Phase 02 P14 | 16 min | 2 tasks | 8 files |
 | Phase 03 P01 | 2h 8min | 2 tasks | 6 files |
+| Phase 03 P02 | 1h 17min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -130,6 +131,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-14: CI job stack-tests runs the integration and browser tests; not yet run on GitHub
 - [Phase 03]: 03-01: task 2 showed no gap in the applied migration; 20261228130000_links.sql is the only migration of the plan
 - [Phase 03]: After every local model run, check supabase/migrations for edits: in 03-01 it changed an applied migration and tried to open link_tags to visitors
+- [Phase 03]: 03-02: gameLinks shares the call() wrapper of addLink, so a read rejects with a LinksError only and gives up after ten seconds
+- [Phase 03]: A step of the local model gets one attempt and 5 more agent steps after its first own check (user rule); read the diff, because a spec step's check also passes without new tests
 
 ### Roadmap Evolution
 
@@ -158,6 +161,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T15:42:46.523Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-12-28T17:11:19.039Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
