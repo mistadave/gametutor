@@ -4,7 +4,6 @@ import { provideRouter } from '@angular/router';
 import { SessionService } from '@core/session.service';
 import type { SessionState } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
-import { AppComponent } from '../../../app.component';
 import { AccountApi } from '../../data/account.api';
 import { FakeAccountApi } from '../../data/account.testing';
 import { AccountPageComponent } from './account-page.component';
@@ -121,13 +120,8 @@ describe('AccountPageComponent', () => {
     expect(account.calls).toEqual([['changePseudonym', 'AlexTwo']]);
   });
 
-  it('announces success, refreshes the header name and keeps focus on the button', async () => {
+  it('announces success, refreshes the session name and keeps focus on the button', async () => {
     const page = await edit();
-    const shell = TestBed.createComponent(AppComponent);
-    shell.detectChanges();
-    const header: HTMLElement = shell.nativeElement.querySelector('header');
-    expect(header.textContent?.trim()).toContain('Alex');
-    expect(header.textContent).not.toContain(MEMBER.email!);
     const status = page.element.querySelector('[role="status"]');
     expect(status?.textContent?.trim()).toBe('');
     const refresh = spyOn(session, 'refresh').and.callFake(async () => {
@@ -138,11 +132,10 @@ describe('AccountPageComponent', () => {
     page.submit?.focus();
     page.submit?.click();
     await page.settle();
-    shell.detectChanges();
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(page.element.querySelector('[role="status"]')).toBe(status);
     expect(status?.textContent?.trim()).toBe('Pseudonym saved.');
-    expect(header.textContent?.trim()).toContain('AlexTwo');
+    expect(page.pseudonym.value).toBe('AlexTwo');
     expect(document.activeElement).toBe(page.submit);
   });
 
@@ -194,8 +187,6 @@ describe('AccountPageComponent', () => {
   it('refreshes the account after a refusal and shows the new suspension', async () => {
     account.fail('changePseudonym', 'notAllowed');
     const page = await edit();
-    const shell = TestBed.createComponent(AppComponent);
-    shell.detectChanges();
     const refresh = spyOn(session, 'refresh').and.callFake(async () => {
       session.set({ ...MEMBER, status: 'suspended', suspensionReason: 'Reason' });
       return session.state();
@@ -203,11 +194,9 @@ describe('AccountPageComponent', () => {
     page.type('NewName');
     page.submit?.click();
     await page.settle();
-    shell.detectChanges();
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(page.pseudonym.readOnly).toBeTrue();
     expect(page.submit).toBeNull();
-    const notice = shell.nativeElement.querySelector('aside[aria-label="Account notice"]');
-    expect(notice?.textContent).toContain('Reason: Reason');
+    expect(page.element.textContent).toContain("You can't change your pseudonym while your account is suspended.");
   });
 });

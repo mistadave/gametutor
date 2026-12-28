@@ -63,7 +63,7 @@ export class AccountPageComponent {
 
   private async save(tree: FieldTree<PseudonymDraft>) {
     const { status } = this.state();
-    if (status !== 'member' && status !== 'admin') return;
+    if (status !== 'member' && status !== 'admin') return undefined;
     this.problem.set('');
     this.saved.set(false);
     const { pseudonym } = this.draft();
@@ -72,7 +72,7 @@ export class AccountPageComponent {
     } catch (error) {
       const problem = error instanceof AccountError ? error.problem : 'unreachable';
       if (problem === 'nameTaken' || problem === 'nameInvalid') {
-        if (this.draft().pseudonym !== pseudonym) return;
+        if (this.draft().pseudonym !== pseudonym) return undefined;
         tree.pseudonym().focusBoundControl();
         const message = problem === 'nameTaken'
           ? 'That pseudonym is taken or too close to another one. Choose a different one.'
@@ -83,13 +83,13 @@ export class AccountPageComponent {
         const state = await this.session.refresh();
         if (state.status === 'suspended' || state.status === 'detailsUnavailable') {
           this.heading()?.nativeElement.focus({ preventScroll: true });
-          return;
+          return undefined;
         }
       }
       this.problem.set(problem === 'tooMany'
         ? 'Too many attempts. Wait a few minutes and try again.'
         : "That didn't work. The server is not responding. Check your connection and try again.");
-      return;
+      return undefined;
     }
 
     const state = await this.session.refresh();
@@ -97,5 +97,6 @@ export class AccountPageComponent {
       tree.pseudonym().reset(state.pseudonym ?? normalisePseudonym(pseudonym));
     }
     this.saved.set(true);
+    return undefined;
   }
 }
