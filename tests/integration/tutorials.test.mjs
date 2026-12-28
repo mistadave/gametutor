@@ -7,8 +7,9 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, test } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
 
-import { cleanUp, client, joinedMember, sql } from './helpers.mjs';
+import { cleanUp, client, joinedMember, openSql, sql } from './helpers.mjs';
 
 after(cleanUp);
 
@@ -62,14 +63,38 @@ test('two members who add one address at the same moment make one link', async (
   const first = await joinedMember();
   const second = await joinedMember();
   const path = `example.com/${randomBytes(8).toString('hex')}`;
-  const add = (member, url) =>
-    member.client.rpc('add_link', { p_slug: GAME, p_url: url, p_title: 'Same guide', p_type: 'article', p_language: 'en' });
 
-  const answers = await Promise.all([add(first, `https://${path}`), add(second, `http://www.${path}/`)]);
+  // The first member's call stays in an open transaction, so the second one surely overlaps it.
+  const psql = openSql();
+  try {
+    const rows = await psql.run(`begin;
+      select set_config('request.jwt.claims', '{"sub":"${first.userId}","role":"authenticated"}', true);
+      set local role authenticated;
+      select 'pid', pg_backend_pid();
+      select outcome, link_id from public.add_link('${GAME}', 'https://${path}', 'Same guide', 'article', 'en');`);
+    const [, pid] = rows.find((row) => row.startsWith('pid|')).split('|');
+    const [outcome, linkId] = rows.at(-1).split('|');
+    assert.equal(outcome, 'added');
 
-  for (const { error } of answers) assert.equal(error, null, 'a member cannot add the link');
-  const rows = answers.map(({ data }) => data[0]);
-  assert.deepEqual(rows.map((row) => row.outcome).sort(), ['added', 'listed']);
-  assert.equal(rows[0].link_id, rows[1].link_id, 'the two answers name different links');
-  assert.equal(sql(`select count(*) from private.links where url like '%${path}%'`), '1');
+    let answered = false;
+    const answer = second.client
+      .rpc('add_link', { p_slug: GAME, p_url: `http://www.${path}/`, p_title: 'Same guide', p_type: 'article', p_language: 'en' })
+      .then((result) => {
+        answered = true;
+        return result;
+      });
+    const waiting = () => sql(`select count(*) from pg_stat_activity where ${Number(pid)} = any(pg_blocking_pids(pid))`);
+    for (let tries = 0; tries < 50 && !answered && waiting() === '0'; tries++) await setTimeout(100);
+    assert.equal(answered, false, 'the second member got an answer while the first call was still open');
+    assert.equal(waiting(), '1', 'the second member does not wait for the first');
+
+    await psql.run('commit;');
+    const { data, error } = await answer;
+    assert.equal(error, null, 'the second member cannot add the link');
+    assert.equal(data[0].outcome, 'listed');
+    assert.equal(data[0].link_id, linkId, 'the two answers name different links');
+    assert.equal(sql(`select count(*) from private.links where url like '%${path}%'`), '1');
+  } finally {
+    psql.close();
+  }
 });

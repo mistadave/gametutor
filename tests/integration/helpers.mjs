@@ -1,6 +1,7 @@
 // Test people and cleanup for tests against the running local stack.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { createInterface } from 'node:readline';
 
 import { createClient } from '@supabase/supabase-js';
 
@@ -61,6 +62,30 @@ export function sql(text) {
     ['exec', '-i', databaseContainer, 'psql', '-U', 'postgres', '-d', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1'],
     { input: text, encoding: 'utf8' },
   ).trim();
+}
+
+/** A psql that stays open, so that a transaction can hold its locks while the test goes on. */
+export function openSql() {
+  const psql = spawn(
+    'docker',
+    ['exec', '-i', databaseContainer, 'psql', '-U', 'postgres', '-d', 'postgres', '-qAt', '-v', 'ON_ERROR_STOP=1'],
+    { stdio: ['pipe', 'pipe', 'inherit'] },
+  );
+  const lines = createInterface({ input: psql.stdout })[Symbol.asyncIterator]();
+  return {
+    /** Runs statements and returns their rows. */
+    async run(text) {
+      psql.stdin.write(`${text}\n\\echo done\n`);
+      const rows = [];
+      for (let line = await lines.next(); line.value !== 'done'; line = await lines.next()) {
+        if (line.done) throw new Error('psql has ended, see its message above');
+        rows.push(line.value);
+      }
+      return rows;
+    },
+    /** A transaction that was not committed is rolled back. */
+    close: () => psql.stdin.end(),
+  };
 }
 
 /** Deletes the links, pseudonym claims and accounts of the people of this file, and no others. */
