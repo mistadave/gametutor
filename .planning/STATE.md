@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Members by Invitation
 status: executing
-stopped_at: Completed 02-10-PLAN.md
-last_updated: "2026-12-27T22:42:58.739Z"
+stopped_at: Completed 02-11-PLAN.md
+last_updated: "2026-12-28T07:43:48.464Z"
 last_activity: 2026-12-27
 last_activity_desc: Phase 02 execution started
-state_head: 9ae52c570b1b7199481e416138f6e128ab2a67cb
+state_head: a09c9b58cd6073786fc40166a2932a8baaa04583
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 26
-  completed_plans: 21
+  completed_plans: 22
   percent: 14
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-27)
 ## Current Position
 
 Phase: 02 (Members by Invitation) — EXECUTING
-Plan: 11 of 14 (plans 1 to 10 are complete)
+Plan: 12 of 14 (plans 1 to 11 are complete)
 Status: Ready to execute
 Last activity: 2026-12-27 — Phase 02 execution started
 
@@ -74,6 +74,7 @@ Progress: [█░░░░░░░░░] 14%
 | Phase 02 P08 | 9 min | 2 tasks | 25 files |
 | Phase 02 P09 | 5 min | 2 tasks | 12 files |
 | Phase 02 P10 | 8 min | 2 tasks | 9 files |
+| Phase 02 P11 | 8 min | 2 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-08: Sign-in returns to the last eligible portal route from router memory.
 - [Phase 02]: 02-09: The access gate leaves the requested route in place and creates the child only after the session qualifies.
 - [Phase 02]: 02-10: Link generation checks the caller through the admin list RPC before invoking privileged Auth operations.
+- [Phase 02]: A sign-out starts a link page over, so nobody stays on a form that can no longer save
+- [Phase 02]: Somebody who has not finished joining is sent from /new-password to /join
 
 ### Roadmap Evolution
 
@@ -144,6 +147,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T22:42:58.616Z
-Stopped at: Completed 02-10-PLAN.md
+Last session: 2026-12-28T07:43:48.348Z
+Stopped at: Completed 02-11-PLAN.md
 Resume file: None

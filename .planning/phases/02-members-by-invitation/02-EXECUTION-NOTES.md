@@ -1,7 +1,7 @@
 # Phase 2: execution notes
 
 ## Resume here
-- Plans 02-01 to 02-10 are done. The user asked to stop at this boundary. Resume with 02-11, then continue in order in the main working copy.
+- Plans 02-01 to 02-11 are done. Resume with 02-12, then continue in order in the main working copy.
 - The test suites deferred in 02-09 and 02-10 were run and repaired on 2026-12-28 (see both summaries).
 - User's choices: one plan at a time, no parallel lanes; commit always, push only on request; local only; stop when the user says the allowance is nearly used up.
 - Before dispatching an executor: `gsd-tools query dispatch-isolation --raw --phase 02 --plan 02-NN --force-isolation none`.
@@ -103,3 +103,4 @@ Final report to the orchestrator: under 250 words. Commits, verify results, devi
 - 02-06: for 02-11: a dead link with an existing session currently continues with that session; add the signed-in states before the token is used. `app-link-step` is reusable. "Too many attempts" on step 1 shows the server-not-responding text. Welcome message belongs to 02-08. One GamePageComponent test failed once (possibly flaky).
 - 02-10: the Edge Runtime serves old function code until `docker restart supabase_edge_runtime_gametutor`, and stays down after a computer restart (503 on every call): `npx supabase stop`, then `start`. auth-js gives no error code for a 5xx answer, only the status.
 - 02-09: always run the build before a commit. TS7030: in a function that returns a value, every path returns one. A feature spec must not import the shell (R2).
+- 02-11: `FakeSessionService` has `passwordPending`; a session status change after a press must not switch a link page (`linkProgress`). `requirements-completed` in 02-11 names ACC-02 and ACC-05, which are still unmarked because later plans share them.
