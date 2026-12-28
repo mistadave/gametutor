@@ -173,7 +173,8 @@ export class SessionService {
   private readonly onAuthChange = (event: AuthChangeEvent, session: Session | null): void => {
     if (event === 'SIGNED_OUT') {
       this.markSignedOut();
-    } else if (event === 'SIGNED_IN' && session && session.user.id !== this.userId) {
+    } else if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && session && session.user.id !== this.userId) {
+      // A recovery link signs in too, under its own event.
       this.revision++;
       this.userId = session.user.id;
       this.current.set({ status: 'unknown' });

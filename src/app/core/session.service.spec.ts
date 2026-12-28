@@ -257,6 +257,16 @@ describe('SessionService', () => {
     expect(service.state()).toEqual({ status: 'signedOut' });
   }));
 
+  it('follows a recovery link used in another tab after signing out here', fakeAsync(() => {
+    const { service, authChange } = setup();
+    flushMicrotasks();
+    authChange('SIGNED_OUT', null);
+    // What auth-js passes on for a recovery link, instead of SIGNED_IN.
+    authChange('PASSWORD_RECOVERY', SESSION);
+    tick();
+    expect(service.state().status).toBe('member');
+  }));
+
   it('does not query the account again for a repeated sign-in for the same person', fakeAsync(() => {
     const { service, reply, authChange } = setup();
     flushMicrotasks();

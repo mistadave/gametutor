@@ -263,6 +263,23 @@ describe('NewPasswordPageComponent', () => {
     expect(session.passwordPending()).toBeFalse();
   });
 
+  it('stays on its way while the session learns of the sign-in during the check', async () => {
+    let answer: (link: { email: string; joined: boolean }) => void = () => undefined;
+    spyOn(fake, 'acceptLink').and.returnValue(new Promise((resolve) => (answer = resolve)));
+    await open(LINK);
+    await press();
+
+    session.set({ status: 'unknown' });
+    await settle();
+    expect(button().textContent!.trim()).toBe('Checking link…');
+
+    signsIn();
+    answer({ email: 'sam@example.com', joined: true });
+    await settle();
+    expect(heading()).toBe('Choose a new password');
+    expect(session.passwordPending()).toBeTrue();
+  });
+
   it('explains a dead link and moves the focus to the message', async () => {
     fake.fail('acceptLink', 'linkDead');
     await open(LINK);
