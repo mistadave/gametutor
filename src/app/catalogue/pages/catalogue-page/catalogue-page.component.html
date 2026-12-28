@@ -47,7 +47,7 @@
   @if (visible().length) {
     <ul>
       @for (game of visible(); track game.slug) {
-        <li><app-game-tile [game]="game" /></li>
+        <li><app-game-tile [game]="game" [linkCount]="linkCounts.of(game.slug)" /></li>
       }
     </ul>
   } @else {

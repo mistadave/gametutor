@@ -65,9 +65,10 @@ describe('platforms', () => {
 describe('GameTileComponent', () => {
   let fixture: ComponentFixture<GameTileComponent>;
 
-  function render(game: Game): HTMLElement {
+  function render(game: Game, linkCount?: number): HTMLElement {
     fixture = TestBed.createComponent(GameTileComponent);
     fixture.componentRef.setInput('game', game);
+    fixture.componentRef.setInput('linkCount', linkCount);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -177,8 +178,63 @@ describe('GameTileComponent', () => {
     expect(tile.querySelectorAll('a a, a button, a input, [tabindex]').length).toBe(0);
   });
 
+  /** The line with the number of links. */
+  function count(tile: HTMLElement) {
+    return tile.querySelector('a .count') as HTMLElement;
+  }
+
+  for (const [number, text] of [
+    [0, 'No links yet'],
+    [1, '1 link'],
+    [12, '12 links'],
+    [1234, '1234 links'],
+  ] as const) {
+    it(`says "${text}" for ${number}, as part of the name of the link`, () => {
+      const line = count(render(example('celeste'), number));
+
+      expect(line.textContent?.trim()).toBe(text);
+      expect(line.closest('[aria-hidden]')).toBeNull();
+    });
+  }
+
+  it('says nothing without a number, and stays as high', () => {
+    const tile = render(example('celeste'));
+    document.body.appendChild(tile);
+    const height = () => tile.querySelector('a')!.getBoundingClientRect().height;
+    const unknown = height();
+
+    expect(count(tile).textContent?.trim()).toBe('');
+    fixture.componentRef.setInput('linkCount', 0);
+    fixture.detectChanges();
+
+    expect(count(tile).textContent?.trim()).toBe('No links yet');
+    expect(height()).toBe(unknown);
+    tile.remove();
+  });
+
+  for (const [slug, last] of [
+    ['celeste', 'ul'],
+    ['mystery-game', '.count'],
+  ]) {
+    it(`keeps the number above the tags on the bottom edge of the tile of ${slug}`, () => {
+      const tile = render(example(slug), 3);
+      document.body.appendChild(tile);
+      // Higher than its content, as in a row with a taller tile.
+      tile.style.height = '600px';
+      const bottom = (selector: string) => tile.querySelector(selector)!.getBoundingClientRect().bottom;
+
+      // The body padding of 16px and the border of 2px.
+      expect(Math.round(bottom('a') - bottom(last))).toBe(18);
+      expect(bottom('.count')).toBeLessThanOrEqual(tile.querySelector('ul')?.getBoundingClientRect().top ?? 600 + bottom('a'));
+      expect(count(tile).getBoundingClientRect().top - tile.querySelector('h2')!.getBoundingClientRect().bottom)
+        .toBeGreaterThan(200);
+      tile.remove();
+    });
+  }
+
   it('wraps a very long word inside the tile, without cutting it', () => {
-    const host = render({ ...example('celeste'), name: 'W'.repeat(200) });
+    const platforms: Game['platforms'] = ['pc', 'playstation', 'xbox', 'nintendo', 'mobile'];
+    const host = render({ ...example('celeste'), name: 'W'.repeat(200), platforms }, 1234);
     document.body.appendChild(host);
     host.style.width = '256px';
     const link = host.querySelector('a');
@@ -187,6 +243,8 @@ describe('GameTileComponent', () => {
     expect(name).not.toBeNull();
     expect(link?.getBoundingClientRect().width).toBe(256);
     expect(name!.scrollWidth).toBeLessThanOrEqual(name!.clientWidth);
+    // Neither the number nor a tag sticks out of the tile.
+    expect(link!.scrollWidth).toBeLessThanOrEqual(link!.clientWidth);
     // Nothing hides what does not fit: no hidden overflow and no line clamp.
     const style = getComputedStyle(name!);
     expect(style.overflow).toBe('visible');

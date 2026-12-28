@@ -34,7 +34,7 @@ describe('GamePageComponent', () => {
       providers: [
         provideRouter([{ path: 'games', children: CATALOGUE_ROUTES }]),
         { provide: GamesApi, useValue: api },
-        { provide: LinksApi, useValue: { gameLinks } },
+        { provide: LinksApi, useValue: { gameLinks, linkCounts: () => Promise.resolve(new Map()) } },
         { provide: SessionService, useValue: new FakeSessionService() },
       ],
     });

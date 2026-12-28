@@ -236,6 +236,35 @@ describe('LinksApi', () => {
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   });
 
+  const counts = (api: LinksApi) => api.linkCounts(new AbortController().signal);
+
+  it('gives the number of links by slug, whatever order the rows have', async () => {
+    const { api, fetchSpy } = setup(() => json([{ slug: 'doom', links: 12 }, { slug: 'celeste', links: 1 }]));
+
+    await expectAsync(counts(api)).toBeResolvedTo(new Map([['celeste', 1], ['doom', 12]]));
+    const [input] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL];
+    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/link_counts');
+  });
+
+  it('reads the counts as a visitor once more when the stored session is refused', async () => {
+    localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
+    let requests = 0;
+    const { api } = setup(() =>
+      requests++ ? json([{ slug: 'celeste', links: 2 }]) : json({ message: 'refused' }, 401),
+    );
+
+    await expectAsync(counts(api)).toBeResolvedTo(new Map([['celeste', 2]]));
+    expect(requests).toBe(2);
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('rejects the counts with a LinksError without an answer', async () => {
+    const { api, fetchSpy } = setup();
+    fetchSpy.and.rejectWith(new TypeError('Failed to fetch'));
+
+    await expectAsync(counts(api)).toBeRejectedWith(problem('unreachable'));
+  });
+
   it('never adds a link a second time as a visitor', async () => {
     localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
     const { api, fetchSpy } = setup(() => json({ message: 'refused' }, 401));

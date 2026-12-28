@@ -92,6 +92,18 @@ export class LinksApi {
     return rows!.map(toLink);
   }
 
+  /** The number of visible links by the slug of the game. A game without any is not in it. */
+  async linkCounts(abortSignal: AbortSignal): Promise<ReadonlyMap<string, number>> {
+    const rows = await this.call(
+      (client, signal) => retryAsVisitor(
+        () => client.rpc('link_counts').abortSignal(signal).retry(false),
+        signal,
+      ),
+      abortSignal,
+    );
+    return new Map(rows!.map((row) => [row.slug, row.links]));
+  }
+
   /** The tags of the listed links, the most used first. For members only. */
   async linkTags(abortSignal: AbortSignal): Promise<string[]> {
     const rows = await this.call(
