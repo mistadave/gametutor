@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SessionService } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
-import { LinksApi, LinksProblem } from '../../data/links.api';
+import { LinksApi, LinksProblem, RefusedChange } from '../../data/links.api';
 import { FakeLinksApi, link } from '../../data/links.testing';
 import { TutorialLink } from '../../model/link';
 import { RemoveLinkDialogComponent } from './remove-link-dialog.component';
@@ -18,7 +18,7 @@ describe('RemoveLinkDialogComponent', () => {
   let api: FakeLinksApi;
   let session: FakeSessionService;
   let removed: TutorialLink[];
-  let refused: LinksProblem[];
+  let refused: RefusedChange[];
   let closes: number;
 
   beforeEach(() => {
@@ -186,7 +186,7 @@ describe('RemoveLinkDialogComponent', () => {
     expect(alert()).toBe(FAILED);
     expect(field().value).toBe('Off topic');
     expect(dialog().open).toBeTrue();
-    expect(refused).toEqual(['unreachable']);
+    expect(refused).toEqual([{ id: LINK.id, problem: 'unreachable' }]);
 
     api.answerRemove();
     await press('Remove link');
@@ -201,7 +201,7 @@ describe('RemoveLinkDialogComponent', () => {
 
       expect(alert()).toBe(GONE);
       expect(dialog().open).toBeTrue();
-      expect(refused).toEqual([problem]);
+      expect(refused).toEqual([{ id: LINK.id, problem }]);
       expect(removed).toEqual([]);
     });
   }
@@ -216,7 +216,7 @@ describe('RemoveLinkDialogComponent', () => {
     await sendAndFail('notAllowed');
 
     expect(session.refresh).toHaveBeenCalledTimes(1);
-    expect(refused).toEqual(['notAllowed']);
+    expect(refused).toEqual([{ id: LINK.id, problem: 'notAllowed' }]);
     expect(dialog().open).toBeFalse();
   });
 

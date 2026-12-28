@@ -297,6 +297,21 @@ describe('MyLinksPageComponent', () => {
     expect(document.activeElement).toBe(rowButton('Edit link: Link a'));
   });
 
+  it('keeps the focus on the button of the open form when an earlier change is refused late', async () => {
+    await editing();
+    const held = api.holdChange();
+    await press(button('Save changes'));
+    await press(button('Discard changes'));
+    await press(rowButton('Edit link: Link a'));
+    api.answerOwn([ownLink('a')]);
+
+    held.fail('noSuchLink');
+    await settle();
+    await press(button('Discard changes'));
+
+    expect(document.activeElement).toBe(rowButton('Edit link: Link a'));
+  });
+
   it('updates the list and says so for an answer that arrives after the form was closed', async () => {
     await editing();
     const held = api.holdChange();
@@ -495,6 +510,21 @@ describe('MyLinksPageComponent', () => {
       expect(titles()).toEqual(['Link a']);
       expect(announced()).toBe('"Link b" deleted.');
       expect(document.activeElement).toBe(heading());
+    });
+
+    it('keeps the focus on the button of the open question when an earlier deletion is refused late', async () => {
+      await asking();
+      const held = api.holdDelete();
+      await press(inQuestion('Delete link'));
+      await press(inQuestion('Close'));
+      await press(rowButton('Delete link: Link a'));
+      api.answerOwn([ownLink('a')]);
+
+      held.fail('noSuchLink');
+      await settle();
+      await press(inQuestion('Keep link'));
+
+      expect(document.activeElement).toBe(rowButton('Delete link: Link a'));
     });
 
     it('leaves the focus on another row when a late answer arrives', async () => {

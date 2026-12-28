@@ -826,7 +826,7 @@ describe('LinkFormDialogComponent', () => {
 
     beforeEach(() => {
       fixture.componentInstance.saved.subscribe(() => reports.push(`saved${dialog().open ? ' while open' : ''}`));
-      fixture.componentInstance.refused.subscribe((problem) => reports.push(`refused ${problem}`));
+      fixture.componentInstance.refused.subscribe(({ id, problem }) => reports.push(`refused ${problem} ${id}`));
       // As the page does it: the form has its link only while it is open.
       fixture.componentInstance.closed.subscribe(() => fixture.componentRef.setInput('link', null));
     });
@@ -988,7 +988,7 @@ describe('LinkFormDialogComponent', () => {
         expect(alert()).toBe(GONE);
         expect(element.querySelector('app-notice[role="alert"]')).not.toBeNull();
         expect(values()).toEqual(SAVED);
-        expect(reports).toEqual([`refused ${problem}`]);
+        expect(reports).toEqual([`refused ${problem} ${OWN.id}`]);
       });
     }
 

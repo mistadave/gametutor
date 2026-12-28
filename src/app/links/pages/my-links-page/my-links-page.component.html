@@ -43,13 +43,13 @@
   [link]="editing()"
   [open]="editing() !== null"
   (saved)="saved()"
-  (refused)="refused($event)"
+  (refused)="refused($event.problem, $event.id)"
   (rightGone)="refused('notAllowed')"
   (closed)="closed()"
 />
 <app-delete-link-dialog
   [link]="deleting()"
   (deleted)="deleted($event)"
-  (refused)="refused($event)"
+  (refused)="refused($event.problem, $event.id)"
   (closed)="closed()"
 />

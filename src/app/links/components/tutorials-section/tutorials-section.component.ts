@@ -23,7 +23,7 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.component';
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
-import { LinksApi, LinksProblem, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { LinksApi, LinksProblem, NOT_ANSWERED, problemOf, RefusedChange } from '../../data/links.api';
 import {
   filterLinks,
   LinkFilter,
@@ -223,11 +223,13 @@ export class TutorialsSectionComponent {
     else if (this.removeButton(link)?.closest('li')?.contains(document.activeElement)) this.focusHeading();
   }
 
-  protected removalRefused(problem: LinksProblem): void {
+  protected removalRefused({ id, problem }: RefusedChange): void {
     if (problem === 'linkRemoved' || problem === 'noSuchLink') this.stale.set(true);
     else if (problem !== 'notAllowed') return;
-    this.goneId.set(this.removing()?.id ?? null);
-    if (!this.removing()) this.focusHeading();
+    const open = this.removing();
+    if (!open) this.focusHeading();
+    // A late answer about another link leaves the row of the open question as it is.
+    else if (problem === 'notAllowed' || open.id === id) this.goneId.set(open.id);
   }
 
   protected removalClosed(): void {

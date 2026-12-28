@@ -663,6 +663,22 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(heading());
     });
 
+    it('keeps the focus on the button of the open question when an earlier removal is refused late', async () => {
+      await showAs('admin', [link('a'), link('b')]);
+      await press(rowButton('Remove link', 'a'));
+      const held = api.holdRemove();
+      await giveReason();
+      await press(dialogButton('Keep link'));
+      await press(rowButton('Remove link', 'b'));
+      api.answerLinks([link('b')]);
+
+      held.fail('noSuchLink');
+      await settle();
+      await press(dialogButton('Keep link'));
+
+      expect(document.activeElement).toBe(rowButton('Remove link', 'b'));
+    });
+
     it('takes the buttons away from somebody who is no longer the admin', async () => {
       await showAs('admin', [link('a')]);
       await press(rowButton('Remove link', 'a'));

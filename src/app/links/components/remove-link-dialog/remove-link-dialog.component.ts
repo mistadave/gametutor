@@ -6,7 +6,7 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
-import { LinksApi, LinksProblem, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { LinksApi, NOT_ANSWERED, problemOf, RefusedChange } from '../../data/links.api';
 import { TutorialLink } from '../../model/link';
 
 const NO_REASON = 'Enter a reason. The author will see it.';
@@ -46,7 +46,7 @@ export class RemoveLinkDialogComponent {
   /** The database has removed it, also if the dialog was closed meanwhile. */
   readonly removed = output<TutorialLink>();
   /** Why it was not removed. `notAllowed` only when the right is gone. */
-  readonly refused = output<LinksProblem>();
+  readonly refused = output<RefusedChange>();
   readonly closed = output<void>();
 
   protected readonly open = linkedSignal(() => this.link() !== null);
@@ -89,7 +89,7 @@ export class RemoveLinkDialogComponent {
     } catch (error) {
       const problem = problemOf(error);
       if (problem === 'notAllowed') return this.checkRight(link);
-      this.refused.emit(problem);
+      this.refused.emit({ id: link.id, problem });
       this.explain(link, problem === 'linkRemoved' || problem === 'noSuchLink' ? LINK_GONE : NOT_ANSWERED);
     }
   }
@@ -98,7 +98,7 @@ export class RemoveLinkDialogComponent {
   private async checkRight(link: TutorialLink): Promise<void> {
     await this.session.refresh();
     if (this.session.state().status === 'admin') return this.explain(link, NOT_ANSWERED);
-    this.refused.emit('notAllowed');
+    this.refused.emit({ id: link.id, problem: 'notAllowed' });
     this.open.set(false);
   }
 

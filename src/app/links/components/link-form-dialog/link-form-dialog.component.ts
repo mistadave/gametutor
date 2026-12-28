@@ -21,7 +21,7 @@ import { InputFieldComponent } from '@shared/ui/input-field/input-field.componen
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { SelectFieldComponent } from '@shared/ui/select-field/select-field.component';
 import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
-import { AddResult, LinksApi, LinksProblem, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { AddResult, LinksApi, NOT_ANSWERED, problemOf, RefusedChange } from '../../data/links.api';
 import { YoutubeApi } from '../../data/youtube.api';
 import { addressProblem, NOT_A_WEB_ADDRESS } from '../../model/address';
 import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType, OwnLink } from '../../model/link';
@@ -104,7 +104,7 @@ export class LinkFormDialogComponent {
   /** The database has saved the changes, also if the dialog was closed meanwhile. */
   readonly saved = output<void>();
   /** Why changes were not saved. A lost right is reported by `rightGone`. */
-  readonly refused = output<LinksProblem>();
+  readonly refused = output<RefusedChange>();
   readonly closed = output<void>();
   /** The id of the listed or removed link to show, after the dialog has closed. */
   readonly shown = output<string>();
@@ -315,7 +315,7 @@ export class LinkFormDialogComponent {
       const problem = problemOf(error);
       if (problem === 'notAllowed') await this.checkRight(link);
       else {
-        this.refused.emit(problem);
+        this.refused.emit({ id: link.id, problem });
         if (this.link() === link) {
           this.problem.set(problem === 'linkRemoved' || problem === 'noSuchLink' ? LINK_GONE : NOT_ANSWERED);
         }

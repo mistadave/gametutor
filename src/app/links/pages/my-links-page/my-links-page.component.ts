@@ -118,12 +118,16 @@ export class MyLinksPageComponent {
     this.tell(`"${link.title}" deleted.`);
   }
 
-  protected refused(problem: LinksProblem): void {
+  /** `id` names the refused link. Without one the right to change is gone. */
+  protected refused(problem: LinksProblem, id?: string): void {
     if (problem === 'linkRemoved' || problem === 'noSuchLink') this.stale.set(true);
     else if (problem !== 'notAllowed') return;
     const open = this.editing() ?? this.deleting();
-    if (open) this.goneId.set(open.id);
-    else if (problem === 'notAllowed') this.heading().nativeElement.focus();
+    if (!open) {
+      if (problem === 'notAllowed') this.heading().nativeElement.focus();
+    }
+    // A late answer about another link leaves the row of the open dialog as it is.
+    else if (problem === 'notAllowed' || open.id === id) this.goneId.set(open.id);
   }
 
   protected closed(): void {

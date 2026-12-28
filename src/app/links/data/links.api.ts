@@ -11,6 +11,12 @@ type LinkRow = Database['public']['Functions']['game_links']['Returns'][number];
 
 export type LinksProblem = 'notAllowed' | 'invalidAddress' | 'noSuchGame' | 'noSuchLink' | 'linkRemoved' | 'unreachable';
 
+/** A change the database refused, with its link: the answer can come when another one is shown. */
+export interface RefusedChange {
+  id: string;
+  problem: LinksProblem;
+}
+
 /** For a failure that has no sentence of its own. */
 export const NOT_ANSWERED = "That didn't work. The server is not responding. Check your connection and try again.";
 

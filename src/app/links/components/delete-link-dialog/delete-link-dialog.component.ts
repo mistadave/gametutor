@@ -4,7 +4,7 @@ import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
 import { NoticeComponent } from '@shared/ui/notice/notice.component';
-import { LinksApi, LinksProblem, NOT_ANSWERED, problemOf } from '../../data/links.api';
+import { LinksApi, LinksProblem, NOT_ANSWERED, problemOf, RefusedChange } from '../../data/links.api';
 import { OwnLink } from '../../model/link';
 
 const SENTENCES: Partial<Record<LinksProblem, string>> = {
@@ -48,7 +48,7 @@ export class DeleteLinkDialogComponent {
   /** The database has deleted it, also if the dialog was closed meanwhile. */
   readonly deleted = output<OwnLink>();
   /** Why it was not deleted. `notAllowed` only when the right is gone. */
-  readonly refused = output<LinksProblem>();
+  readonly refused = output<RefusedChange>();
   readonly closed = output<void>();
 
   protected readonly open = linkedSignal(() => this.link() !== null);
@@ -68,7 +68,7 @@ export class DeleteLinkDialogComponent {
     } catch (error) {
       const problem = problemOf(error);
       if (problem === 'notAllowed') return this.checkRight(link);
-      this.refused.emit(problem);
+      this.refused.emit({ id: link.id, problem });
       this.explain(link, SENTENCES[problem] ?? NOT_ANSWERED);
     }
   }
@@ -78,7 +78,7 @@ export class DeleteLinkDialogComponent {
     await this.session.refresh();
     const { status } = this.session.state();
     if (status === 'member' || status === 'admin') return this.explain(link, NOT_ANSWERED);
-    this.refused.emit('notAllowed');
+    this.refused.emit({ id: link.id, problem: 'notAllowed' });
     this.open.set(false);
   }
 

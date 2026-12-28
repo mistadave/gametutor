@@ -41,7 +41,7 @@ describe('DeleteLinkDialogComponent', () => {
       deleted.push(link);
       report('deleted');
     });
-    fixture.componentInstance.refused.subscribe((problem) => report(`refused ${problem}`));
+    fixture.componentInstance.refused.subscribe(({ id, problem }) => report(`refused ${problem} ${id}`));
     fixture.componentInstance.closed.subscribe(() => {
       report('closed');
       // As the page does it: the question has its link only while it is open.
@@ -161,7 +161,7 @@ describe('DeleteLinkDialogComponent', () => {
       expect(dialog().open).toBeTrue();
       expect(alert()).toBe(sentence);
       expect(element.querySelector('app-notice[role="alert"]')).not.toBeNull();
-      expect(reports).toEqual([`refused ${problem} while open`]);
+      expect(reports).toEqual([`refused ${problem} link-1 while open`]);
     });
   }
 
@@ -225,7 +225,7 @@ describe('DeleteLinkDialogComponent', () => {
 
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(dialog().open).toBeFalse();
-    expect(reports).toEqual(['refused notAllowed while open', 'closed']);
+    expect(reports).toEqual(['refused notAllowed link-1 while open', 'closed']);
   });
 
   it('shows the notice for no answer when the person may still delete links', async () => {
