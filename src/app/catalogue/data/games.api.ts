@@ -1,6 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core';
 
-import { forgetStoredSession, readStoredSession } from '@core/session.service';
+import { retryAsVisitor } from '@core/refused-session';
 import { SupabaseService } from '@core/supabase.service';
 import { Game } from '../model/game';
 
@@ -24,14 +24,7 @@ export class GamesApi {
       .abortSignal(signal)
       .retry(false);
 
-    const storedSession = readStoredSession();
-    let result = await query();
-    if (result.status === 401 && storedSession !== null) {
-      forgetStoredSession(storedSession);
-      signal.throwIfAborted();
-      result = await query();
-    }
-    const { data, error } = result;
+    const { data, error } = await retryAsVisitor(query, signal);
     if (error) throw Object.assign(new Error(error.message), error);
 
     const games = data.map((row): Game => ({

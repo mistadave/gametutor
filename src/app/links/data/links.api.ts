@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import { withDeadline } from '@core/deadline';
-import { forgetStoredSession, readStoredSession } from '@core/session.service';
+import { retryAsVisitor } from '@core/refused-session';
 import { SupabaseService } from '@core/supabase.service';
 import { LinkLanguage, LinkType, TutorialLink } from '../model/link';
 
@@ -59,18 +59,13 @@ export class LinksApi {
   private readonly supabase = inject(SupabaseService);
 
   async gameLinks(slug: string, abortSignal: AbortSignal): Promise<TutorialLink[]> {
-    const rows = await this.call(async (client, signal) => {
-      const query = () => client.rpc('game_links', { p_slug: slug }).abortSignal(signal).retry(false);
-      const storedSession = readStoredSession();
-      let result = await query();
-      // A refused stored session must not hide the public list from its visitor.
-      if (result.status === 401 && storedSession !== null) {
-        forgetStoredSession(storedSession);
-        signal.throwIfAborted();
-        result = await query();
-      }
-      return result;
-    }, abortSignal);
+    const rows = await this.call(
+      (client, signal) => retryAsVisitor(
+        () => client.rpc('game_links', { p_slug: slug }).abortSignal(signal).retry(false),
+        signal,
+      ),
+      abortSignal,
+    );
 
     const date = (value: string | null) => (value ? new Date(value) : null);
     // The generated types call every column non-null; description, pseudonym and dates can be null.
