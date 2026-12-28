@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { TagComponent } from '@shared/ui/tag/tag.component';
@@ -8,6 +8,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /** "28 Dec 2026" in the browser's time zone. Not DatePipe, which adds 12 kB to the initial bundle. */
 const day = (date: Date) => `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+
+export type RowAction = 'link' | 'remove';
 
 /** One person: an open invite until they have joined, then a member. */
 @Component({
@@ -21,6 +23,11 @@ export class AccountRowComponent {
   readonly account = input.required<Account>();
   /** The row of the signed-in person, which offers nothing. */
   readonly own = input<boolean>(false);
+  /** A link is being created for this person. */
+  readonly working = input<boolean>(false);
+  /** Why the last action of this row failed. */
+  readonly problem = input<string>('');
+  readonly picked = output<RowAction>();
 
   protected readonly joined = computed(() => this.account().joinedAt !== null);
   protected readonly name = computed(() => this.account().pseudonym ?? this.account().email);

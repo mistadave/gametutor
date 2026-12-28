@@ -252,4 +252,184 @@ describe('MembersPageComponent', () => {
     expect(element.textContent).toContain('Loading members…');
     expect(element.querySelector('app-account-row')).toBeNull();
   });
+
+  describe('actions of a row', () => {
+    const MEMBER = account();
+    const FAILED = "That didn't work. The server is not responding. Check your connection and try again.";
+    const JOINED = 'This person has already joined. Reload the members.';
+    const NEW_LINK = 'New invite link for kim@example.com';
+    const REMOVE = 'Remove invite for kim@example.com';
+    const RECOVERY = 'Create recovery link for Pixel_Pete';
+
+    const rows = () => [...element.querySelectorAll('app-account-row')];
+    const row = (name: string) => rows().find((r) => r.querySelector('.name')!.textContent!.trim() === name)!;
+    const alertIn = (name: string) => row(name).querySelector('[role="alert"]')?.textContent?.trim();
+    const removeDialog = () => element.querySelector<HTMLDialogElement>('app-remove-invite-dialog dialog')!;
+    const announcer = () => element.querySelector('p[role="status"]')!;
+
+    async function press(name: string) {
+      button(name).focus();
+      button(name).click();
+      await settle();
+    }
+
+    beforeEach(async () => {
+      api.answerAccounts([EXAMPLE_ADMIN, EXAMPLE_INVITE, MEMBER]);
+      await reopen();
+    });
+
+    it('renews an invite at once and reads the lists again', async () => {
+      const before = listReads();
+
+      await press(NEW_LINK);
+
+      expect(api.calls.filter(([method]) => method === 'createInvite')).toEqual([['createInvite', 'kim@example.com']]);
+      expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Invite link for kim@example.com');
+      expect(listReads()).toBe(before + 1);
+    });
+
+    it('creates a recovery link for a member at once', async () => {
+      api.answer({ ...EXAMPLE_LINK, type: 'recovery', joined: true });
+
+      await press(RECOVERY);
+
+      expect(api.calls).toContain(['createRecovery', 'member-1']);
+      expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Recovery link for Pixel_Pete');
+    });
+
+    it('ignores repeated presses while a row works and leaves the other rows usable', async () => {
+      api.wait();
+
+      await press(NEW_LINK);
+      const working = button('Creating link… for kim@example.com');
+      working.click();
+      await settle();
+
+      expect(working.getAttribute('aria-disabled')).toBe('true');
+      expect(api.calls.filter(([method]) => method === 'createInvite').length).toBe(1);
+      expect(button(RECOVERY).getAttribute('aria-disabled')).toBeNull();
+      await press(RECOVERY);
+      expect(api.calls).toContain(['createRecovery', 'member-1']);
+    });
+
+    it('shows a failure in that row, leaves the list and takes a second try', async () => {
+      api.fail('unreachable');
+      const before = listReads();
+
+      await press(NEW_LINK);
+
+      expect(alertIn('kim@example.com')).toBe(FAILED);
+      expect(alertIn('Pixel_Pete')).toBeUndefined();
+      expect(rows().length).toBe(3);
+      expect(listReads()).toBe(before);
+      expect(dialog().open).toBeFalse();
+
+      api.answer();
+      await press(NEW_LINK);
+      expect(alertIn('kim@example.com')).toBeUndefined();
+      expect(dialog().open).toBeTrue();
+    });
+
+    it('says that an invited person has joined meanwhile and reads the lists again', async () => {
+      api.fail('alreadyMember');
+      const before = listReads();
+
+      await press(NEW_LINK);
+
+      expect(alertIn('kim@example.com')).toBe(JOINED);
+      expect(listReads()).toBe(before + 1);
+    });
+
+    it('asks for the session again when the admin is refused', async () => {
+      api.fail('notAdmin');
+
+      await press(RECOVERY);
+
+      expect(session.refreshCalls).toBe(1);
+    });
+
+    it('puts the focus back on the button of the row after the link dialog', async () => {
+      await press(NEW_LINK);
+      expect(document.activeElement).toBe(button('Copy link'));
+
+      await press('Close link');
+
+      expect(document.activeElement).toBe(button(NEW_LINK));
+    });
+
+    it('puts the focus on the heading if the row is gone after the link dialog', async () => {
+      api.answerAccounts([EXAMPLE_ADMIN, MEMBER]);
+      await press(NEW_LINK);
+
+      await press('Close link');
+
+      expect(document.activeElement).toBe(heading('Open invites'));
+    });
+
+    it('puts the focus on the name if the person is a member by then', async () => {
+      api.answerAccounts([EXAMPLE_ADMIN, account({ userId: 'invite-1', pseudonym: 'Kim' }), MEMBER]);
+      await press(NEW_LINK);
+
+      await press('Close link');
+
+      expect(document.activeElement).toBe(row('Kim').querySelector('.name'));
+    });
+
+    it('asks before removing an invite, and keeping it returns to the button', async () => {
+      await press(REMOVE);
+
+      expect(removeDialog().open).toBeTrue();
+      expect(removeDialog().querySelector('h2')?.textContent?.trim()).toBe(
+        'Remove the invite for kim@example.com?',
+      );
+      expect(document.activeElement).toBe(button('Keep invite'));
+
+      await press('Keep invite');
+      expect(removeDialog().open).toBeFalse();
+      expect(api.calls.filter(([method]) => method === 'removeInvite')).toEqual([]);
+      expect(document.activeElement).toBe(button(REMOVE));
+    });
+
+    it('removes the invite, announces it and goes to the heading', async () => {
+      const line = announcer();
+      expect(line.textContent).toBe('');
+      await press(REMOVE);
+      api.answerAccounts([EXAMPLE_ADMIN, MEMBER]);
+
+      await press('Remove invite');
+
+      expect(api.calls).toContain(['removeInvite', 'invite-1']);
+      expect(removeDialog().open).toBeFalse();
+      expect(rows().length).toBe(2);
+      expect(announcer()).toBe(line);
+      expect(line.textContent?.trim()).toBe('Invite for kim@example.com removed.');
+      expect(document.activeElement).toBe(heading('Open invites'));
+    });
+
+    it('announces a removal that is confirmed after the dialog was closed, without moving the focus', async () => {
+      const confirm = api.holdChange();
+      await press(REMOVE);
+      await press('Remove invite');
+      await press('Keep invite');
+
+      confirm();
+      await settle();
+
+      expect(announcer().textContent?.trim()).toBe('Invite for kim@example.com removed.');
+      expect(document.activeElement).toBe(button(REMOVE));
+    });
+
+    it('removes nothing if the person has joined meanwhile, and shows them after closing', async () => {
+      api.failChange('alreadyJoined');
+      api.answerAccounts([EXAMPLE_ADMIN, account({ userId: 'invite-1', pseudonym: 'Kim' }), MEMBER]);
+      await press(REMOVE);
+
+      await press('Remove invite');
+      expect(removeDialog().textContent).toContain(JOINED);
+
+      await press('Keep invite');
+      expect(announcer().textContent).toBe('');
+      expect(document.activeElement).toBe(row('Kim').querySelector('.name'));
+    });
+  });
 });

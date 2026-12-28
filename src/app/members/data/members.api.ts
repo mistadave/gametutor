@@ -16,7 +16,7 @@ export interface CreatedLink {
 
 type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 
-export type MembersProblem = 'alreadyMember' | 'notAdmin' | 'noSuchAccount' | 'invalidRequest' | 'unreachable';
+export type MembersProblem = 'alreadyMember' | 'notAdmin' | 'noSuchAccount' | 'invalidRequest' | 'alreadyJoined' | 'unreachable';
 
 /** Carries the problem name only: what the server said stays out of the console and the page. */
 export class MembersError extends Error {
@@ -66,6 +66,10 @@ export class MembersApi {
       suspendedAt: date(row.suspended_at),
       suspensionReason: row.suspension_reason,
     }));
+  }
+
+  removeInvite(userId: string): Promise<void> {
+    return Promise.resolve();
   }
 
   createInvite(email: string): Promise<CreatedLink> {

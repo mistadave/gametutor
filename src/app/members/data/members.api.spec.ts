@@ -163,6 +163,24 @@ describe('MembersApi', () => {
     expect(outcome).toEqual(problem('unreachable'));
   });
 
+  it('removes an open invite through the database', async () => {
+    const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
+
+    await expectAsync(api.removeInvite('user-1')).toBeResolved();
+
+    expect(request(fetchSpy)).toEqual({
+      path: '/rest/v1/rpc/admin_remove_invite',
+      method: 'POST',
+      body: { p_user: 'user-1' },
+    });
+  });
+
+  it('reports an invite whose person has already joined', async () => {
+    const { api } = setup(() => json({ code: '23514', message: 'already_joined' }, 400));
+
+    await expectAsync(api.removeInvite('user-1')).toBeRejectedWith(problem('alreadyJoined'));
+  });
+
   it('gives up after ten seconds', async () => {
     const { api, fetchSpy } = setup(() => new Promise<Response>(() => undefined));
     let outcome: unknown;

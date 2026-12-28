@@ -61,6 +61,29 @@ export class FakeMembersApi {
     return this.list();
   }
 
+  private change: () => Promise<void> = () => Promise.resolve();
+
+  answerChange(): void {
+    this.change = () => Promise.resolve();
+  }
+
+  failChange(problem: MembersProblem): void {
+    this.change = () => Promise.reject(new MembersError(problem));
+  }
+
+  /** The next changes wait until the returned function confirms them. */
+  holdChange(): () => void {
+    let confirm!: () => void;
+    const held = new Promise<void>((resolve) => (confirm = resolve));
+    this.change = () => held;
+    return confirm;
+  }
+
+  removeInvite(userId: string): Promise<void> {
+    this.calls.push(['removeInvite', userId]);
+    return this.change();
+  }
+
   answer(link: CreatedLink = EXAMPLE_LINK): void {
     this.outcome = () => Promise.resolve(link);
   }
