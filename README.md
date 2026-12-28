@@ -3,12 +3,19 @@
 [![CI](https://github.com/mistadave/gametutor/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mistadave/gametutor/actions/workflows/ci.yml)
 
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+A game tutorial portal for a small group of friends. Games are shown as tiles, and every game has its
+own page. Anyone can browse; accounts are by invitation only. Links to tutorials, which members add
+and upvote, come with the next versions. What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
 
+The frontend is Angular 22. Supabase holds the database, the accounts and the access rules. There is
+no hosted version yet: everything below runs on your own machine.
 
-## Run the whole portal locally
+## Try it locally in Docker
 
-You need Docker and Node 22. The smoke test also needs Chrome or Chromium, named by `CHROME_BIN`.
+You need Docker and Node 22 or newer.
+
+1. Get the packages, start the backend, then the portal:
 
 ```bash
 npm ci
@@ -16,21 +23,42 @@ npx supabase start
 docker compose up --build --detach --wait
 ```
 
-The portal is at http://localhost:8080. The first start downloads the images and takes a while.
+The first start downloads the images and takes a while. The portal is then at http://localhost:8080,
+with 15 games and no accounts.
 
-Check it from end to end (the check for secret keys reads the build in `dist/`):
+2. Create accounts to try it with:
 
 ```bash
-npm run build
-bash scripts/smoke.sh http://localhost:8080
+npm run demo
 ```
 
-Stop both:
+This makes an admin, a member, a suspended member and an open invite, all at `example.com`, and prints
+their addresses, one password for all and the invite link. The password is new with every run.
+
+3. Sign in at http://localhost:8080/sign-in. As the admin, open "Members" to invite, suspend and
+   reinstate. No email is ever sent, so you can invite made-up addresses too. Open an invite link in
+   a private window, otherwise you are still signed in as the admin.
+
+For your own account instead of the demo ones, see [Create the admin](#create-the-admin).
+
+Stop both. The games and accounts are kept for the next start:
 
 ```bash
 docker compose down
 npx supabase stop
 ```
+
+### If something does not work
+
+| What you see | What helps |
+|--------------|------------|
+| Creating a link says that the server is not responding, often after a restart of the computer | `npx supabase stop`, then `npx supabase start` |
+| The portal shows an old version | `docker compose up --build --detach --wait` again |
+| "Games can't be loaded" | `npx supabase status` shows whether the backend runs |
+| A port is in use | The portal needs 8080 and Supabase 54321 to 54329 |
+| You want to start over | `npx supabase db reset` deletes **all** local data, also every account. Run `npm run backup` first to keep it |
+
+### From another device
 
 The browser talks to the backend itself, so the backend address must be one the browser can reach. The default, `http://127.0.0.1:54321`, only works on this machine. The portal itself also answers on this machine only. To open it from another device, publish it with `PORTAL_BIND=0.0.0.0`, give this machine's LAN address and open the portal under the same address:
 
@@ -38,17 +66,61 @@ The browser talks to the backend itself, so the backend address must be one the 
 PORTAL_BIND=0.0.0.0 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
 ```
 
+## Develop
+
+The backend stays in Docker, and the frontend runs with a server that reloads the page after every
+change:
+
+```bash
+npx supabase start
+npm start
+```
+
+Open http://localhost:4200. It uses the same database as the portal on port 8080, so the demo accounts
+work here too. Printed links begin with `http://localhost:8080`: replace that with
+`http://localhost:4200`.
+
+| You changed | Then |
+|-------------|------|
+| `src/` | Nothing, the page reloads |
+| `supabase/functions/` | `docker restart supabase_edge_runtime_gametutor` |
+| `supabase/config.jsonc`, or added a function | `npx supabase stop`, then `npx supabase start` (keeps the data) |
+| The database | See below |
+
+A change to the database is a new file in `supabase/migrations/`; files that are already there stay
+as they are. This keeps the data:
+
+```bash
+npx supabase migration new <name>
+# write the SQL into the new file, then apply it
+npx supabase db push
+npx supabase test db
+npx supabase gen types --lang=typescript > src/app/core/database.types.ts
+```
+
+The code is split into features (`src/app/catalogue`, `account`, `members`, `legal`), shared interface
+parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
+
+```bash
+node scripts/check-architecture.mjs
+```
+
+### Versions
+
+The version follows [Semantic Versioning](https://semver.org) and is `0.x` until the public release,
+which will be 1.0.0. New features raise the middle number, fixes alone the last one. Every version has
+an entry in [CHANGELOG.md](CHANGELOG.md), committed together with the new number:
+
+```bash
+npm version minor --no-git-tag-version   # or patch
+```
+
 ## Create the admin
 
 Accounts are by invitation, and only the admin invites. There is one admin: you. No screen makes
 one, a command does. It works on the local stack only.
 
-1. Start the portal:
-
-```bash
-npx supabase start
-docker compose up --build --detach --wait
-```
+1. Start the portal as described in [Try it locally in Docker](#try-it-locally-in-docker).
 
 2. Make your link, with your own address:
 
@@ -82,7 +154,7 @@ node --test supabase/functions/invite-member/logic.test.ts
 # access rules, pseudonyms and the starting games, in the database
 npx supabase test db
 
-# links, the invite function, backup and restore, and joining, signing in and inviting in a real browser
+# links, the invite function, the admin and demo accounts, backup and restore, and joining, signing in and inviting in a real browser
 npm run build
 npm run test:stack
 ```
@@ -93,19 +165,12 @@ npm run test:stack
   local database and deletes them again. Its restore test starts a second, temporary stack on the
   ports 55320 to 55329 and 8084, and leaves your data alone.
 
-The stack does not notice every change by itself:
+The end-to-end check of the running portal (the check for secret keys reads the build in `dist/`):
 
 ```bash
-# after a change to supabase/config.jsonc, or a new function (this keeps the data)
-npx supabase stop
-npx supabase start
-
-# after a change to the code of a function
-docker restart supabase_edge_runtime_gametutor
+npm run build
+bash scripts/smoke.sh http://localhost:8080
 ```
-
-After a restart of the computer the container that runs the invite function stays down, and every
-invite answers 503 ("server not responding"). `npx supabase stop` and then `start` brings it back.
 
 ## Put the portal on a web server
 
@@ -182,22 +247,6 @@ of it before the first real invite.
 - [ ] 9. The commands `admin`, `backup` and `restore` know only the local stack. They have to be
       extended before the release (Phase 7).
 
-## Database
-
-With the local stack running:
-
-```bash
-# rebuild the local database from the migrations
-# deletes all local data, also every account: run "npm run backup" first
-npx supabase db reset
-
-# check the access rules and the starting games
-npx supabase test db
-
-# regenerate the TypeScript types after a migration changed
-npx supabase gen types --lang=typescript > src/app/core/database.types.ts
-```
-
 ## Back up and restore
 
 With the local stack running:
@@ -235,27 +284,6 @@ node --test tests/integration/restore.test.mjs
 
 * [Best Practice Organize](https://medium.com/dev-jam/5-tips-best-practices-to-organize-your-angular-project-e900db08702e)
 * [Managing Local Storage](https://blog.briebug.com/blog/managing-local-storage-in-angular)
-
-## Development server
-
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
-
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
-
 
 ## Upgrade npm packages
 
