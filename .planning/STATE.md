@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-12-28T18:04:23.730Z"
+stopped_at: Completed 03-05-PLAN.md
+last_updated: "2026-12-28T18:15:25.159Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: bd94c50d60a75c472f01b983cc1db07dc517311b
+state_head: d294d6451cc35cd697453ca8308f30dd75990033
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 29
-  percent: 33
+  completed_plans: 30
+  percent: 34
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 5 of 14
+Plan: 6 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [███░░░░░░░] 33%
+Progress: [███░░░░░░░] 34%
 
 ## Performance Metrics
 
@@ -83,6 +83,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 03 P02 | 1h 17min | 2 tasks | 14 files |
 | Phase 03 P03 | 22 min | 2 tasks | 14 files |
 | Phase 03 P04 | 8 min | 2 tasks | 13 files |
+| Phase 03 P05 | 11min | 2 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -139,6 +140,8 @@ Recent decisions affecting current work:
 - [Phase 03]: A title of spaces only counts as missing in the add form already, ahead of plan 03-05
 - [Phase 03]: The link row measures its description only while closed and observes it anew after closing, else a row widened while open would keep 'Show more'
 - [Phase 03]: lang stands on a span around a link's title, so the English hint '(opens in new tab)' is not marked with the material's language
+- [Phase 03]: 03-05: a late answer about an address that was changed meanwhile shows nothing
+- [Phase 03]: 03-05: the address check of the form is a short pattern; the database decides
 
 ### Roadmap Evolution
 
@@ -167,6 +170,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T18:04:23.450Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-12-28T18:15:24.883Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
