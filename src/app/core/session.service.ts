@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { AuthChangeEvent, Session, SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from './database.types';
@@ -14,6 +14,9 @@ export interface SessionState {
   pseudonym?: string;
   suspensionReason?: string;
 }
+
+/** Where this browser notes whose recovery link still waits for a new password. */
+export const PASSWORD_PENDING_KEY = 'gametutor-password-pending';
 
 const SIGNED_OUT: SessionState = { status: 'signedOut' };
 
@@ -43,6 +46,8 @@ export class SessionService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly current = signal<SessionState>(readStoredSession() === null ? SIGNED_OUT : { status: 'unknown' });
   readonly state = this.current.asReadonly();
+  /** True while the signed-in person used a recovery link and has not saved a password yet. Cosmetic only. */
+  readonly passwordPending = computed(() => false);
 
   private revision = 0;
   private userId?: string;
@@ -59,6 +64,10 @@ export class SessionService {
     });
     if (this.current().status === 'unknown') void this.refresh();
   }
+
+  markPasswordPending(): void {}
+
+  clearPasswordPending(): void {}
 
   async refresh(): Promise<SessionState> {
     clearTimeout(this.authRefresh);

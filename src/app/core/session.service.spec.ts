@@ -2,7 +2,7 @@ import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing
 import { createClient } from '@supabase/supabase-js';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 
-import { SessionService } from './session.service';
+import { PASSWORD_PENDING_KEY, SessionService } from './session.service';
 import type { SessionState } from './session.service';
 import { SESSION_STORAGE_KEY, SupabaseService } from './supabase.service';
 
@@ -53,8 +53,62 @@ function setup(stored = true) {
 }
 
 describe('SessionService', () => {
-  beforeEach(() => localStorage.removeItem(SESSION_STORAGE_KEY));
-  afterEach(() => localStorage.removeItem(SESSION_STORAGE_KEY));
+  const clearStorage = () => {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    localStorage.removeItem(PASSWORD_PENDING_KEY);
+  };
+  beforeEach(clearStorage);
+  afterEach(clearStorage);
+
+  it('marks the signed-in person as waiting for a new password, with the user id only', fakeAsync(() => {
+    const { service } = setup();
+    flushMicrotasks();
+    expect(service.passwordPending()).toBeFalse();
+    service.markPasswordPending();
+    expect(service.passwordPending()).toBeTrue();
+    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBe(USER.id);
+
+    service.clearPasswordPending();
+    expect(service.passwordPending()).toBeFalse();
+    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBeNull();
+  }));
+
+  it('still knows the mark after a reload', fakeAsync(() => {
+    localStorage.setItem(PASSWORD_PENDING_KEY, USER.id);
+    const { service } = setup();
+    flushMicrotasks();
+    expect(service.passwordPending()).toBeTrue();
+  }));
+
+  it('does not apply the mark of one person to another', fakeAsync(() => {
+    localStorage.setItem(PASSWORD_PENDING_KEY, 'somebody-else');
+    const { service } = setup();
+    flushMicrotasks();
+    expect(service.passwordPending()).toBeFalse();
+  }));
+
+  it('marks the person although the account could not be loaded yet', fakeAsync(() => {
+    const { service, reply } = setup();
+    reply.and.resolveTo({ data: null, error: { message: 'network unavailable' }, status: 0 });
+    flushMicrotasks();
+    service.markPasswordPending();
+    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBe(USER.id);
+  }));
+
+  it('marks nobody while nobody is signed in', () => {
+    const { service } = setup(false);
+    service.markPasswordPending();
+    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBeNull();
+  });
+
+  it('forgets the mark on sign-out', fakeAsync(() => {
+    const { service } = setup();
+    flushMicrotasks();
+    service.markPasswordPending();
+    void service.signOut();
+    flushMicrotasks();
+    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBeNull();
+  }));
 
   it('is signed out immediately without a stored session and never loads the client', fakeAsync(() => {
     const { service, getClient } = setup(false);
