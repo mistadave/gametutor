@@ -6,6 +6,26 @@
     }
   </div>
 
+  <!-- In place of the button, for those who cannot add. -->
+  @if (links.hasValue()) {
+    @switch (account()) {
+      @case ('signedOut') {
+        <p class="access"><a routerLink="/sign-in">Sign in</a> to add a link.</p>
+      }
+      @case ('joining') {
+        <p class="access"><a routerLink="/join">Finish joining</a> to add links.</p>
+      }
+      @case ('suspended') {
+        <p class="access">You can't add links while your account is suspended.</p>
+      }
+      @case ('detailsUnavailable') {
+        <p class="access">
+          Adding links isn't possible because your account can't be loaded. Reload the page to try again.
+        </p>
+      }
+    }
+  }
+
   <p aria-live="polite">{{ count() }}</p>
 
   @if (links.hasValue()) {
@@ -19,7 +39,7 @@
       <app-status-message
         kind="empty"
         heading="No tutorials yet"
-        text="Nobody has added a link for this game yet."
+        [text]="canAdd() ? 'Add the first link for this game.' : 'Nobody has added a link for this game yet.'"
         [headingLevel]="3"
       />
     }

@@ -19,6 +19,10 @@ p {
   margin: 0;
 }
 
+.access {
+  color: var(--color-text-muted);
+}
+
 ul {
   display: flex;
   flex-direction: column;

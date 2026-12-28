@@ -12,6 +12,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
@@ -24,7 +25,7 @@ import { LinkRowComponent } from '../link-row/link-row.component';
 @Component({
   selector: 'app-tutorials-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, LinkFormDialogComponent, LinkRowComponent, StatusMessageComponent],
+  imports: [ButtonComponent, LinkFormDialogComponent, LinkRowComponent, RouterLink, StatusMessageComponent],
   templateUrl: './tutorials-section.component.html',
   styleUrl: './tutorials-section.component.scss',
 })
@@ -47,8 +48,10 @@ export class TutorialsSectionComponent {
     this.links.hasValue() ? this.links.value().filter((link) => link.removedAt === null) : [],
   );
 
-  /** Cosmetic only: the database decides who may add. */
-  protected readonly canAdd = computed(() => ['member', 'admin'].includes(this.session.state().status));
+  // Cosmetic only: the database decides who may add. Never a parameter of the read, or the list
+  // would flash while the sign-in is checked.
+  protected readonly account = computed(() => this.session.state().status);
+  protected readonly canAdd = computed(() => ['member', 'admin'].includes(this.account()));
 
   protected readonly formOpen = signal(false);
   /** The result of an addition, for the screen reader. */
