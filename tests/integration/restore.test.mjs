@@ -61,11 +61,12 @@ function sql(text) {
   ).trim();
 }
 
-/** Every row a restore is about. Accounts are compared by a checksum of the whole row. */
+/** Every row a restore is about. Accounts are compared by a checksum of the row, without the link tokens. */
 const rows = () =>
   JSON.parse(
     sql(`select json_build_object(
-      'users', (select json_agg(json_build_object('id', u.id, 'row', md5(u::text)) order by u.id) from auth.users u),
+      'users', (select json_agg(json_build_object('id', u.id,
+        'row', md5((to_jsonb(u) - 'confirmation_token' - 'recovery_token')::text)) order by u.id) from auth.users u),
       'identities', (select json_agg(md5(i::text) order by i.id) from auth.identities i),
       'accounts', (select json_agg(a order by a.user_id) from private.accounts a),
       'profiles', (select json_agg(p order by p.id) from public.profiles p),
@@ -145,6 +146,8 @@ test('a portal with an admin, a member, a suspended member and an open invite is
   backup = join(workdir, 'backups', files[0]);
   assert.equal(statSync(backup).mode & 0o777, 0o600);
   assert.equal(statSync(join(workdir, 'backups')).mode & 0o777, 0o700);
+  // With the token of an open link the file would be a way into the running portal.
+  assert.ok(!readFileSync(backup, 'utf8').includes(openLink.tokenHash), 'the backup holds the token of an open link');
 });
 
 test('a restore that is not confirmed, cut off or broken changes nothing', async () => {

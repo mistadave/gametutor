@@ -4,7 +4,7 @@
 //
 // The file holds email addresses and password hashes, so only its owner can read it.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -16,6 +16,10 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const LEFT_OUT = ['sessions', 'refresh_tokens', 'mfa_amr_claims', 'one_time_tokens', 'audit_log_entries', 'flow_state']
   .map((table) => `auth.${table}`)
   .join(',');
+// The token of an open invite or recovery link stands in the account's row. With it, whoever
+// holds the file could use the link, so it is emptied in that part of the dump.
+const ACCOUNT_ROWS = /^-- Data for Name: users; [^\n]*Schema: auth;[\s\S]*?^-- Data for Name:/m;
+const LINK_TOKEN = /'(pkce_)?[0-9a-f]{56}'/g;
 
 try {
   backUp();
@@ -42,7 +46,9 @@ function backUp() {
         '--schema', 'auth,public,private', '-x', LEFT_OUT, '-f', partial],
       { cwd: ROOT, stdio: 'ignore' },
     );
-    if (!readFileSync(partial, 'utf8').trimEnd().endsWith('\nRESET ALL;')) throw new Error('the dump is incomplete');
+    const dump = readFileSync(partial, 'utf8');
+    if (!dump.trimEnd().endsWith('\nRESET ALL;')) throw new Error('the dump is incomplete');
+    writeFileSync(partial, dump.replace(ACCOUNT_ROWS, (rows) => rows.replace(LINK_TOKEN, "''")));
     renameSync(partial, file);
   } catch {
     rmSync(partial, { force: true });
