@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
-status: executing
-stopped_at: Completed 03-12-PLAN.md
-last_updated: "2026-12-28T19:35:20.822Z"
+status: verifying
+stopped_at: Completed 03-14-PLAN.md
+last_updated: "2026-12-28T19:50:10.815Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: 0ae5ea51c89e246ed4f12ace2a29591429c7f9f5
+state_head: a1042f4fa27b724a5260dbac0b1b00d228434f10
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 38
-  percent: 42
+  completed_plans: 39
+  percent: 43
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 
 Phase: 03 (Tutorial Links) — EXECUTING
 Plan: 14 of 14
-Status: In progress
+Status: Phase complete — ready for verification
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [████░░░░░░] 42%
+Progress: [████░░░░░░] 43%
 
 ## Performance Metrics
 
@@ -92,6 +92,7 @@ Progress: [████░░░░░░] 42%
 | Phase 03 P11 | 16 min | 2 tasks | 13 files |
 | Phase 03 P13 | 7 min | 1 tasks | 14 files |
 | Phase 03 P12 | 10min | 1 tasks | 14 files |
+| Phase 03 P14 | 12 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -165,6 +166,8 @@ Recent decisions affecting current work:
 - [Phase 03]: [03-13] The privacy notice names the game of a link and the fingerprint of its address besides the texts of the UI-SPEC
 - [Phase 03]: 03-12: LinkCounts.refresh changes the params of the resource, because a reload during a running read would be dropped
 - [Phase 03]: 03-12: the counts are read each time the catalogue opens and with Reload games; pages that change links do not refresh them
+- [Phase 03]: 03-14: a second demo run removes the example link again when the admin restored it, as it also puts the accounts back
+- [Phase 03]: 03-14: the README says there is no upvoting yet and promises no date
 
 ### Roadmap Evolution
 
@@ -193,6 +196,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T19:35:20.504Z
-Stopped at: Completed 03-12-PLAN.md
+Last session: 2026-12-28T19:50:10.482Z
+Stopped at: Completed 03-14-PLAN.md
 Resume file: None

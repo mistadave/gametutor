@@ -23,7 +23,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **CAT-01**: Visitor can see all approved games as designed tiles with name, genre and platforms
 - [x] **CAT-02**: Visitor can search games by name
-- [ ] **CAT-03**: Visitor can see on each tile how many links the game has
+- [x] **CAT-03**: Visitor can see on each tile how many links the game has
 - [x] **CAT-04**: Visitor can filter games by platform and genre
 - [ ] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
 - [ ] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
@@ -32,7 +32,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Links
 
-- [ ] **LNK-01**: Visitor can see a game's links with title, domain, type, language, tags, description, pseudonym and upvote count
+- [x] **LNK-01**: Visitor can see a game's links with title, domain, type, language, tags, description, pseudonym and upvote count
 - [x] **LNK-02**: Member can add a link to a game with URL, title, type and language, plus optional tags and short description
 - [x] **LNK-03**: Member gets the title filled in automatically when adding a YouTube link, and can change it
 - [ ] **LNK-04**: Member can only submit http or https URLs; anything else is rejected
@@ -41,7 +41,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **LNK-07**: Member can delete their own link
 - [x] **LNK-08**: Visitor can filter a game's links by type
 - [x] **LNK-09**: Visitor can filter a game's links by language
-- [ ] **LNK-10**: Member can see all their own links on a "My links" page, including the reason when the admin removed one
+- [x] **LNK-10**: Member can see all their own links on a "My links" page, including the reason when the admin removed one
 
 ### Voting
 
@@ -62,7 +62,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **MOD-01**: Visitor can read the user guidelines
 - [ ] **MOD-02**: Member can report a link with a reason (broken, wrong game, spam, breaks guidelines, other) and an optional note
 - [ ] **MOD-03**: Admin can see open reports and pending proposals in one place, with a count
-- [ ] **MOD-04**: Admin can remove any link with a reason, and restore it
+- [x] **MOD-04**: Admin can remove any link with a reason, and restore it
 - [ ] **MOD-05**: Admin can dismiss a report
 - [ ] **MOD-06**: Admin is notified in a chat channel of a new report or proposal
 
@@ -124,13 +124,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ACC-07 | Phase 4 | Pending |
 | CAT-01 | Phase 1 | Complete |
 | CAT-02 | Phase 1 | Complete |
-| CAT-03 | Phase 3 | Pending |
+| CAT-03 | Phase 3 | Complete |
 | CAT-04 | Phase 1 | Complete |
 | CAT-05 | Phase 4 | Pending |
 | CAT-06 | Phase 4 | Pending |
 | CAT-07 | Phase 1 | Complete |
 | CAT-08 | Phase 6 | Pending |
-| LNK-01 | Phase 3 | Pending |
+| LNK-01 | Phase 3 | Complete |
 | LNK-02 | Phase 3 | Complete |
 | LNK-03 | Phase 3 | Complete |
 | LNK-04 | Phase 3 | Pending |
@@ -139,7 +139,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LNK-07 | Phase 3 | Complete |
 | LNK-08 | Phase 3 | Complete |
 | LNK-09 | Phase 3 | Complete |
-| LNK-10 | Phase 3 | Pending |
+| LNK-10 | Phase 3 | Complete |
 | VOT-01 | Phase 4 | Pending |
 | VOT-02 | Phase 4 | Pending |
 | VOT-03 | Phase 4 | Pending |
@@ -151,7 +151,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MOD-01 | Phase 2 | Complete |
 | MOD-02 | Phase 6 | Pending |
 | MOD-03 | Phase 6 | Pending |
-| MOD-04 | Phase 3 | Pending |
+| MOD-04 | Phase 3 | Complete |
 | MOD-05 | Phase 6 | Pending |
 | MOD-06 | Phase 6 | Pending |
 | UI-01 | Phase 1 | Complete |
