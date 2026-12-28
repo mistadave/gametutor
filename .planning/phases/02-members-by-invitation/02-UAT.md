@@ -1,18 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:36:09Z
+updated: 2026-12-28T09:38:35Z
 ---
 
 ## Current Test
 
-number: 7
-name: Member rows and suspending with the keyboard
-expected: |
-  As demo-admin at 320px width look at the member rows (to see the longest values, give demo-member the pseudonym demo-member-wwwwwwwwwwww on its account page, and change it back afterwards) and at the suspend dialog of demo-member while typing a reason of 200 characters. Suspend and reinstate demo-member with the keyboard only. Keep demo-member signed in in a private window and reload there after each step. Everything wraps inside its box, nothing scrolls sideways, and the focus is always visible and never lost. The suspended member still sees the games, and the notice with the reason comes and goes
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -43,14 +39,14 @@ reason: "Accepted by the user on 2026-12-28 on the strength of the automated mea
 
 ### 7. Member rows and suspending with the keyboard
 expected: As demo-admin at 320px width look at the member rows (to see the longest values, give demo-member the pseudonym demo-member-wwwwwwwwwwww on its account page, and change it back afterwards) and at the suspend dialog of demo-member while typing a reason of 200 characters. Suspend and reinstate demo-member with the keyboard only. Keep demo-member signed in in a private window and reload there after each step. Everything wraps inside its box, nothing scrolls sideways, and the focus is always visible and never lost. The suspended member still sees the games, and the notice with the reason comes and goes
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 7
-passed: 5
+passed: 6
 issues: 0
-pending: 1
+pending: 0
 skipped: 1
 blocked: 0
 
