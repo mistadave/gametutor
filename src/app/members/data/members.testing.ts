@@ -1,12 +1,65 @@
 // Stands in for MembersApi in component tests. Import this from spec files only.
+import { Account } from '../model/account';
 import { CreatedLink, MembersError, MembersProblem } from './members.api';
 
 export const EXAMPLE_LINK: CreatedLink = { tokenHash: 'example-token', type: 'invite', joined: false, earlier: false };
+
+/** A joined member; `part` overrides what a test is about. */
+export function account(part: Partial<Account> = {}): Account {
+  return {
+    userId: 'member-1',
+    email: 'pete@example.com',
+    pseudonym: 'Pixel_Pete',
+    role: 'member',
+    joinedAt: new Date(2026, 11, 20, 9, 0),
+    linkSentAt: null,
+    suspendedAt: null,
+    suspensionReason: null,
+    ...part,
+  };
+}
+
+export const EXAMPLE_ADMIN = account({ userId: 'admin-1', email: 'chief@example.com', pseudonym: 'Chief', role: 'admin' });
+
+/** An invite whose link was made an hour ago. */
+export const EXAMPLE_INVITE = account({
+  userId: 'invite-1',
+  email: 'kim@example.com',
+  pseudonym: null,
+  joinedAt: null,
+  linkSentAt: new Date(Date.now() - 3_600_000),
+});
 
 export class FakeMembersApi {
   /** The calls in order: method name, then its argument. */
   calls: string[][] = [];
   private outcome: () => Promise<CreatedLink> = () => Promise.resolve(EXAMPLE_LINK);
+
+  /** The abort signal of the last list request. */
+  listSignal?: AbortSignal;
+  private list: () => Promise<Account[]> = () => Promise.resolve([]);
+
+  answerAccounts(accounts: Account[]): void {
+    this.list = () => Promise.resolve(accounts);
+  }
+
+  failAccounts(problem: MembersProblem = 'unreachable'): void {
+    this.list = () => Promise.reject(new MembersError(problem));
+  }
+
+  /** The next list requests wait until the returned function answers them. */
+  holdAccounts(): (accounts: Account[]) => void {
+    let answer!: (accounts: Account[]) => void;
+    const held = new Promise<Account[]>((resolve) => (answer = resolve));
+    this.list = () => held;
+    return answer;
+  }
+
+  listAccounts(abortSignal: AbortSignal): Promise<Account[]> {
+    this.calls.push(['listAccounts']);
+    this.listSignal = abortSignal;
+    return this.list();
+  }
 
   answer(link: CreatedLink = EXAMPLE_LINK): void {
     this.outcome = () => Promise.resolve(link);

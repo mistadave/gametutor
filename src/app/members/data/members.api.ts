@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 
 import { withDeadline } from '@core/deadline';
 import { SupabaseService } from '@core/supabase.service';
+import { Account } from '../model/account';
 
 /** What the function answers for an invite or recovery link. The token opens the account. */
 export interface CreatedLink {
@@ -35,6 +36,10 @@ const PROBLEMS: Partial<Record<number, MembersProblem>> = {
 @Injectable({ providedIn: 'root' })
 export class MembersApi {
   private readonly supabase = inject(SupabaseService);
+
+  listAccounts(abortSignal: AbortSignal): Promise<Account[]> {
+    return Promise.resolve([]);
+  }
 
   createInvite(email: string): Promise<CreatedLink> {
     return this.createLink({ action: 'invite', email });

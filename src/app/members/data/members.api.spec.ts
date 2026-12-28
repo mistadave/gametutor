@@ -85,6 +85,84 @@ describe('MembersApi', () => {
     await expectAsync(api.createInvite('kim@example.com')).toBeRejectedWith(problem('unreachable'));
   });
 
+  const row = {
+    user_id: 'user-1',
+    email: 'kim@example.com',
+    pseudonym: null,
+    role: 'member',
+    joined_at: null,
+    link_sent_at: '2026-12-28T10:00:00+00:00',
+    suspended_at: null,
+    suspension_reason: null,
+  };
+
+  it('reads all accounts through the admin function of the database', async () => {
+    const joined = {
+      ...row,
+      user_id: 'user-2',
+      pseudonym: 'Chief',
+      role: 'admin',
+      joined_at: '2026-12-20T09:00:00+00:00',
+      link_sent_at: null,
+      suspended_at: '2026-12-21T09:00:00+00:00',
+      suspension_reason: 'Spam',
+    };
+    const { api, fetchSpy } = setup(() => json([row, joined]));
+
+    await expectAsync(api.listAccounts(new AbortController().signal)).toBeResolvedTo([
+      {
+        userId: 'user-1',
+        email: 'kim@example.com',
+        pseudonym: null,
+        role: 'member',
+        joinedAt: null,
+        linkSentAt: new Date('2026-12-28T10:00:00Z'),
+        suspendedAt: null,
+        suspensionReason: null,
+      },
+      {
+        userId: 'user-2',
+        email: 'kim@example.com',
+        pseudonym: 'Chief',
+        role: 'admin',
+        joinedAt: new Date('2026-12-20T09:00:00Z'),
+        linkSentAt: null,
+        suspendedAt: new Date('2026-12-21T09:00:00Z'),
+        suspensionReason: 'Spam',
+      },
+    ]);
+    const [input] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL];
+    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/admin_list_accounts');
+  });
+
+  it('reports why the accounts were not read', async () => {
+    const refused = setup(() => json({ code: '42501', message: 'not_admin' }, 403));
+    await expectAsync(refused.api.listAccounts(new AbortController().signal)).toBeRejectedWith(problem('notAdmin'));
+    TestBed.resetTestingModule();
+
+    const down = setup(() => json({ message: 'down' }, 500));
+    await expectAsync(down.api.listAccounts(new AbortController().signal)).toBeRejectedWith(problem('unreachable'));
+  });
+
+  it('gives up reading the accounts after ten seconds', async () => {
+    const { api, fetchSpy } = setup(() => new Promise<Response>(() => undefined));
+    let outcome: unknown;
+    jasmine.clock().install();
+    try {
+      api.listAccounts(new AbortController().signal).then(
+        () => (outcome = 'answered'),
+        (error: unknown) => (outcome = error),
+      );
+      for (let i = 0; i < 1000 && fetchSpy.calls.count() === 0; i++) await Promise.resolve();
+      jasmine.clock().tick(10_001);
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+    } finally {
+      jasmine.clock().uninstall();
+    }
+
+    expect(outcome).toEqual(problem('unreachable'));
+  });
+
   it('gives up after ten seconds', async () => {
     const { api, fetchSpy } = setup(() => new Promise<Response>(() => undefined));
     let outcome: unknown;
