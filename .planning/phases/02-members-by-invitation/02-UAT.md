@@ -3,15 +3,15 @@ status: testing
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:20:39Z
+updated: 2026-12-28T09:21:54Z
 ---
 
 ## Current Test
 
-number: 3
-name: Must-not rules and the demo link
+number: 4
+name: Two tabs, long name and long reason
 expected: |
-  Confirm the must-not rules of the plans (judgement tier), listed in the table 'Prohibitions'. One point needs a decision: `npm run demo` prints a demo invite link and the demo password, while plan 02-01 allows a printed link only in the one line of the admin command. You agree that the rules hold, and you accept the printed demo link for the local example.com accounts (or ask to remove it)
+  Sign in at http://localhost:8080/sign-in as demo-admin@example.com (password from `npm run demo`; a new run sets a new one). Open http://localhost:8080/games in a second tab, press 'Sign out' there and look at the first tab. Sign in again, set the pseudonym on the account page to demo-admin-wwwwwwwwwwwww (24 characters) and look at the header at 320px and at 200% zoom; change it back to demo-admin afterwards. Under 'Members' reinstate demo-suspended, suspend it again with 200 letters without a space, and sign in as demo-suspended@example.com in a private window. `npm run demo` puts the reason back. Both tabs show the same. The header wraps into rows, nothing scrolls sideways, the wordmark stays visible, the reason breaks inside its box
 awaiting: user response
 
 ## Tests
@@ -26,7 +26,7 @@ result: pass
 
 ### 3. Must-not rules and the demo link
 expected: Confirm the must-not rules of the plans (judgement tier), listed in the table 'Prohibitions'. One point needs a decision: `npm run demo` prints a demo invite link and the demo password, while plan 02-01 allows a printed link only in the one line of the admin command. You agree that the rules hold, and you accept the printed demo link for the local example.com accounts (or ask to remove it)
-result: [pending]
+result: pass
 
 ### 4. Two tabs, long name and long reason
 expected: Sign in at http://localhost:8080/sign-in as demo-admin@example.com (password from `npm run demo`; a new run sets a new one). Open http://localhost:8080/games in a second tab, press 'Sign out' there and look at the first tab. Sign in again, set the pseudonym on the account page to demo-admin-wwwwwwwwwwwww (24 characters) and look at the header at 320px and at 200% zoom; change it back to demo-admin afterwards. Under 'Members' reinstate demo-suspended, suspend it again with 200 letters without a space, and sign in as demo-suspended@example.com in a private window. `npm run demo` puts the reason back. Both tabs show the same. The header wraps into rows, nothing scrolls sideways, the wordmark stays visible, the reason breaks inside its box
@@ -48,9 +48,9 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 2
+passed: 3
 issues: 0
-pending: 4
+pending: 3
 skipped: 1
 blocked: 0
 
