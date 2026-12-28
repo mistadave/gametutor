@@ -76,6 +76,12 @@ export type Database = {
 "admin_remove_invite":
 { Args: { "p_user": string }; Returns: undefined
                            },
+"admin_remove_link":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"admin_restore_link":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "admin_suspend":
 { Args: { "p_reason": string,"p_user": string }; Returns: undefined
                            },

@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   resource,
   signal,
   viewChild,
@@ -20,7 +21,7 @@ import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
-import { LinksApi } from '../../data/links.api';
+import { LinksApi, LinksProblem } from '../../data/links.api';
 import {
   filterLinks,
   LinkFilter,
@@ -30,9 +31,10 @@ import {
   readLinkFilter,
   toLinkQueryParams,
 } from '../../model/filter-links';
-import { LINK_LANGUAGES, LINK_TYPES } from '../../model/link';
+import { LINK_LANGUAGES, LINK_TYPES, TutorialLink } from '../../model/link';
 import { LinkFormDialogComponent } from '../link-form-dialog/link-form-dialog.component';
 import { LinkRowComponent } from '../link-row/link-row.component';
+import { RemoveLinkDialogComponent } from '../remove-link-dialog/remove-link-dialog.component';
 
 /** The selection with the value added or taken out, in the fixed order. */
 const toggle = <T extends string>(all: readonly { value: T }[], selected: readonly T[], value: string): T[] =>
@@ -47,6 +49,7 @@ const toggle = <T extends string>(all: readonly { value: T }[], selected: readon
     FilterGroupComponent,
     LinkFormDialogComponent,
     LinkRowComponent,
+    RemoveLinkDialogComponent,
     RouterLink,
     StatusMessageComponent,
   ],
@@ -59,6 +62,7 @@ export class TutorialsSectionComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
 
   readonly slug = input.required<string>();
@@ -87,11 +91,22 @@ export class TutorialsSectionComponent {
   // would flash while the sign-in is checked.
   protected readonly account = computed(() => this.session.state().status);
   protected readonly canAdd = computed(() => ['member', 'admin'].includes(this.account()));
+  protected readonly isAdmin = computed(() => this.account() === 'admin');
+  // Derived from the account state, so that they are gone as soon as the person is no longer the admin.
+  protected readonly removed = computed(() =>
+    this.isAdmin() && this.links.hasValue() ? this.links.value().filter((link) => link.removedAt !== null) : [],
+  );
 
   protected readonly formOpen = signal(false);
-  /** The result of an addition, for the screen reader. */
-  protected readonly announcement = signal('');
-  /** The list is older than the last addition. */
+  /** The result of the last change, for the screen reader. It can name a removed link. */
+  protected readonly announcement = linkedSignal({ source: this.isAdmin, computation: () => '' });
+  /** The link whose removal is asked about. The dialog is outside the list, so reading again cannot close it. */
+  protected readonly removing = signal<TutorialLink | null>(null);
+  /** What to announce once that dialog has closed: behind an open one the page is inert. */
+  private readonly toAnnounce = signal('');
+  /** The link whose row leaves the list: its closed dialog leaves the focus on the heading. */
+  private readonly goneId = signal<string | null>(null);
+  /** The list is older than the last change. */
   private readonly stale = signal(false);
   /** The new link, while the dialog that added it is still open. */
   private readonly behindDialog = signal<string | undefined>(undefined);
@@ -173,6 +188,45 @@ export class TutorialsSectionComponent {
   protected showLink(id: string): void {
     this.wanted.set({ id, focus: true });
     if (!this.visible().some((link) => link.id === id)) this.stale.set(true);
+  }
+
+  protected ask(link: TutorialLink): void {
+    this.announcement.set('');
+    this.goneId.set(null);
+    this.removing.set(link);
+  }
+
+  protected linkRemoved(link: TutorialLink): void {
+    this.stale.set(true);
+    const text = `"${link.title}" removed.`;
+    if (this.removing()) this.toAnnounce.set(text);
+    else this.announcement.set(text);
+    if (this.removing() === link) this.goneId.set(link.id);
+    // The question was closed meanwhile: the focus must not go with the row.
+    else if (this.removeButton(link)?.closest('li')?.contains(document.activeElement)) this.focusHeading();
+  }
+
+  protected removalRefused(problem: LinksProblem): void {
+    if (problem === 'linkRemoved' || problem === 'noSuchLink') this.stale.set(true);
+    else if (problem !== 'notAllowed') return;
+    this.goneId.set(this.removing()?.id ?? null);
+    if (!this.removing()) this.focusHeading();
+  }
+
+  protected removalClosed(): void {
+    const link = this.removing();
+    if (!link) return;
+    this.removing.set(null);
+    this.announcement.set(this.toAnnounce());
+    this.toAnnounce.set('');
+    // Also where the browser gives no focus back, and for a button that is gone.
+    const button = link.id === this.goneId() ? null : this.removeButton(link);
+    if (button) button.focus();
+    else this.focusHeading();
+  }
+
+  private removeButton(link: TutorialLink): HTMLElement | null {
+    return this.element.querySelector(`[data-remove="${link.id}"]`);
   }
 
   protected toggleType(value: string): void {

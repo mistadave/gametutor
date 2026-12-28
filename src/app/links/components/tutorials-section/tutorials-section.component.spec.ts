@@ -580,7 +580,7 @@ describe('TutorialsSectionComponent', () => {
       expect(removedTitles()).toEqual(['Link x', 'Link y']);
       const rows = [...removedSection()!.querySelectorAll('li')];
       expect(rows[0]!.querySelector('app-notice p')!.textContent!.trim()).toBe(
-        `Removed on ${new Date(2026, 0, 2).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Reason: Off topic`,
+        'Removed on 2 Jan 2026. Reason: Off topic',
       );
       expect(rows[1]!.querySelector('.byline')!.textContent).toContain('former member');
     });

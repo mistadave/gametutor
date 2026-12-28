@@ -55,7 +55,15 @@
     @if (shown().length > 0) {
       <ul>
         @for (link of shown(); track link.id) {
-          <li><app-link-row [link]="link" /></li>
+          <li>
+            <app-link-row [link]="link">
+              @if (isAdmin()) {
+                <div class="actions">
+                  <button appButton type="button" [attr.data-remove]="link.id" (click)="ask(link)">Remove link<span class="visually-hidden">: {{ link.title }}</span></button>
+                </div>
+              }
+            </app-link-row>
+          </li>
         }
       </ul>
     } @else if (visible().length > 0) {
@@ -92,6 +100,18 @@
   <p role="status" class="visually-hidden">{{ announcement() }}</p>
 </section>
 
+<!-- For the admin only, and not filtered. -->
+@if (removed().length > 0) {
+  <section aria-labelledby="removed-heading">
+    <h2 id="removed-heading">Removed links</h2>
+    <ul>
+      @for (link of removed(); track link.id) {
+        <li><app-link-row [link]="link" /></li>
+      }
+    </ul>
+  </section>
+}
+
 <!-- Outside the states of the list, so that what was typed survives a reload. -->
 <app-link-form-dialog
   [slug]="slug()"
@@ -101,4 +121,10 @@
   (closed)="formClosed()"
   (shown)="showLink($event)"
   (rightGone)="focusHeading()"
+/>
+<app-remove-link-dialog
+  [link]="removing()"
+  (removed)="linkRemoved($event)"
+  (refused)="removalRefused($event)"
+  (closed)="removalClosed()"
 />

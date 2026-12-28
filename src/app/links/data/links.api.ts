@@ -145,7 +145,12 @@ export class LinksApi {
     await this.call((client, signal) => client.rpc('delete_link', { p_id: id }).abortSignal(signal).retry(false));
   }
 
-  async removeLink(_id: string, _reason: string): Promise<void> {}
+  /** For the admin only, as restoring. */
+  async removeLink(id: string, reason: string): Promise<void> {
+    await this.call(
+      (client, signal) => client.rpc('admin_remove_link', { p_id: id, p_reason: reason }).abortSignal(signal).retry(false),
+    );
+  }
 
   /** One call of a database function, given up after ten seconds. */
   private async call<T>(

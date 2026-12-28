@@ -5,7 +5,7 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(88);
+select plan(90);
 
 -- Games: "hidden" is not approved. People: c1 is joining, c2 a member, c3 suspended, c4 the admin,
 -- c5 a member who only wrote the links of the game "order" and whose account gets deleted.
