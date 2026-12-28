@@ -3,15 +3,15 @@ status: testing
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:09:03Z
+updated: 2026-12-28T09:20:39Z
 ---
 
 ## Current Test
 
-number: 2
-name: Your own admin account by the README
+number: 3
+name: Must-not rules and the demo link
 expected: |
-  Follow 'Create the admin' in the README with your own address: `npm run admin -- <your address>`, open the printed link, join. Under 'Members' invite a second address of yours, join with it in a private window, then suspend and reinstate that member. The demo accounts stay; you then have a second admin next to demo-admin. Every step works as described, without help. The suspended member can browse and reads the reason
+  Confirm the must-not rules of the plans (judgement tier), listed in the table 'Prohibitions'. One point needs a decision: `npm run demo` prints a demo invite link and the demo password, while plan 02-01 allows a printed link only in the one line of the admin command. You agree that the rules hold, and you accept the printed demo link for the local example.com accounts (or ask to remove it)
 awaiting: user response
 
 ## Tests
@@ -22,7 +22,7 @@ result: pass
 
 ### 2. Your own admin account by the README
 expected: Follow 'Create the admin' in the README with your own address: `npm run admin -- <your address>`, open the printed link, join. Under 'Members' invite a second address of yours, join with it in a private window, then suspend and reinstate that member. The demo accounts stay; you then have a second admin next to demo-admin. Every step works as described, without help. The suspended member can browse and reads the reason
-result: [pending]
+result: pass
 
 ### 3. Must-not rules and the demo link
 expected: Confirm the must-not rules of the plans (judgement tier), listed in the table 'Prohibitions'. One point needs a decision: `npm run demo` prints a demo invite link and the demo password, while plan 02-01 allows a printed link only in the one line of the admin command. You agree that the rules hold, and you accept the printed demo link for the local example.com accounts (or ask to remove it)
@@ -48,9 +48,9 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 1
+passed: 2
 issues: 0
-pending: 5
+pending: 4
 skipped: 1
 blocked: 0
 
