@@ -39,6 +39,7 @@ export class AccountApi {
   acceptLink(tokenHash: string, type: 'invite' | 'recovery'): Promise<AcceptedLink> {
     return this.run(async (client) => {
       const { data, error } = await withDeadline(client.auth.verifyOtp({ token_hash: tokenHash, type }));
+      if (error?.status === 429) throw new AccountError('tooMany');
       if (error && !DEAD_LINK_CODES.includes(error.code ?? '')) {
         throw new AccountError('unreachable');
       }

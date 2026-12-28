@@ -11,7 +11,11 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
     <h1 #title tabindex="-1">{{ heading() }}</h1>
     <p>{{ text() }}</p>
     @if (failed()) {
-      <p class="alert" role="alert">The server is not responding. Check your connection and try again.</p>
+      <p class="alert" role="alert">
+        {{ tooMany()
+          ? 'Too many attempts. Wait a few minutes and try again.'
+          : 'The server is not responding. Check your connection and try again.' }}
+      </p>
     }
     <button
       appButton
@@ -31,6 +35,8 @@ export class LinkStepComponent {
   readonly action = input.required<string>();
   readonly pending = input<boolean>(false);
   readonly failed = input<boolean>(false);
+  /** The failure was the limit of the server, not its silence. */
+  readonly tooMany = input<boolean>(false);
   readonly accepted = output<void>();
 
   private readonly title = viewChild.required<ElementRef<HTMLHeadingElement>>('title');

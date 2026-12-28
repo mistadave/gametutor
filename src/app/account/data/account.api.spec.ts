@@ -172,6 +172,12 @@ describe('AccountApi', () => {
       });
     }
 
+    it('recognises a rate limit', async () => {
+      const { api } = setup({ verify: () => refused('over_request_rate_limit', 429) });
+
+      await expectAsync(api.acceptLink('hash', 'invite')).toBeRejectedWith(problem('tooMany'));
+    });
+
     it('calls the server unreachable for any other refusal', async () => {
       const { api } = setup({ verify: () => refused('unexpected_failure', 500) });
 

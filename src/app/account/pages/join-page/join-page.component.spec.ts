@@ -111,6 +111,20 @@ describe('JoinPageComponent', () => {
     expect(heading()).toBe('This invite link no longer works');
   });
 
+  it('asks to wait after too many attempts with the link', async () => {
+    fake.fail('acceptLink', 'tooMany');
+    await open(LINK);
+    await accept();
+
+    expect(element.querySelector('[role="alert"]')!.textContent!.trim()).toBe(
+      'Too many attempts. Wait a few minutes and try again.',
+    );
+
+    fake.fail('acceptLink', 'unreachable');
+    await accept();
+    expect(element.querySelector('[role="alert"]')!.textContent).toContain('The server is not responding.');
+  });
+
   for (const url of ['/join', '/join#token_hash=a&type=signup', '/join#token_hash=&type=invite']) {
     it(`calls the link of ${url} incomplete`, async () => {
       await open(url);

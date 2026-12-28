@@ -8,6 +8,7 @@
     action="Accept invitation"
     [pending]="current.step === 'checking'"
     [failed]="current.step === 'unreachable'"
+    [tooMany]="current.step === 'unreachable' && current.tooMany === true"
     (accepted)="accept()"
   />
 } @else if (current.step === 'accepted') {

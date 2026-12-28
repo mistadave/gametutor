@@ -124,8 +124,10 @@ export class JoinPageComponent {
       if (this.progress() !== pending) {
         return;
       }
-      const dead = error instanceof AccountError && error.problem === 'linkDead';
-      this.progress.set({ step: dead ? 'dead' : 'unreachable' });
+      const problem = error instanceof AccountError ? error.problem : 'unreachable';
+      this.progress.set(
+        problem === 'linkDead' ? { step: 'dead' } : { step: 'unreachable', tooMany: problem === 'tooMany' },
+      );
     }
   }
 

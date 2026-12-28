@@ -284,6 +284,20 @@ describe('NewPasswordPageComponent', () => {
     expect(heading()).toBe('Choose a new password');
   });
 
+  it('asks to wait after too many attempts with the link', async () => {
+    fake.fail('acceptLink', 'tooMany');
+    await open(LINK);
+    await press();
+
+    expect(element.querySelector('[role="alert"]')!.textContent!.trim()).toBe(
+      'Too many attempts. Wait a few minutes and try again.',
+    );
+
+    fake.fail('acceptLink', 'unreachable');
+    await press();
+    expect(element.querySelector('[role="alert"]')!.textContent).toContain('The server is not responding.');
+  });
+
   it('refuses an empty password at the focused field and sends nothing', async () => {
     await toForm();
     await press(submit());

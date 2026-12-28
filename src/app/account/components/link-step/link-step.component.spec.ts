@@ -36,6 +36,14 @@ describe('LinkStepComponent', () => {
     expect(count()).toBe(0);
   });
 
+  it('asks to wait after too many attempts', () => {
+    const { element } = setup({ failed: true, tooMany: true });
+
+    expect(element.querySelector('[role="alert"]')!.textContent!.trim()).toBe(
+      'Too many attempts. Wait a few minutes and try again.',
+    );
+  });
+
   it('shows the failure above the button, which keeps its label', () => {
     const { element, button } = setup({ failed: true });
 

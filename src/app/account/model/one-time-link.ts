@@ -10,7 +10,8 @@ export interface OneTimeLink {
 export type LinkProgress =
   | { step: 'idle' }
   | { step: 'checking' }
-  | { step: 'unreachable' }
+  /** The link could not be checked and may be tried again. */
+  | { step: 'unreachable'; tooMany?: boolean }
   | { step: 'dead' }
   | { step: 'accepted'; email: string };
 
