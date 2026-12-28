@@ -3,22 +3,22 @@ status: testing
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:08:36Z
+updated: 2026-12-28T09:09:03Z
 ---
 
 ## Current Test
 
-number: 1
-name: Read the guidelines and the privacy notice
+number: 2
+name: Your own admin account by the README
 expected: |
-  Read http://localhost:8080/guidelines and http://localhost:8080/privacy completely. No account is needed. The wording fits the group; nothing is missing, wrong or promised too much. Changes are welcome before the first real invite (D-08)
+  Follow 'Create the admin' in the README with your own address: `npm run admin -- <your address>`, open the printed link, join. Under 'Members' invite a second address of yours, join with it in a private window, then suspend and reinstate that member. The demo accounts stay; you then have a second admin next to demo-admin. Every step works as described, without help. The suspended member can browse and reads the reason
 awaiting: user response
 
 ## Tests
 
 ### 1. Read the guidelines and the privacy notice
 expected: Read http://localhost:8080/guidelines and http://localhost:8080/privacy completely. No account is needed. The wording fits the group; nothing is missing, wrong or promised too much. Changes are welcome before the first real invite (D-08)
-result: [pending]
+result: pass
 
 ### 2. Your own admin account by the README
 expected: Follow 'Create the admin' in the README with your own address: `npm run admin -- <your address>`, open the printed link, join. Under 'Members' invite a second address of yours, join with it in a private window, then suspend and reinstate that member. The demo accounts stay; you then have a second admin next to demo-admin. Every step works as described, without help. The suspended member can browse and reads the reason
@@ -48,9 +48,9 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 0
+passed: 1
 issues: 0
-pending: 6
+pending: 5
 skipped: 1
 blocked: 0
 
