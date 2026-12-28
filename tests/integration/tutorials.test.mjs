@@ -1,5 +1,5 @@
-// The first half of the tracer: a member's link reaches the database through its checked function,
-// and a visitor reads it from outside, over HTTP with the public key.
+// Tutorial links over HTTP with the public key: a member's link reaches the database through its
+// checked function and a visitor reads it, and two members at the same moment make one link.
 //
 //   node --test tests/integration/tutorials.test.mjs
 //
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, test } from 'node:test';
 
-import { cleanUp, client, joinedMember } from './helpers.mjs';
+import { cleanUp, client, joinedMember, sql } from './helpers.mjs';
 
 after(cleanUp);
 
@@ -56,4 +56,20 @@ test('a member adds a link and a visitor reads it', async () => {
     assert.notEqual(value, member.userId, `column ${name} holds the user id`);
     assert.notEqual(value, member.email, `column ${name} holds the email address`);
   }
+});
+
+test('two members who add one address at the same moment make one link', async () => {
+  const first = await joinedMember();
+  const second = await joinedMember();
+  const path = `example.com/${randomBytes(8).toString('hex')}`;
+  const add = (member, url) =>
+    member.client.rpc('add_link', { p_slug: GAME, p_url: url, p_title: 'Same guide', p_type: 'article', p_language: 'en' });
+
+  const answers = await Promise.all([add(first, `https://${path}`), add(second, `http://www.${path}/`)]);
+
+  for (const { error } of answers) assert.equal(error, null, 'a member cannot add the link');
+  const rows = answers.map(({ data }) => data[0]);
+  assert.deepEqual(rows.map((row) => row.outcome).sort(), ['added', 'listed']);
+  assert.equal(rows[0].link_id, rows[1].link_id, 'the two answers name different links');
+  assert.equal(sql(`select count(*) from private.links where url like '%${path}%'`), '1');
 });
