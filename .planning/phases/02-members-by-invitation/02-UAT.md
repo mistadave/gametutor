@@ -3,15 +3,15 @@ status: testing
 phase: 02-members-by-invitation
 source: [02-VERIFICATION.md]
 started: 2026-12-28T09:03:20Z
-updated: 2026-12-28T09:34:58Z
+updated: 2026-12-28T09:36:09Z
 ---
 
 ## Current Test
 
-number: 5
-name: Interrupted joining and forgotten password
+number: 7
+name: Member rows and suspending with the keyboard
 expected: |
-  In a second browser or browser profile (not a private window, its sign-in would be lost on closing) open the invite link that `npm run demo` printed (or 'New invite link' at demo-invited@example.com). Accept, reload, close the browser, open http://localhost:8080 again, choose 'Finish joining' and finish. Then as demo-admin create a recovery link for demo-member, open it in a private window, continue, reload, and set a new password. `npm run demo` resets that password. Each time the form is there again with the right email address, and at the end you are signed in. The old password is refused
+  As demo-admin at 320px width look at the member rows (to see the longest values, give demo-member the pseudonym demo-member-wwwwwwwwwwww on its account page, and change it back afterwards) and at the suspend dialog of demo-member while typing a reason of 200 characters. Suspend and reinstate demo-member with the keyboard only. Keep demo-member signed in in a private window and reload there after each step. Everything wraps inside its box, nothing scrolls sideways, and the focus is always visible and never lost. The suspended member still sees the games, and the notice with the reason comes and goes
 awaiting: user response
 
 ## Tests
@@ -34,7 +34,7 @@ result: pass
 
 ### 5. Interrupted joining and forgotten password
 expected: In a second browser or browser profile (not a private window, its sign-in would be lost on closing) open the invite link that `npm run demo` printed (or 'New invite link' at demo-invited@example.com). Accept, reload, close the browser, open http://localhost:8080 again, choose 'Finish joining' and finish. Then as demo-admin create a recovery link for demo-member, open it in a private window, continue, reload, and set a new password. `npm run demo` resets that password. Each time the form is there again with the right email address, and at the end you are signed in. The old password is refused
-result: [pending]
+result: pass
 
 ### 6. Invite dialog with a long address at 320px
 expected: Signed in as demo-admin at 320px width, create an invite under 'Members' for demo-wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww@example.com (60 characters). Remove that invite afterwards. The title wraps, the dialog stays within the window and scrolls inside, both buttons can be reached
@@ -48,9 +48,9 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 4
+passed: 5
 issues: 0
-pending: 2
+pending: 1
 skipped: 1
 blocked: 0
 
