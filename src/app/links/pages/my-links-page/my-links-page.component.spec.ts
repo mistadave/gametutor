@@ -463,7 +463,7 @@ describe('MyLinksPageComponent', () => {
       await asking();
       const held = api.holdDelete();
       await press(inQuestion('Delete link'));
-      await press(inQuestion('Keep link'));
+      await press(inQuestion('Close'));
       expect(document.activeElement).toBe(rowButton('Delete link: Link b'));
       api.answerOwn([ownLink('a')]);
 
@@ -479,7 +479,7 @@ describe('MyLinksPageComponent', () => {
       await asking();
       const held = api.holdDelete();
       await press(inQuestion('Delete link'));
-      await press(inQuestion('Keep link'));
+      await press(inQuestion('Close'));
       rowButton('Edit link: Link a').focus();
       api.answerOwn([ownLink('a')]);
 

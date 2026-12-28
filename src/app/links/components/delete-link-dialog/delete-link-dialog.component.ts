@@ -20,7 +20,12 @@ const SENTENCES: Partial<Record<LinksProblem, string>> = {
   template: `
     <app-dialog heading="Delete this link?" [open]="open()" (closed)="closed.emit()">
       @if (link(); as own) {
-        <p>"{{ own.title }}" is deleted for good. Anyone can add the same address again.</p>
+        <!-- One block, so that the empty line takes no gap of the dialog. -->
+        <div>
+          <p>"{{ own.title }}" is deleted for good. Anyone can add the same address again.</p>
+          <!-- In the page before it has a text, or the text would not be read out. -->
+          <p role="status">{{ pending() ? "The deletion is on its way and can't be stopped." : '' }}</p>
+        </div>
         @if (problem()) {
           <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
         }
@@ -29,7 +34,7 @@ const SENTENCES: Partial<Record<LinksProblem, string>> = {
             {{ pending() ? 'Deleting…' : 'Delete link' }}
           </button>
           <!-- The safe button has the focus: nothing brings a deleted link back. -->
-          <button appButton type="button" autofocus (click)="open.set(false)">Keep link</button>
+          <button appButton type="button" autofocus (click)="open.set(false)">{{ pending() ? 'Close' : 'Keep link' }}</button>
         </div>
       }
     </app-dialog>

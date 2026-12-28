@@ -57,6 +57,7 @@ describe('DeleteLinkDialogComponent', () => {
     [...element.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
   const paragraph = () => dialog().querySelector('p')!.textContent!.trim();
   const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
+  const status = () => element.querySelector('[role="status"]')!.textContent!.trim();
 
   // Two rounds: a dialog closes only with the rendering after an answer.
   async function settle() {
@@ -125,6 +126,25 @@ describe('DeleteLinkDialogComponent', () => {
     expect(reports).toEqual(['deleted while open', 'closed']);
   });
 
+  it('no longer offers to keep the link while the deletion is on its way, and says so', async () => {
+    const held = api.holdDelete();
+    await ask();
+    expect(status()).toBe('');
+
+    await press('Delete link');
+
+    expect(button('Keep link')).toBeUndefined();
+    expect(status()).toBe("The deletion is on its way and can't be stopped.");
+    expect(button('Close')).toBeTruthy();
+
+    held.fail('unreachable');
+    await settle();
+
+    expect(button('Keep link')).toBeTruthy();
+    expect(button('Close')).toBeUndefined();
+    expect(status()).toBe('');
+  });
+
   for (const [problem, sentence] of [
     ['linkRemoved', REMOVED],
     ['noSuchLink', GONE],
@@ -167,7 +187,7 @@ describe('DeleteLinkDialogComponent', () => {
     const held = api.holdDelete();
     await ask();
     await press('Delete link');
-    await press('Keep link');
+    await press('Close');
     await ask(OTHER);
     expect(button('Delete link').hasAttribute('aria-disabled')).toBeFalse();
 
