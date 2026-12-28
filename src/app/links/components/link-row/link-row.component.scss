@@ -1,0 +1,73 @@
+// A plain box in one column at every width, as a row of the member list: no shadow and no hover.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+h3 {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+h3 app-icon {
+  margin-left: var(--space-xs);
+  vertical-align: middle;
+}
+
+.meta,
+.byline,
+button {
+  font-size: var(--font-size-label);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.byline {
+  color: var(--color-text-muted);
+}
+
+.description {
+  max-width: var(--text-width);
+  white-space: pre-wrap;
+}
+
+.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+button {
+  align-self: flex-start;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+}

@@ -1,49 +1,65 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, input, viewChild } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
-import { LINK_LANGUAGES, LINK_TYPES, TutorialLink } from '../../model/link';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { TagComponent } from '@shared/ui/tag/tag.component';
+import { dayOf, domainOf, LINK_LANGUAGES, LINK_TYPES, TutorialLink } from '../../model/link';
 
-/** One tutorial link: the title opens the page, the rest says what it is. */
+/** One tutorial link: the title opens the material, the rest says what it is. */
 @Component({
   selector: 'app-link-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h3 #title tabindex="-1">
-      <a [href]="link().url" target="_blank" rel="noopener noreferrer">{{ link().title }}<span class="visually-hidden"> (opens in new tab)</span></a>
-    </h3>
-    <p>{{ typeLabel() }} · {{ languageLabel() }}</p>
-    <p>Added by {{ link().pseudonym ?? 'former member' }}</p>
-  `,
-  styles: [
-    `
-      :host {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-sm);
-        padding: var(--space-md);
-        background: var(--color-surface);
-        border: var(--border-width) solid var(--color-border);
-        border-radius: var(--radius);
-        overflow-wrap: anywhere;
-      }
-
-      h3,
-      p {
-        margin: 0;
-      }
-    `,
-  ],
+  imports: [ButtonComponent, IconComponent, TagComponent],
+  templateUrl: './link-row.component.html',
+  styleUrl: './link-row.component.scss',
 })
 export class LinkRowComponent {
   readonly link = input.required<TutorialLink>();
 
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly description = viewChild<ElementRef<HTMLElement>>('description');
 
-  protected readonly typeLabel = computed(
-    () => LINK_TYPES.find((entry) => entry.value === this.link().type)?.label ?? this.link().type,
+  // Every value of the database has its entry, which the spec of the model checks.
+  protected readonly type = computed(() => LINK_TYPES.find((entry) => entry.value === this.link().type)!);
+  protected readonly language = computed(
+    () => LINK_LANGUAGES.find((entry) => entry.value === this.link().language)!.label,
   );
-  protected readonly languageLabel = computed(
-    () => LINK_LANGUAGES.find((entry) => entry.value === this.link().language)?.label ?? this.link().language,
-  );
+  /** The language of the member's own words, if it is one of the four. */
+  protected readonly lang = computed(() => (this.link().language === 'other' ? null : this.link().language));
+  protected readonly domain = computed(() => domainOf(this.link().url));
+  protected readonly day = computed(() => dayOf(this.link().createdAt));
+  protected readonly upvotes = computed(() => {
+    const { upvotes } = this.link();
+    return upvotes === 1 ? '1 upvote' : `${upvotes} upvotes`;
+  });
+
+  protected readonly expanded = signal(false);
+  /** Whether the closed description hides text. */
+  protected readonly cut = signal(false);
+
+  constructor() {
+    // Only closed text can be measured. Another width or font changes what fits into its lines.
+    afterRenderEffect((onCleanup) => {
+      const element = this.description()?.nativeElement;
+      // Another text may be cut as well, although the closed box keeps its size.
+      this.link();
+      if (!element || this.expanded()) return;
+      const measure = () => this.cut.set(element.scrollHeight > element.clientHeight);
+      const observer = new ResizeObserver(measure);
+      observer.observe(element);
+      void document.fonts.ready.then(measure);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 
   /** For when the row is replaced: the title stays in every state. */
   focusTitle(): void {

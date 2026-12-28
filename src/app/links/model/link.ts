@@ -20,12 +20,12 @@ export interface TutorialLink {
 }
 
 export const LINK_TYPES: readonly { value: LinkType; label: string; icon: IconName }[] = [
-  { value: 'video', label: 'Video', icon: 'box' },
-  { value: 'article', label: 'Article', icon: 'box' },
-  { value: 'wiki', label: 'Wiki', icon: 'box' },
-  { value: 'forum', label: 'Forum', icon: 'box' },
-  { value: 'tool', label: 'Tool', icon: 'box' },
-  { value: 'other', label: 'Other', icon: 'box' },
+  { value: 'video', label: 'Video', icon: 'video' },
+  { value: 'article', label: 'Article', icon: 'article' },
+  { value: 'wiki', label: 'Wiki', icon: 'book-open' },
+  { value: 'forum', label: 'Forum', icon: 'message' },
+  { value: 'tool', label: 'Tool', icon: 'tool-case' },
+  { value: 'other', label: 'Other', icon: 'link' },
 ];
 
 export const LINK_LANGUAGES: readonly { value: LinkLanguage; label: string }[] = [
@@ -36,10 +36,19 @@ export const LINK_LANGUAGES: readonly { value: LinkLanguage; label: string }[] =
   { value: 'other', label: 'Other' },
 ];
 
+/** The host as the browser reads the address, without a leading "www.". */
 export function domainOf(address: string): string {
-  return '';
+  try {
+    return new URL(address).hostname.replace(/^www\./, '');
+  } catch {
+    // The database takes a few addresses that the browser cannot read.
+    return address;
+  }
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "28 Dec 2026" in the browser's time zone. Not DatePipe, which adds 12 kB to the initial bundle. */
 export function dayOf(date: Date): string {
-  return '';
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
