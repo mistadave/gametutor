@@ -205,8 +205,7 @@ describe('JoinPageComponent', () => {
     expect(fake.calls).toEqual([]);
   });
 
-  it('leads that person to step 2 of their session, also over a link that turns out dead', async () => {
-    // AccountApi answers a dead link with the session that exists.
+  it('leads that person to step 2 with the address that the link check answers', async () => {
     fake.answer({ email: 'sam@example.com', joined: false });
     session.set(signedIn('joining'));
     await open(LINK);

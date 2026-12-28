@@ -127,9 +127,9 @@ after(() => {
   }
 });
 
-let admin, member, suspended, later, openLink, remembered, changed, backup;
+let admin, member, suspended, later, openLink, openRecovery, remembered, changed, backup;
 
-test('a portal with an admin, a member, a suspended member and an open invite is saved', async () => {
+test('a portal with an admin, a member, a suspended member and open links is saved', async () => {
   admin = await newMember();
   ok(await owner.rpc('set_admin', { p_user: admin.userId }));
   member = await newMember();
@@ -137,6 +137,9 @@ test('a portal with an admin, a member, a suspended member and an open invite is
   sql(`update private.accounts set suspended_at = now(), suspension_reason = 'Test reason'
        where user_id = '${suspended.userId}'`);
   openLink = await invite(newPerson().email);
+  openRecovery = ok(await owner.auth.admin.generateLink({ type: 'recovery', email: member.email })).properties.hashed_token;
+  // It is in the database now, so its absence from the file means something.
+  assert.equal(sql(`select count(*) from auth.users where recovery_token = '${openRecovery}'`), '1');
   remembered = rows();
 
   const run = npm('backup');
@@ -147,7 +150,9 @@ test('a portal with an admin, a member, a suspended member and an open invite is
   assert.equal(statSync(backup).mode & 0o777, 0o600);
   assert.equal(statSync(join(workdir, 'backups')).mode & 0o777, 0o700);
   // With the token of an open link the file would be a way into the running portal.
-  assert.ok(!readFileSync(backup, 'utf8').includes(openLink.tokenHash), 'the backup holds the token of an open link');
+  const saved = readFileSync(backup, 'utf8');
+  assert.ok(!saved.includes(openLink.tokenHash), 'the backup holds the token of an open invite link');
+  assert.ok(!saved.includes(openRecovery), 'the backup holds the token of an open recovery link');
 });
 
 test('a restore that is not confirmed, cut off or broken changes nothing', async () => {
@@ -193,7 +198,7 @@ test('the good file brings back every row and no session', () => {
   assert.equal(sessions(), 0);
 });
 
-test('everybody signs in with the old password, and the open link is dead', async () => {
+test('everybody signs in with the old password, and the open links are dead', async () => {
   for (const [person, expected] of [
     [admin, { is_admin: true, suspension_reason: null }],
     [member, { is_admin: false, suspension_reason: null }],
@@ -207,6 +212,8 @@ test('everybody signs in with the old password, and the open link is dead', asyn
     assert.deepEqual(ok(await client.rpc('my_account')), [{ joined: true, pseudonym, ...expected }]);
   }
 
-  const used = await connect(env.publishableKey).auth.verifyOtp({ token_hash: openLink.tokenHash, type: 'invite' });
-  assert.equal(used.error?.code, 'otp_expired');
+  for (const [tokenHash, type] of [[openLink.tokenHash, 'invite'], [openRecovery, 'recovery']]) {
+    const used = await connect(env.publishableKey).auth.verifyOtp({ token_hash: tokenHash, type });
+    assert.equal(used.error?.code, 'otp_expired', type);
+  }
 });
