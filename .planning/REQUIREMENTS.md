@@ -37,8 +37,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **LNK-03**: Member gets the title filled in automatically when adding a YouTube link, and can change it
 - [ ] **LNK-04**: Member can only submit http or https URLs; anything else is rejected
 - [ ] **LNK-05**: Member adding a URL already listed for that game is shown the existing link instead of creating a duplicate
-- [ ] **LNK-06**: Member can edit their own link, except its URL
-- [ ] **LNK-07**: Member can delete their own link
+- [x] **LNK-06**: Member can edit their own link, except its URL
+- [x] **LNK-07**: Member can delete their own link
 - [x] **LNK-08**: Visitor can filter a game's links by type
 - [x] **LNK-09**: Visitor can filter a game's links by language
 - [ ] **LNK-10**: Member can see all their own links on a "My links" page, including the reason when the admin removed one
@@ -135,8 +135,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LNK-03 | Phase 3 | Pending |
 | LNK-04 | Phase 3 | Pending |
 | LNK-05 | Phase 3 | Pending |
-| LNK-06 | Phase 3 | Pending |
-| LNK-07 | Phase 3 | Pending |
+| LNK-06 | Phase 3 | Complete |
+| LNK-07 | Phase 3 | Complete |
 | LNK-08 | Phase 3 | Complete |
 | LNK-09 | Phase 3 | Complete |
 | LNK-10 | Phase 3 | Pending |

@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-09-PLAN.md
-last_updated: "2026-12-28T18:51:11.830Z"
+stopped_at: Completed 03-10-PLAN.md
+last_updated: "2026-12-28T19:05:24.922Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: 2f06c86de99a21eea5150607c23f04e62fbbc9dd
+state_head: 075a26f381aae06de2d0408a26a26797847ac9b9
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 34
-  percent: 38
+  completed_plans: 35
+  percent: 39
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 10 of 14
+Plan: 11 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [████░░░░░░] 38%
+Progress: [████░░░░░░] 39%
 
 ## Performance Metrics
 
@@ -88,6 +88,7 @@ Progress: [████░░░░░░] 38%
 | Phase 03 P08 | 10 min | 2 tasks | 16 files |
 | Phase 03 P07 | 10min | 2 tasks | 12 files |
 | Phase 03 P09 | 9min | 2 tasks | 12 files |
+| Phase 03 P10 | 10min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -154,6 +155,8 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-07: a link that the filters would hide clears both groups of filters
 - [Phase 03]: 03-07: filters are also cleared when the answer for an added link arrives after the form was closed; the focus stays
 - [Phase 03]: A page puts its buttons and notices between the tags of app-link-row; their layout belongs to that page
+- [Phase 03]: The edit form holds no address value, so it asks YouTube nothing and sends no address
+- [Phase 03]: The refused output of the link dialogs says notAllowed only when the right is really gone
 
 ### Roadmap Evolution
 
@@ -182,6 +185,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T18:51:11.531Z
-Stopped at: Completed 03-09-PLAN.md
+Last session: 2026-12-28T19:05:24.490Z
+Stopped at: Completed 03-10-PLAN.md
 Resume file: None
