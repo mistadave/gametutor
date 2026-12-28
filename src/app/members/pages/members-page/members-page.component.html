@@ -1,8 +1,45 @@
-<h1>Members</h1>
+<h1 #heading tabindex="-1">Members</h1>
 
 <section aria-labelledby="invite-heading">
   <h2 id="invite-heading">Invite someone</h2>
   <app-invite-form (created)="invited($event)" />
 </section>
+
+@if (accounts.hasValue()) {
+  <section aria-labelledby="invites-heading">
+    <h2 id="invites-heading">Open invites</h2>
+    @if (invites().length) {
+      <ul>
+        @for (account of invites(); track account.userId) {
+          <li><app-account-row [account]="account" [own]="account.userId === ownId()" /></li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">No open invites. Create a link above to invite someone.</p>
+    }
+  </section>
+  <section aria-labelledby="members-heading">
+    <h2 id="members-heading">Members</h2>
+    <ul>
+      @for (account of members(); track account.userId) {
+        <li><app-account-row [account]="account" [own]="account.userId === ownId()" /></li>
+      }
+    </ul>
+    @if (alone()) {
+      <p class="empty">Nobody else has joined yet. Create an invite link above and send it to a friend.</p>
+    }
+  </section>
+} @else if (accounts.isLoading()) {
+  <app-status-message kind="loading" text="Loading members…" />
+} @else {
+  <!-- After the loading state: a failed reload keeps the old error while it runs. -->
+  <app-status-message
+    kind="error"
+    heading="Members can't be loaded"
+    text="The server is not responding. It may be paused after a quiet period. Try again in a few minutes. If it still fails, tell the group's admin."
+  >
+    <button appButton variant="primary" type="button" (click)="reload()">Reload members</button>
+  </app-status-message>
+}
 
 <app-link-dialog [link]="shown()" (closed)="linkClosed()" />

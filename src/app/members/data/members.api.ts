@@ -14,6 +14,8 @@ export interface CreatedLink {
   earlier: boolean;
 }
 
+type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
+
 export type MembersProblem = 'alreadyMember' | 'notAdmin' | 'noSuchAccount' | 'invalidRequest' | 'unreachable';
 
 /** Carries the problem name only: what the server said stays out of the console and the page. */
@@ -24,6 +26,16 @@ export class MembersError extends Error {
   }
 }
 
+export function problemOf(error: unknown): MembersProblem {
+  return error instanceof MembersError ? error.problem : 'unreachable';
+}
+
+/** What the database says when it refuses. */
+function refusal(error: { code: string }, status: number): MembersProblem {
+  return status === 401 || error.code === '42501' ? 'notAdmin' : 'unreachable';
+}
+
+/** The answers of the function. */
 const PROBLEMS: Partial<Record<number, MembersProblem>> = {
   400: 'invalidRequest',
   401: 'notAdmin',
@@ -37,8 +49,23 @@ const PROBLEMS: Partial<Record<number, MembersProblem>> = {
 export class MembersApi {
   private readonly supabase = inject(SupabaseService);
 
-  listAccounts(abortSignal: AbortSignal): Promise<Account[]> {
-    return Promise.resolve([]);
+  async listAccounts(abortSignal: AbortSignal): Promise<Account[]> {
+    const rows = await this.call(
+      (client, signal) => client.rpc('admin_list_accounts').abortSignal(signal).retry(false),
+      abortSignal,
+    );
+    const date = (value: string | null) => (value ? new Date(value) : null);
+    // The generated types call every column non-null; pseudonym, dates and reason can be null.
+    return rows!.map((row): Account => ({
+      userId: row.user_id,
+      email: row.email,
+      pseudonym: row.pseudonym,
+      role: row.role === 'admin' ? 'admin' : 'member',
+      joinedAt: date(row.joined_at),
+      linkSentAt: date(row.link_sent_at),
+      suspendedAt: date(row.suspended_at),
+      suspensionReason: row.suspension_reason,
+    }));
   }
 
   createInvite(email: string): Promise<CreatedLink> {
@@ -63,6 +90,27 @@ export class MembersApi {
       }
       const { tokenHash, type, joined, earlier } = data!;
       return { tokenHash, type, joined, earlier };
+    } catch (error) {
+      throw error instanceof MembersError ? error : new MembersError('unreachable');
+    }
+  }
+
+  /** One call of a database function, given up after ten seconds. */
+  private async call<T>(
+    request: (
+      client: Client,
+      signal: AbortSignal,
+    ) => PromiseLike<{ data: T; error: { code: string } | null; status: number }>,
+    abortSignal?: AbortSignal,
+  ): Promise<T> {
+    const deadline = AbortSignal.timeout(10_000);
+    const signal = abortSignal ? AbortSignal.any([abortSignal, deadline]) : deadline;
+    try {
+      const { data, error, status } = await withDeadline(
+        this.supabase.getClient(signal).then((client) => request(client, signal)),
+      );
+      if (error) throw new MembersError(refusal(error, status));
+      return data;
     } catch (error) {
       throw error instanceof MembersError ? error : new MembersError('unreachable');
     }

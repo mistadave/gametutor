@@ -1,13 +1,39 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { Account } from '../../model/account';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { TagComponent } from '@shared/ui/tag/tag.component';
+import { Account, linkExpired, linkValidUntil } from '../../model/account';
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "28 Dec 2026" in the browser's time zone. Not DatePipe, which adds 12 kB to the initial bundle. */
+const day = (date: Date) => `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+
+/** One person: an open invite until they have joined, then a member. */
 @Component({
   selector: 'app-account-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '',
+  imports: [ButtonComponent, TagComponent],
+  templateUrl: './account-row.component.html',
+  styleUrl: './account-row.component.scss',
 })
 export class AccountRowComponent {
   readonly account = input.required<Account>();
+  /** The row of the signed-in person, which offers nothing. */
   readonly own = input<boolean>(false);
+
+  protected readonly joined = computed(() => this.account().joinedAt !== null);
+  protected readonly name = computed(() => this.account().pseudonym ?? this.account().email);
+  // Worked out when the list is drawn, not every second.
+  protected readonly expired = computed(() => linkExpired(this.account(), new Date()));
+  /** The one date of the row and what it says. */
+  protected readonly when = computed(() => {
+    const { joinedAt, suspendedAt } = this.account();
+    if (suspendedAt) return { label: 'Suspended', date: suspendedAt, text: day(suspendedAt) };
+    if (joinedAt) return { label: 'Joined', date: joinedAt, text: day(joinedAt) };
+    const end = linkValidUntil(this.account());
+    if (!end) return null;
+    const label = this.expired() ? 'Link expired' : 'Link valid until';
+    return { label, date: end, text: `${day(end)}, ${end.toTimeString().slice(0, 5)}` };
+  });
 }

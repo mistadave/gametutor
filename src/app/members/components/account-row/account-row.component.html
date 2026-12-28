@@ -1,0 +1,42 @@
+<div class="who">
+  <p class="name">{{ name() }}</p>
+  @if (joined()) {
+    <p class="email">{{ account().email }}</p>
+  }
+</div>
+<div class="tags">
+  @if (!joined()) {
+    <app-tag>{{ expired() ? 'Invite expired' : 'Invite open' }}</app-tag>
+  } @else {
+    @if (account().role === 'admin') {
+      <app-tag>Admin</app-tag>
+    }
+    @if (own()) {
+      <app-tag>You</app-tag>
+    }
+    <app-tag>{{ account().suspendedAt ? 'Suspended' : 'Active' }}</app-tag>
+  }
+</div>
+<p class="date">
+  @if (when(); as shown) {
+    {{ shown.label }} <time [attr.datetime]="shown.date.toISOString()">{{ shown.text }}</time>
+  }
+</p>
+@if (account().suspendedAt) {
+  <p class="reason">Reason: {{ account().suspensionReason }}</p>
+}
+@if (!own()) {
+  <div class="actions">
+    @if (!joined()) {
+      <button appButton type="button">New invite link<span class="visually-hidden"> for {{ name() }}</span></button>
+      <button appButton type="button">Remove invite<span class="visually-hidden"> for {{ name() }}</span></button>
+    } @else {
+      <button appButton type="button">Create recovery link<span class="visually-hidden"> for {{ name() }}</span></button>
+      @if (account().suspendedAt) {
+        <button appButton type="button">Reinstate member<span class="visually-hidden"> {{ name() }}</span></button>
+      } @else if (account().role !== 'admin') {
+        <button appButton type="button">Suspend member<span class="visually-hidden"> {{ name() }}</span></button>
+      }
+    }
+  </div>
+}
