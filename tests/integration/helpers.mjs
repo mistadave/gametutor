@@ -63,11 +63,13 @@ export function sql(text) {
   ).trim();
 }
 
-/** Deletes the accounts and pseudonym claims of the people of this file, and no others. */
+/** Deletes the links, pseudonym claims and accounts of the people of this file, and no others. */
 export function cleanUp() {
   for (const { email } of people) {
-    // The claims first: deleting the account only empties their owner.
-    sql(`delete from private.pseudonym_claims where user_id in (select id from auth.users where email = '${email}');
+    // The links first: deleting the account only empties their author, and the rows would stay.
+    // Then the claims: deleting the account only empties their owner.
+    sql(`delete from private.links where author_id in (select id from auth.users where email = '${email}');
+         delete from private.pseudonym_claims where user_id in (select id from auth.users where email = '${email}');
          delete from auth.users where email = '${email}';`);
   }
 }

@@ -42,20 +42,21 @@ select is_empty(
 
 -- The functions. A new function with the default rights can be called by everyone and fails here.
 
-select is_empty(
+select set_eq(
   $$select p.pronamespace::regnamespace || '.' || p.proname from pg_proc p
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
       and has_function_privilege('anon', p.oid, 'execute')$$,
-  'anon can call no function in public or private'
+  array['public.game_links', 'public.link_counts'],
+  'anon can call exactly the two functions that read links'
 );
-select results_eq(
+select set_eq(
   $$select (p.pronamespace::regnamespace || '.' || p.proname) collate "default" from pg_proc p
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
-      and has_function_privilege('authenticated', p.oid, 'execute')
-    order by 1$$,
-  array['public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
-    'public.admin_suspend', 'public.change_pseudonym', 'public.join_portal', 'public.my_account'],
-  'authenticated can call exactly seven functions'
+      and has_function_privilege('authenticated', p.oid, 'execute')$$,
+  array['public.add_link', 'public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
+    'public.admin_suspend', 'public.change_pseudonym', 'public.game_links', 'public.join_portal',
+    'public.link_counts', 'public.link_tags', 'public.my_account'],
+  'authenticated can call exactly eleven functions'
 );
 
 -- The members used below
