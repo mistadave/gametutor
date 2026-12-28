@@ -1,0 +1,111 @@
+import { TestBed } from '@angular/core/testing';
+import { createClient } from '@supabase/supabase-js';
+
+import { SupabaseService } from '@core/supabase.service';
+import { MembersApi, MembersError, MembersProblem } from './members.api';
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+const created = { userId: 'user-1', tokenHash: 'example-token', type: 'invite', joined: false, earlier: true };
+
+let clients = 0;
+
+/** A real supabase-js client whose requests end in `respond`, so no backend is reached. */
+function setup(respond: () => Response | Promise<Response> = () => json(created)) {
+  const fetchSpy = jasmine
+    .createSpy('fetch')
+    .and.callFake(async (_input: RequestInfo | URL, _init?: RequestInit) => respond());
+  const client = createClient('https://backend.test', 'test-key', {
+    auth: { persistSession: false, autoRefreshToken: false, storageKey: `members-spec-${++clients}` },
+    global: { fetch: fetchSpy },
+  });
+  TestBed.configureTestingModule({
+    providers: [{ provide: SupabaseService, useValue: { getClient: () => Promise.resolve(client) } }],
+  });
+  return { api: TestBed.inject(MembersApi), fetchSpy };
+}
+
+function problem(name: MembersProblem) {
+  return jasmine.objectContaining({ name: 'MembersError', problem: name });
+}
+
+function request(fetchSpy: jasmine.Spy) {
+  const [input, init] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL, RequestInit];
+  return { path: new URL(String(input)).pathname, method: init.method, body: JSON.parse(String(init.body)) };
+}
+
+describe('MembersApi', () => {
+  it('asks the function for an invite and returns the link', async () => {
+    const { api, fetchSpy } = setup();
+
+    await expectAsync(api.createInvite('kim@example.com')).toBeResolvedTo({
+      tokenHash: 'example-token',
+      type: 'invite',
+      joined: false,
+      earlier: true,
+    });
+    expect(request(fetchSpy)).toEqual({
+      path: '/functions/v1/invite-member',
+      method: 'POST',
+      body: { action: 'invite', email: 'kim@example.com' },
+    });
+  });
+
+  it('asks the function for a recovery link of one account', async () => {
+    const { api, fetchSpy } = setup(() => json({ ...created, type: 'recovery', joined: true }));
+
+    const link = await api.createRecovery('user-1');
+
+    expect(link.joined).toBeTrue();
+    expect(request(fetchSpy).body).toEqual({ action: 'recovery', userId: 'user-1' });
+  });
+
+  const refusals: [number, MembersProblem][] = [
+    [400, 'invalidRequest'],
+    [401, 'notAdmin'],
+    [403, 'notAdmin'],
+    [404, 'noSuchAccount'],
+    [409, 'alreadyMember'],
+    [500, 'unreachable'],
+    [503, 'unreachable'],
+  ];
+  for (const [status, expected] of refusals) {
+    it(`reports ${expected} for status ${status}`, async () => {
+      const { api } = setup(() => json({ code: 'refused' }, status));
+
+      await expectAsync(api.createInvite('kim@example.com')).toBeRejectedWith(problem(expected));
+    });
+  }
+
+  it('reports unreachable when the request fails', async () => {
+    const { api } = setup(() => Promise.reject(new TypeError('offline')));
+
+    await expectAsync(api.createInvite('kim@example.com')).toBeRejectedWith(problem('unreachable'));
+  });
+
+  it('gives up after ten seconds', async () => {
+    const { api, fetchSpy } = setup(() => new Promise<Response>(() => undefined));
+    let outcome: unknown;
+    jasmine.clock().install();
+    try {
+      api.createInvite('kim@example.com').then(
+        () => (outcome = 'answered'),
+        (error: unknown) => (outcome = error),
+      );
+      for (let i = 0; i < 1000 && fetchSpy.calls.count() === 0; i++) await Promise.resolve();
+      jasmine.clock().tick(9_999);
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+      expect(outcome).toBeUndefined();
+
+      jasmine.clock().tick(2);
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+    } finally {
+      jasmine.clock().uninstall();
+    }
+
+    expect(outcome).toBeInstanceOf(MembersError);
+    expect(outcome).toEqual(problem('unreachable'));
+  });
+});
