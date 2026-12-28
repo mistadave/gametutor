@@ -20,6 +20,11 @@
         <a appButton routerLink="/admin/members" routerLinkActive [routerLinkActiveOptions]="pageMatch"
           ariaCurrentWhenActive="page">Members</a>
       }
+      <!-- Named one by one: without the account details nobody is known to have joined. -->
+      @if (account.status === 'member' || account.status === 'suspended' || account.status === 'admin') {
+        <a appButton routerLink="/my-links" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">My links</a>
+      }
       @if (account.status === 'joining') {
         <a appButton routerLink="/join" routerLinkActive [routerLinkActiveOptions]="pageMatch"
           ariaCurrentWhenActive="page">Finish joining</a>

@@ -51,7 +51,7 @@ export class AppComponent {
       await this.session.signOut();
       this.messages.announce('You are signed out.');
       const path = this.router.url.split(/[?#]/)[0];
-      if ((path === '/account' || path.startsWith('/admin/')) && await this.router.navigateByUrl('/games')) return;
+      if ((path === '/account' || path === '/my-links' || path.startsWith('/admin/')) && await this.router.navigateByUrl('/games')) return;
       this.main().nativeElement.focus({ preventScroll: true });
     } finally {
       this.signingOut = false;
