@@ -5,14 +5,14 @@
 -- Everything, fixtures included, is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(67);
+select plan(88);
 
 -- Games: "hidden" is not approved. People: c1 is joining, c2 a member, c3 suspended, c4 the admin,
 -- c5 a member who only wrote the links of the game "order" and whose account gets deleted.
 insert into public.games (slug, name, provider, provider_id, status)
 select 'zz-c1-' || n, 'zz c1 ' || n, 'test', 'c1-' || n,
   (case when n = 'hidden' then 'proposed' else 'approved' end)::public.game_status
-from unnest(array['game', 'other', 'order', 'two', 'gone', 'empty', 'hidden']) n;
+from unnest(array['game', 'other', 'order', 'two', 'gone', 'empty', 'hidden', 'mod']) n;
 insert into auth.users (instance_id, id, aud, role, email)
 select '00000000-0000-0000-0000-000000000000', ('00000000-0000-0000-0000-0000000000' || n)::uuid,
   'authenticated', 'authenticated', 'zz-' || n || '@example.com'
@@ -546,6 +546,168 @@ select results_eq(
   array['added'],
   'another member can add the address of a deleted link'
 );
+
+-- Removing and restoring (the admin): links of c5 and one of the admin in a game of their own
+
+reset role;
+insert into private.links (id, game_id, author_id, url, title, type, language, tags, created_at)
+select ('00000000-0000-0000-0000-00000000' || v.id)::uuid, g.id,
+  ('00000000-0000-0000-0000-0000000000' || v.author)::uuid,
+  'https://example.com/zz-c1-' || v.id, v.title, 'article', 'en', v.tags, v.created
+from (values
+  ('6100', 'c5', 'Bad', '{zz-c1-bad}'::text[], timestamptz '2001-01-01'),
+  ('6200', 'c5', 'Good', '{}', '2002-01-01'),
+  ('6300', 'c4', 'Of the admin', '{}', '2000-01-01')
+) v(id, author, title, tags, created)
+join public.games g on g.slug = 'zz-c1-mod';
+
+-- One call of admin_remove_link or admin_restore_link: what it did, or the refusal. A visitor has no
+-- right to call them at all, so their refusal has no message of its own.
+create function pg_temp.moderate(p_id text, p_reason text) returns text language plpgsql as $$
+begin
+  perform public.admin_remove_link(('00000000-0000-0000-0000-00000000' || p_id)::uuid, p_reason);
+  return 'removed';
+exception when others then
+  return case when sqlstate = '42501' and sqlerrm <> 'not_admin' then sqlstate else sqlstate || ' ' || sqlerrm end;
+end $$;
+create function pg_temp.restore(p_id text) returns text language plpgsql as $$
+begin
+  perform public.admin_restore_link(('00000000-0000-0000-0000-00000000' || p_id)::uuid);
+  return 'restored';
+exception when others then
+  return case when sqlstate = '42501' and sqlerrm <> 'not_admin' then sqlstate else sqlstate || ' ' || sqlerrm end;
+end $$;
+grant execute on function pg_temp.moderate(text, text), pg_temp.restore(text) to anon, authenticated;
+
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select is(
+  array[pg_temp.moderate('6100', 'zz'), pg_temp.restore('6100')],
+  array['42501', '42501'],
+  'a visitor can neither remove nor restore'
+);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
+select is(
+  array[pg_temp.moderate('6100', 'zz'), pg_temp.restore('6100')],
+  array_fill('42501 not_admin'::text, array[2]),
+  'a joining person can neither remove nor restore'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select is(
+  array[pg_temp.moderate('6100', 'zz'), pg_temp.restore('6100')],
+  array_fill('42501 not_admin'::text, array[2]),
+  'a member can neither remove nor restore, also not an own link'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c3","role":"authenticated"}';
+select is(
+  array[pg_temp.moderate('6100', 'zz'), pg_temp.restore('6100')],
+  array_fill('42501 not_admin'::text, array[2]),
+  'a suspended member can neither remove nor restore'
+);
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c4","role":"authenticated"}';
+select is(
+  array[
+    pg_temp.moderate('6100', ''),
+    pg_temp.moderate('6100', E' \n\t '),
+    pg_temp.moderate('6100', null),
+    pg_temp.moderate('6100', repeat('é', 201))
+  ],
+  array_fill('23514 invalid_reason'::text, array[4]),
+  'an empty, blank or missing reason and one of 201 characters are refused'
+);
+reset role;
+select results_eq(
+  $$select count(*)::int from private.links where id::text ~ '-000000006[123]00$' and removed_at is null$$,
+  array[3],
+  'no refused call removes a link'
+);
+set local role authenticated;
+select is(pg_temp.moderate('6300', repeat('é', 200)), 'removed', 'the admin removes an own link, with 200 characters');
+select is(pg_temp.moderate('6100', E'  Off \n  topic '), 'removed', 'the admin removes the link of a member');
+reset role;
+select results_eq(
+  $$select removal_reason, removed_at from private.links where id = '00000000-0000-0000-0000-000000006100'$$,
+  $$values ('Off topic', now())$$,
+  'the reason is stored cleaned, with the time of the removal'
+);
+update private.links set removed_at = '2005-05-05' where id = '00000000-0000-0000-0000-000000006100';
+set local role authenticated;
+select is(pg_temp.moderate('6100', 'Another reason'), 'P0001 link_removed', 'a removed link cannot be removed again');
+reset role;
+select results_eq(
+  $$select removal_reason, removed_at from private.links where id = '00000000-0000-0000-0000-000000006100'$$,
+  $$values ('Off topic', timestamptz '2005-05-05')$$,
+  'the second removal keeps the first reason and date'
+);
+set local role authenticated;
+select is(
+  array[pg_temp.moderate('9999', 'zz'), pg_temp.restore('9999')],
+  array_fill('P0001 no_such_link'::text, array[2]),
+  'an unknown id is refused'
+);
+
+-- What a removed link leaves behind
+
+select results_eq(
+  $$select title, removal_reason from public.game_links('zz-c1-mod') where removed_at is not null$$,
+  $$values ('Bad', 'Off topic'), ('Of the admin', repeat('é', 200))$$,
+  'the admin still sees the removed links, with their reasons'
+);
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c2","role":"authenticated"}';
+select results_eq(
+  $$select title from public.game_links('zz-c1-mod')$$, array['Good'],
+  'a member sees the removed links no more'
+);
+select results_eq(
+  $$select outcome, link_id from public.add_link('zz-c1-mod', 'https://example.com/zz-c1-6100', 'zz', 'article', 'en')$$,
+  $$values ('removed', null::uuid)$$,
+  'a removed address cannot be added again'
+);
+select is_empty($$select 1 from public.link_tags() where tag = 'zz-c1-bad'$$, 'its tags are no longer in use');
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select results_eq(
+  $$select title from public.game_links('zz-c1-mod')$$, array['Good'],
+  'a visitor sees the removed links no more'
+);
+select results_eq(
+  $$select links from public.link_counts() where slug = 'zz-c1-mod'$$, array[1::bigint],
+  'removed links are not counted'
+);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select results_eq(
+  $$select title, removal_reason from public.my_links() where game_slug = 'zz-c1-mod' and removed_at is not null$$,
+  $$values ('Bad', 'Off topic')$$,
+  'the author reads the reason among the own links'
+);
+select is(
+  array[pg_temp.change('6100'), pg_temp.remove('6100')],
+  array['link_removed', 'link_removed'],
+  'the author can neither change nor delete it'
+);
+
+-- Restoring
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c4","role":"authenticated"}';
+select is(
+  array[pg_temp.restore('6100'), pg_temp.restore('6100'), pg_temp.restore('6200')],
+  array['restored', 'P0001 no_such_link', 'P0001 no_such_link'],
+  'the admin restores a link once; a visible link is not restored'
+);
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select results_eq(
+  $$select title, created_at, removed_at, removal_reason from public.game_links('zz-c1-mod')$$,
+  $$values ('Good', timestamptz '2002-01-01', null::timestamptz, null::text),
+    ('Bad', timestamptz '2001-01-01', null, null)$$,
+  'the restored link is back in its old place, with its old time'
+);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c5","role":"authenticated"}';
+select is(pg_temp.change('6100'), 'changed', 'its author can change it again');
 
 -- A deleted account
 

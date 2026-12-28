@@ -198,6 +198,29 @@ describe('LinksApi', () => {
     });
   }
 
+  it('sends a removal with its reason', async () => {
+    const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
+
+    await api.removeLink('link-1', 'Off topic');
+
+    const [input, init] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL, RequestInit];
+    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/admin_remove_link');
+    expect(JSON.parse(String(init.body))).toEqual({ p_id: 'link-1', p_reason: 'Off topic' });
+  });
+
+  const moderation: [number, { code: string; message: string }, LinksProblem][] = [
+    [403, { code: '42501', message: 'not_admin' }, 'notAllowed'],
+    [400, { code: 'P0001', message: 'link_removed' }, 'linkRemoved'],
+    [400, { code: 'P0001', message: 'no_such_link' }, 'noSuchLink'],
+  ];
+  for (const [status, error, expected] of moderation) {
+    it(`reports ${expected} when a removal is refused with ${error.message}`, async () => {
+      const { api } = setup(() => json(error, status));
+
+      await expectAsync(api.removeLink('link-1', 'Off topic')).toBeRejectedWith(problem(expected));
+    });
+  }
+
   it('asks once more as a visitor when the stored session is refused', async () => {
     localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
     let requests = 0;

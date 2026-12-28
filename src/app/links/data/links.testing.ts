@@ -181,4 +181,29 @@ export class FakeLinksApi {
     this.deletions.push(id);
     return this.deletion();
   }
+
+  /** Every removal sent to removeLink, in order: id and reason. */
+  readonly removals: [string, string][] = [];
+  private removal: () => Promise<void> = () => Promise.resolve();
+
+  answerRemove(): void {
+    this.removal = () => Promise.resolve();
+  }
+
+  /** The next removals wait until the test answers or fails them. */
+  holdRemove(): { answer: () => void; fail: (problem: LinksProblem) => void } {
+    let answer!: () => void;
+    let reject!: (error: LinksError) => void;
+    const held = new Promise<void>((resolve, refuse) => {
+      answer = resolve;
+      reject = refuse;
+    });
+    this.removal = () => held;
+    return { answer, fail: (problem) => reject(new LinksError(problem)) };
+  }
+
+  removeLink(id: string, reason: string): Promise<void> {
+    this.removals.push([id, reason]);
+    return this.removal();
+  }
 }

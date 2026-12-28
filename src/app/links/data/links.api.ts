@@ -145,6 +145,8 @@ export class LinksApi {
     await this.call((client, signal) => client.rpc('delete_link', { p_id: id }).abortSignal(signal).retry(false));
   }
 
+  async removeLink(_id: string, _reason: string): Promise<void> {}
+
   /** One call of a database function, given up after ten seconds. */
   private async call<T>(
     request: (

@@ -495,6 +495,194 @@ describe('TutorialsSectionComponent', () => {
 
   });
 
+  describe('the admin and removed links', () => {
+    afterEach(() => element.remove());
+
+    const gone = (id: string, part: Partial<TutorialLink> = {}) =>
+      link(id, { removedAt: new Date(2026, 0, 2), removalReason: 'Off topic', ...part });
+
+    // Two rounds: a dialog closes, and reports it, only after the rendering that follows an answer.
+    async function settle() {
+      for (let round = 0; round < 2; round++) {
+        fixture.detectChanges();
+        await new Promise((done) => setTimeout(done, 20));
+        fixture.detectChanges();
+      }
+    }
+
+    async function showAs(state: SessionStatus, links: TutorialLink[]) {
+      session.set({ status: state });
+      api.answerLinks(links);
+      create();
+      document.body.appendChild(element);
+      await settle();
+    }
+
+    const dialog = () => element.querySelector<HTMLDialogElement>('app-remove-link-dialog dialog')!;
+    const removedSection = () => element.querySelector<HTMLElement>('section[aria-labelledby="removed-heading"]');
+    const removedTitles = () =>
+      [...(removedSection()?.querySelectorAll('li h3 a') ?? [])].map((a) => a.firstChild!.textContent);
+    const listTitles = () =>
+      [...element.querySelectorAll('section[aria-labelledby="tutorials-heading"] li h3 a')].map(
+        (a) => a.firstChild!.textContent,
+      );
+    const status = () => element.querySelector('[role="status"].visually-hidden')!.textContent!.trim();
+    const heading = () => element.querySelector('h2');
+    const rowButtons = (name: string) =>
+      [...element.querySelectorAll<HTMLButtonElement>('li button')].filter((b) =>
+        b.textContent!.trim().startsWith(`${name}:`),
+      );
+    const rowButton = (name: string, id: string) =>
+      rowButtons(name).find((b) => b.textContent!.trim() === `${name}: Link ${id}`)!;
+    const dialogButton = (name: string) =>
+      [...dialog().querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
+
+    async function press(target: HTMLButtonElement) {
+      target.focus();
+      target.click();
+      await settle();
+    }
+
+    async function giveReason() {
+      const field = dialog().querySelector('input')!;
+      field.value = 'Off topic';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+      await press(dialogButton('Remove link'));
+    }
+
+    it('offers "Remove link" with the title in every visible row of the admin', async () => {
+      await showAs('admin', [link('a'), gone('x'), link('b')]);
+
+      expect(rowButtons('Remove link').map((b) => b.textContent!.trim())).toEqual([
+        'Remove link: Link a',
+        'Remove link: Link b',
+      ]);
+      expect(rowButtons('Remove link')[0]!.querySelector('.visually-hidden')!.textContent).toBe(': Link a');
+    });
+
+    for (const state of ['member', 'signedOut', 'suspended', 'unknown'] as const) {
+      it(`offers no removal and shows no removed link for the state ${state}`, async () => {
+        await showAs(state, [link('a'), gone('x')]);
+
+        expect(rowButtons('Remove link')).toEqual([]);
+        expect(removedSection()).toBeNull();
+        expect(element.textContent).not.toContain('Link x');
+        expect(element.textContent).not.toContain('Off topic');
+      });
+    }
+
+    it('lists the removed links under their own heading, with date and reason, whatever the filters say', async () => {
+      await TestBed.inject(Router).navigateByUrl('/?type=wiki');
+      await showAs('admin', [link('a'), gone('x'), gone('y', { pseudonym: null })]);
+
+      expect(removedSection()!.querySelector('h2')!.textContent).toBe('Removed links');
+      expect(removedTitles()).toEqual(['Link x', 'Link y']);
+      const rows = [...removedSection()!.querySelectorAll('li')];
+      expect(rows[0]!.querySelector('app-notice p')!.textContent!.trim()).toBe(
+        `Removed on ${new Date(2026, 0, 2).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Reason: Off topic`,
+      );
+      expect(rows[1]!.querySelector('.byline')!.textContent).toContain('former member');
+    });
+
+    it('leaves the section out when nothing is removed, and while the links load', async () => {
+      await showAs('admin', [link('a')]);
+      expect(removedSection()).toBeNull();
+
+      api.holdLinks();
+      fixture.componentRef.setInput('slug', 'other');
+      await settle();
+
+      expect(removedSection()).toBeNull();
+      expect(element.textContent).toContain('Loading links…');
+    });
+
+    it('moves a removed link under "Removed links", announces it and focuses the heading', async () => {
+      await showAs('admin', [link('a'), link('b')]);
+      await press(rowButton('Remove link', 'a'));
+      expect(dialog().matches(':modal')).toBeTrue();
+      expect(dialog().textContent).toContain('"Link a" disappears for visitors.');
+      api.answerLinks([gone('a'), link('b')]);
+
+      await giveReason();
+
+      expect(api.removals).toEqual([['a', 'Off topic']]);
+      expect(dialog().open).toBeFalse();
+      expect(listTitles()).toEqual(['Link b']);
+      expect(removedTitles()).toEqual(['Link a']);
+      expect(count()).toBe('1 link');
+      expect(status()).toBe('"Link a" removed.');
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('changes nothing with "Keep link" and gives the focus back to the button', async () => {
+      await showAs('admin', [link('a')]);
+      await press(rowButton('Remove link', 'a'));
+
+      await press(dialogButton('Keep link'));
+
+      expect(dialog().open).toBeFalse();
+      expect(api.removals).toEqual([]);
+      expect(api.reads).toEqual(['elden-ring']);
+      expect(document.activeElement).toBe(rowButton('Remove link', 'a'));
+    });
+
+    it('announces a removal that arrives after the question was closed, and keeps the focus on the page', async () => {
+      await showAs('admin', [link('a')]);
+      await press(rowButton('Remove link', 'a'));
+      const held = api.holdRemove();
+      await giveReason();
+      await press(dialogButton('Keep link'));
+      expect(document.activeElement).toBe(rowButton('Remove link', 'a'));
+      api.answerLinks([gone('a')]);
+
+      held.answer();
+      await settle();
+
+      expect(removedTitles()).toEqual(['Link a']);
+      expect(status()).toBe('"Link a" removed.');
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('reads the list again when the link is removed or deleted already, and then focuses the heading', async () => {
+      await showAs('admin', [link('a'), link('b')]);
+      await press(rowButton('Remove link', 'a'));
+      const held = api.holdRemove();
+      await giveReason();
+      api.answerLinks([link('b')]);
+
+      held.fail('noSuchLink');
+      await settle();
+
+      expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
+      expect(dialog().open).toBeTrue();
+      expect(listTitles()).toEqual(['Link b']);
+
+      await press(dialogButton('Keep link'));
+
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('takes the buttons away from somebody who is no longer the admin', async () => {
+      await showAs('admin', [link('a')]);
+      await press(rowButton('Remove link', 'a'));
+      const held = api.holdRemove();
+      await giveReason();
+      spyOn(session, 'refresh').and.callFake(async () => {
+        session.set({ status: 'member' });
+        return session.state();
+      });
+
+      held.fail('notAllowed');
+      await settle();
+
+      expect(session.refresh).toHaveBeenCalledTimes(1);
+      expect(dialog().open).toBeFalse();
+      expect(rowButtons('Remove link')).toEqual([]);
+      expect(document.activeElement).toBe(heading());
+    });
+  });
+
   describe('filters', () => {
     afterEach(() => element.remove());
 
