@@ -90,7 +90,10 @@ describe('GamePageComponent', () => {
   it('shows the header of the game, then its tutorials', async () => {
     const harness = await open('/games/baldurs-gate-3');
     await settle(harness);
-    const headings = [...page(harness).querySelectorAll('h1, h2, h3')].map((h) => `${h.tagName} ${h.textContent}`);
+    // The dialog for adding a link is in the page too, closed and with a heading of its own.
+    const headings = [...page(harness).querySelectorAll('h1, h2, h3')]
+      .filter((h) => !h.closest('dialog'))
+      .map((h) => `${h.tagName} ${h.textContent}`);
 
     expect(headings).toEqual(["H1 Baldur's Gate 3", 'H2 Tutorials', 'H3 No tutorials yet']);
     expect(page(harness).querySelector('app-game-header h1')).not.toBeNull();

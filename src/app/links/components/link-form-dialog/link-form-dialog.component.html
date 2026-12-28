@@ -1,0 +1,30 @@
+<app-dialog [heading]="'Add a link for ' + gameName()" [open]="open()" (closed)="close()">
+  <form class="form" [formRoot]="linkForm">
+    <!-- The first field of the dialog, so the browser gives it the focus. No maxlength: a long paste must not be cut. -->
+    <app-input-field
+      label="Address"
+      type="url"
+      hint="Starts with http:// or https://."
+      [plain]="true"
+      [error]="addressError()"
+      [formField]="linkForm.url"
+    />
+    <app-input-field label="Title" [maxlength]="150" [formField]="linkForm.title" />
+    <app-select-field label="Type" placeholder="Choose a type" [options]="types" [formField]="linkForm.type" />
+    <app-select-field
+      label="Language"
+      placeholder="Choose a language"
+      [options]="languages"
+      [formField]="linkForm.language"
+    />
+    @if (problem()) {
+      <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
+    }
+    <div class="actions">
+      <button appButton variant="primary" type="submit" [attr.aria-disabled]="pending() || null">
+        {{ pending() ? 'Adding…' : 'Add link' }}
+      </button>
+      <button appButton type="button" (click)="open.set(false)">Close form</button>
+    </div>
+  </form>
+</app-dialog>

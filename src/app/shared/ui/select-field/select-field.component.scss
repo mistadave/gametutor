@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+label {
+  font-size: var(--font-size-label);
+  font-weight: 700;
+}
+
+// The chevron lies in the same cell as the field, on top of it.
+.control {
+  display: grid;
+  align-items: center;
+
+  > *,
+  &::after {
+    grid-area: 1 / 1;
+  }
+
+  &::after {
+    content: '';
+    justify-self: end;
+    width: var(--space-sm);
+    height: var(--space-sm);
+    margin-inline-end: var(--space-md);
+    border-right: var(--border-width) solid var(--color-text-muted);
+    border-bottom: var(--border-width) solid var(--color-text-muted);
+    transform: translateY(-25%) rotate(45deg);
+    pointer-events: none;
+  }
+}
+
+select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-xl) 0 var(--space-sm);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font: inherit;
+}
+
+select[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-label);
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,10 @@
 <section aria-labelledby="tutorials-heading">
-  <h2 #heading id="tutorials-heading" tabindex="-1">Tutorials</h2>
+  <div class="title">
+    <h2 #heading id="tutorials-heading" tabindex="-1">Tutorials</h2>
+    @if (canAdd() && links.hasValue()) {
+      <button appButton variant="primary" type="button" (click)="openForm()">Add link</button>
+    }
+  </div>
 
   <p aria-live="polite">{{ count() }}</p>
 
@@ -30,4 +35,15 @@
       <button appButton variant="primary" type="button" (click)="reload()">Reload links</button>
     </app-status-message>
   }
+
+  <p role="status" class="visually-hidden">{{ announcement() }}</p>
 </section>
+
+<!-- Outside the states of the list, so that what was typed survives a reload. -->
+<app-link-form-dialog
+  [slug]="slug()"
+  [gameName]="gameName()"
+  [(open)]="formOpen"
+  (added)="added($event)"
+  (closed)="formClosed()"
+/>

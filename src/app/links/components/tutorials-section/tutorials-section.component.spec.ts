@@ -262,7 +262,7 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(title('Link new')!);
     });
 
-    it('keeps the rows and "Add link" while it reads again, and focuses the new row when it is there', async () => {
+    it('keeps the rows and "Add link" while it reads again', async () => {
       await showAs('member', [link('old')]);
       await openForm();
       api.holdLinks();

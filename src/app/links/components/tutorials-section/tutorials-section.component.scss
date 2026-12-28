@@ -5,6 +5,15 @@ section {
   margin-top: var(--space-2xl);
 }
 
+// The button moves below the heading when there is no room beside it.
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
 h2,
 p {
   margin: 0;

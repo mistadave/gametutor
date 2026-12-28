@@ -45,7 +45,7 @@ let lastId = 0;
 })
 export class InputFieldComponent implements FormValueControl<string> {
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'search' | 'email' | 'password'>('text');
+  readonly type = input<'text' | 'search' | 'email' | 'password' | 'url'>('text');
   /** The text as typed; `valueChange` reports every input. */
   readonly value = model<string>('');
   readonly placeholder = input<string>('');
