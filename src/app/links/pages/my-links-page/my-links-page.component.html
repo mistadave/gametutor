@@ -12,7 +12,7 @@
           <app-link-row [link]="link" [game]="link.game" [headingLevel]="2">
             @if (mayChange() && !link.removedAt) {
               <div class="actions">
-                <button appButton type="button" [attr.data-edit]="link.id" (click)="edit(link)">Edit link<span class="visually-hidden">: {{ link.title }}</span></button>
+                <button appButton type="button" [attr.data-edit]="link.id" [attr.aria-disabled]="outdated() || null" (click)="edit(link)">Edit link<span class="visually-hidden">: {{ link.title }}</span></button>
                 <button appButton type="button" [attr.data-delete]="link.id" (click)="ask(link)">Delete link<span class="visually-hidden">: {{ link.title }}</span></button>
               </div>
             }

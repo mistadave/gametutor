@@ -59,6 +59,8 @@ export class MyLinksPageComponent {
   protected readonly deleting = signal<OwnLink | null>(null);
   /** The list is older than the last change. */
   private readonly stale = signal(false);
+  /** A form opened from it now would hold, and save, the values from before that change. */
+  protected readonly outdated = computed(() => this.stale() || this.links.isLoading());
   /** The result of the last change, for the screen reader. */
   protected readonly announcement = signal('');
   /** What to announce once the dialog has closed: behind an open one the page is inert. */
@@ -91,6 +93,7 @@ export class MyLinksPageComponent {
   }
 
   protected edit(link: OwnLink): void {
+    if (this.outdated()) return;
     this.opening();
     this.editing.set(link);
   }

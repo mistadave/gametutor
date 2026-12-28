@@ -317,8 +317,9 @@ describe('MyLinksPageComponent', () => {
     let answer!: (links: OwnLink[]) => void;
     const reads = spyOn(api, 'myLinks').and.returnValue(new Promise((done) => (answer = done)));
     await press(button('Save changes'));
-    await press(rowButton('Edit link: Link a'));
-    await press(button('Save changes'));
+    // The second change is a deletion: no form opens while the list is older than the first.
+    await press(rowButton('Delete link: Link a'));
+    await press(button('Delete link'));
     expect(reads).toHaveBeenCalledTimes(1);
 
     reads.and.resolveTo([ownLink('a', { title: 'Better' })]);
@@ -327,6 +328,27 @@ describe('MyLinksPageComponent', () => {
 
     expect(reads).toHaveBeenCalledTimes(2);
     expect(titles()).toEqual(['Better']);
+  });
+
+  it('opens no form on a list that is older than the last save', async () => {
+    await editing();
+    let answer!: (links: OwnLink[]) => void;
+    spyOn(api, 'myLinks').and.returnValue(new Promise((done) => (answer = done)));
+    await retitle('Better');
+    await press(button('Save changes'));
+
+    // The row still holds the values from before: saving them would undo the change.
+    expect(rowButton('Edit link: Link b').getAttribute('aria-disabled')).toBe('true');
+    await press(rowButton('Edit link: Link b'));
+    expect(form().open).toBeFalse();
+    expect(announced()).toBe('Changes saved.');
+
+    answer([ownLink('a'), ownLink('b', { title: 'Better' })]);
+    await settle();
+
+    expect(rowButton('Edit link: Better').hasAttribute('aria-disabled')).toBeFalse();
+    await press(rowButton('Edit link: Better'));
+    expect(form().querySelector('input')!.value).toBe('Better');
   });
 
   it('closes the form and goes to the heading when the right is gone', async () => {
