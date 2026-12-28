@@ -263,7 +263,8 @@ export class LinkFormDialogComponent {
     this.pending.set(true);
     this.problem.set('');
     this.refusal.set(null);
-    const { url, title, type, language, tags, description } = this.data();
+    const sent = this.data();
+    const { url, title, type, language, tags, description } = sent;
     try {
       const result = await this.api.addLink({
         slug: this.slug(),
@@ -275,10 +276,12 @@ export class LinkFormDialogComponent {
         description: description.trim(),
       });
       if (result.outcome === 'added') {
-        this.linkForm().reset(EMPTY);
+        // Every change makes a new object. What was typed meanwhile stays, and so does the dialog.
+        const unchanged = this.data() === sent;
+        if (unchanged) this.linkForm().reset(EMPTY);
         // Before the dialog closes: the page behind it takes no focus until then.
         this.added.emit({ id: result.id });
-        this.open.set(false);
+        if (unchanged) this.open.set(false);
       } else {
         this.refuse(url, result);
       }

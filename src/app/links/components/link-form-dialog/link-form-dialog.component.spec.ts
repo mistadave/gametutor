@@ -318,6 +318,32 @@ describe('LinkFormDialogComponent', () => {
     expect(button('Add link').hasAttribute('aria-disabled')).toBeFalse();
   });
 
+  for (const [when, meanwhile] of [
+    ['while "Adding…" is shown', async () => undefined],
+    ['after closing and opening again', async () => {
+      await press('Close form');
+      await open();
+    }],
+  ] as const) {
+    it(`keeps what was typed ${when} when the answer "added" comes late`, async () => {
+      const held = api.holdAdd();
+      await open();
+      await fill();
+      await press('Add link');
+      await meanwhile();
+      await type(0, `${ADDRESS}-2`);
+      await type(1, 'The map');
+
+      held.answer({ outcome: 'added', id: 'link-9' });
+      await settle();
+
+      expect(dialog().open).toBeTrue();
+      expect(values()).toEqual([`${ADDRESS}-2`, 'The map', '', 'video', 'en', '']);
+      expect(added).toEqual([{ id: 'link-9' }]);
+      expect(button('Add link').hasAttribute('aria-disabled')).toBeFalse();
+    });
+  }
+
   /** Sends the filled form and lets the answer arrive after "Adding…" stands on the page. */
   async function refused(arrive: (held: ReturnType<FakeLinksApi['holdAdd']>) => void) {
     const held = api.holdAdd();
