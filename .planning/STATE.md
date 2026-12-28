@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Tutorial Links
 status: executing
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-12-28T17:55:47.293Z"
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-12-28T18:04:23.730Z"
 last_activity: 2026-12-28
 last_activity_desc: Phase 03 execution started
-state_head: 8ffbd4ff177bce2741eb61768255bf8e892723c8
+state_head: bd94c50d60a75c472f01b983cc1db07dc517311b
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 40
-  completed_plans: 28
-  percent: 32
+  completed_plans: 29
+  percent: 33
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 ## Current Position
 
 Phase: 03 (Tutorial Links) — EXECUTING
-Plan: 4 of 14
+Plan: 5 of 14
 Status: In progress
 Last activity: 2026-12-28 — Phase 03 execution started
 
-Progress: [███░░░░░░░] 32%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -82,6 +82,7 @@ Progress: [███░░░░░░░] 32%
 | Phase 03 P01 | 2h 8min | 2 tasks | 6 files |
 | Phase 03 P02 | 1h 17min | 2 tasks | 14 files |
 | Phase 03 P03 | 22 min | 2 tasks | 14 files |
+| Phase 03 P04 | 8 min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -136,6 +137,8 @@ Recent decisions affecting current work:
 - [Phase 03]: A step of the local model gets one attempt and 5 more agent steps after its first own check (user rule); read the diff, because a spec step's check also passes without new tests
 - [Phase 03]: A link added after its form was closed is read and announced, but does not move the focus
 - [Phase 03]: A title of spaces only counts as missing in the add form already, ahead of plan 03-05
+- [Phase 03]: The link row measures its description only while closed and observes it anew after closing, else a row widened while open would keep 'Show more'
+- [Phase 03]: lang stands on a span around a link's title, so the English hint '(opens in new tab)' is not marked with the material's language
 
 ### Roadmap Evolution
 
@@ -164,6 +167,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-28T17:55:46.971Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-12-28T18:04:23.450Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
