@@ -12,10 +12,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { Constants } from '@core/database.types';
 import { ButtonComponent } from '@shared/ui/button/button.component';
+import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
-import { FilterGroupComponent } from '../../components/filter-group/filter-group.component';
 import { GameTileComponent } from '../../components/game-tile/game-tile.component';
 import { GameStore } from '../../data/game.store';
 import {

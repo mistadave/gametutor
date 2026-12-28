@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 section {
   display: flex;
   flex-direction: column;
@@ -21,6 +23,34 @@ p {
 
 .access {
   color: var(--color-text-muted);
+}
+
+// Side by side where there is room, so that the list starts high up.
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  @include wide {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+
+  p {
+    color: var(--color-text-muted);
+  }
+}
+
+// As high as its button, so that nothing below jumps when the button appears.
+.counting {
+  min-height: var(--control-height);
 }
 
 ul {
