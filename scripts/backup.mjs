@@ -1,8 +1,9 @@
-// Saves the games and accounts of the local stack to backups/<date and time>.sql.
+// Saves the games, links and accounts of the local stack to backups/<date and time>.sql.
 //
 //   npm run backup [-- --workdir <folder with supabase/>]
 //
-// The file holds email addresses and password hashes, so only its owner can read it.
+// The file holds email addresses, password hashes and the reasons of removed links, so only its
+// owner can read it.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

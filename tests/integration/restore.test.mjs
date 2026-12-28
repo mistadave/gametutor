@@ -71,7 +71,8 @@ const rows = () =>
       'accounts', (select json_agg(a order by a.user_id) from private.accounts a),
       'profiles', (select json_agg(p order by p.id) from public.profiles p),
       'claims', (select json_agg(c order by c.key) from private.pseudonym_claims c),
-      'games', (select json_agg(g order by g.id) from public.games g))`),
+      'games', (select json_agg(g order by g.id) from public.games g),
+      'links', (select json_agg(l order by l.id) from private.links l))`),
   );
 
 const sessions = () => Number(sql('select (select count(*) from auth.sessions) + (select count(*) from auth.refresh_tokens)'));
@@ -127,20 +128,41 @@ after(() => {
   }
 });
 
+/** The answer of add_link: "added", or "listed" or "removed" for an address the game has already. */
+const addLink = async (person, url, tags = []) =>
+  ok(await person.client.rpc('add_link', {
+    p_slug: 'elden-ring',
+    p_url: url,
+    p_title: 'Test link',
+    p_type: 'video',
+    p_language: 'en',
+    p_tags: tags,
+  }))[0];
+
+const LISTED = 'https://example.com/restore-test/listed';
+const REMOVED = 'https://example.com/restore-test/removed';
+
 let admin, member, suspended, later, openLink, openRecovery, remembered, changed, backup;
 
-test('a portal with an admin, a member, a suspended member and open links is saved', async () => {
+test('a portal with an admin, a member, a suspended member, tutorial links and open links is saved', async () => {
   admin = await newMember();
   ok(await owner.rpc('set_admin', { p_user: admin.userId }));
   member = await newMember();
   suspended = await newMember();
   sql(`update private.accounts set suspended_at = now(), suspension_reason = 'Test reason'
        where user_id = '${suspended.userId}'`);
+  await addLink(member, LISTED, ['Boss', 'build']);
+  const { link_id } = await addLink(member, REMOVED);
+  ok(await admin.client.rpc('admin_remove_link', { p_id: link_id, p_reason: 'Test removal' }));
   openLink = await invite(newPerson().email);
   openRecovery = ok(await owner.auth.admin.generateLink({ type: 'recovery', email: member.email })).properties.hashed_token;
   // It is in the database now, so its absence from the file means something.
   assert.equal(sql(`select count(*) from auth.users where recovery_token = '${openRecovery}'`), '1');
   remembered = rows();
+  assert.deepEqual(
+    remembered.links.map((l) => [l.url, l.tags, l.removal_reason, l.url_key.length]).sort(),
+    [[LISTED, ['boss', 'build'], null, 32], [REMOVED, [], 'Test removal', 32]],
+  );
 
   const run = npm('backup');
   assert.equal(run.status, 0, run.output);
@@ -158,7 +180,10 @@ test('a portal with an admin, a member, a suspended member and open links is sav
 test('a restore that is not confirmed, cut off or broken changes nothing', async () => {
   later = await newMember();
   ok(await member.client.rpc('change_pseudonym', { p_pseudonym: newPerson().pseudonym }));
-  sql(`delete from public.games where id = (select id from public.games order by id limit 1);
+  // A game with a link cannot be deleted.
+  sql(`delete from public.games where id = (select id from public.games g
+         where not exists (select 1 from private.links l where l.game_id = g.id) order by id limit 1);
+       delete from private.links;
        update private.accounts set suspended_at = null, suspension_reason = null where user_id = '${suspended.userId}'`);
   changed = rows();
   assert.ok(sessions() > 0);
@@ -189,7 +214,7 @@ test('a restore that is not confirmed, cut off or broken changes nothing', async
 test('the good file brings back every row and no session', () => {
   const run = npm('restore', [backup], 'restore\n');
   assert.equal(run.status, 0, run.output);
-  assert.match(run.output, /4 accounts and 15 games/);
+  assert.match(run.output, /4 accounts, 15 games and 2 links\./);
 
   const restored = rows();
   assert.deepEqual(restored, remembered);
@@ -198,7 +223,7 @@ test('the good file brings back every row and no session', () => {
   assert.equal(sessions(), 0);
 });
 
-test('everybody signs in with the old password, and the open links are dead', async () => {
+test('everybody signs in with the old password, goes on with the links, and the open links are dead', async () => {
   for (const [person, expected] of [
     [admin, { is_admin: true, suspension_reason: null }],
     [member, { is_admin: false, suspension_reason: null }],
@@ -210,7 +235,12 @@ test('everybody signs in with the old password, and the open links are dead', as
     assert.equal(wrong.error?.code, 'invalid_credentials');
     ok(await client.auth.signInWithPassword({ email, password }));
     assert.deepEqual(ok(await client.rpc('my_account')), [{ joined: true, pseudonym, ...expected }]);
+    person.client = client;
   }
+
+  assert.equal((await addLink(member, 'https://example.com/restore-test/later')).outcome, 'added');
+  assert.equal((await addLink(member, LISTED)).outcome, 'listed');
+  assert.equal((await addLink(member, REMOVED)).outcome, 'removed');
 
   for (const [tokenHash, type] of [[openLink.tokenHash, 'invite'], [openRecovery, 'recovery']]) {
     const used = await connect(env.publishableKey).auth.verifyOtp({ token_hash: tokenHash, type });

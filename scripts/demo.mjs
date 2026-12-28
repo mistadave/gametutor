@@ -1,10 +1,11 @@
-// Creates accounts to try the portal with, on the local stack only: an admin, a member, a suspended
-// member and an open invite.
+// Creates accounts and links to try the portal with, on the local stack only: an admin, a member, a
+// suspended member, an open invite and a few example links, one of them removed by the admin.
 //
 //   npm run demo
 //
 // The password is new and random with every run and is printed here only. Running it again sets the
 // new password on the same accounts and puts the member and the suspended member back as they were.
+// An example link that was deleted is added again, and the removed one is removed again.
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +24,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   Member            ${member}
   Suspended member  ${suspended}
   Password for all  ${password}
+
+Example links are on the pages of Elden Ring and Hollow Knight. The admin removed one of them: the
+member reads why under "My links", where the suspended member finds a link too.
 
 ${invite
     ? `Open invite, valid for 24 hours and once. Open it in a private window:
@@ -57,11 +61,44 @@ export async function createDemo(prefix = 'demo') {
     return { id: user.id, client };
   }
 
+  /** A second run finds the address listed, or removed, and adds nothing. */
+  const addLink = async (author, slug, path, title, type, language, more = {}) =>
+    done(await author.client.rpc('add_link', {
+      p_slug: slug,
+      p_url: `https://example.com/${prefix}/${path}`,
+      p_title: title,
+      p_type: type,
+      p_language: language,
+      ...more,
+    }))[0];
+
   const admin = await join('admin');
   done(await owner.rpc('set_admin', { p_user: admin.id }));
   const member = await join('member');
   done(await admin.client.rpc('admin_reinstate', { p_user: member.id }));
+
+  await addLink(member, 'elden-ring', 'boss-guide', 'Boss guide for the first ten hours', 'video', 'en', {
+    p_tags: ['boss', 'beginner', 'build'],
+    p_description:
+      'Shows every boss of the first area in the order that makes them easiest, with the attacks to watch ' +
+      'for and the moment to strike back. It also covers which weapons to upgrade first, where to find the ' +
+      'materials for it and what to do when a fight keeps going wrong. Spoils the names of the bosses, but ' +
+      'nothing of the story after the first castle.',
+  });
+  await addLink(member, 'elden-ring', 'karte', 'Karte mit allen Orten der Gnade', 'tool', 'de');
+  await addLink(member, 'hollow-knight', 'wiki', 'Hollow Knight wiki', 'wiki', 'en');
+  const spam = await addLink(member, 'hollow-knight', 'cheap-keys', 'Cheap game keys', 'other', 'en');
+  if (spam.outcome !== 'removed') {
+    done(await admin.client.rpc('admin_remove_link', {
+      p_id: spam.link_id,
+      p_reason: 'Example of a removal: advertising, not a tutorial.',
+    }));
+  }
+
   const suspended = await join('suspended');
+  // Only an active member can add a link.
+  done(await admin.client.rpc('admin_reinstate', { p_user: suspended.id }));
+  await addLink(suspended, 'hollow-knight', 'charmes', 'Guide des charmes', 'article', 'fr');
   done(await admin.client.rpc('admin_suspend', { p_user: suspended.id, p_reason: 'Example of a suspension.' }));
 
   const email = address('invited');

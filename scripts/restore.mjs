@@ -1,4 +1,4 @@
-// Replaces the games and accounts of the local stack with those of a backup file.
+// Replaces the games, links and accounts of the local stack with those of a backup file.
 //
 //   npm run restore -- <file> [--workdir <folder with supabase/>]
 //
@@ -45,7 +45,8 @@ async function restore() {
 
   const { databaseContainer } = stackEnv(resolve(values.workdir));
   console.log(`Target: the local stack, database container ${databaseContainer}
-All games and accounts of this project are replaced, everybody signs in again and open links stop working.
+All games, links and accounts of this project are replaced, everybody signs in again and open invite
+and recovery links stop working.
 Type "restore" to go on:`);
   if ((await readLine()) !== 'restore') throw new Error('not confirmed, nothing was changed');
 
@@ -63,10 +64,12 @@ Type "restore" to go on:`);
     throw new Error(`the database refused the file, nothing was changed. ${reason}`);
   }
 
-  const [accounts, games] = psql(['-Atc', 'select count(*) from auth.users union all select count(*) from public.games'])
+  const [accounts, games, links] = psql(['-Atc', `select count(*) from auth.users
+    union all select count(*) from public.games
+    union all select count(*) from private.links`])
     .trim()
     .split('\n');
-  console.log(`Restored. The portal now has ${accounts} accounts and ${games} games.`);
+  console.log(`Restored. The portal now has ${accounts} accounts, ${games} games and ${links} links.`);
 }
 
 /** The content of a complete dump of ours. A cut-off file must be noticed here: the database would take it. */
