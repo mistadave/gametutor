@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { SessionService, SessionStatus } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
@@ -416,6 +416,193 @@ describe('TutorialsSectionComponent', () => {
         expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
       });
     }
+  });
+
+  describe('filters', () => {
+    afterEach(() => element.remove());
+
+    const MIXED = [link('video-de'), link('video-en', { language: 'en' }), link('wiki-de', { type: 'wiki' })];
+    const ALL = ['Link video-de', 'Link video-en', 'Link wiki-de'];
+
+    const buttons = (within = 'app-filter-group') => [...element.querySelectorAll<HTMLButtonElement>(`${within} button`)];
+    const groups = () =>
+      [...element.querySelectorAll('app-filter-group')].map((group) => [
+        group.querySelector('.label')!.textContent,
+        ...[...group.querySelectorAll('button')].map((b) => b.textContent!.trim()),
+      ]);
+    const button = (name: string) => buttons().find((b) => b.textContent!.trim() === name);
+    const pressed = () =>
+      buttons()
+        .filter((b) => b.getAttribute('aria-pressed') === 'true')
+        .map((b) => b.textContent!.trim());
+    const clearButtons = () => buttons('section').filter((b) => b.textContent!.trim() === 'Clear filters');
+    const address = () => TestBed.inject(Router).url;
+    const heading = () => element.querySelector('h2');
+
+    async function settle() {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    async function showAt(url: string, links: TutorialLink[] = MIXED) {
+      await TestBed.inject(Router).navigateByUrl(url);
+      api.answerLinks(links);
+      create();
+      document.body.appendChild(element);
+      await settle();
+    }
+
+    async function press(target: HTMLButtonElement) {
+      target.focus();
+      target.click();
+      await settle();
+    }
+
+    it('offers the types and the languages of the links, none pressed', async () => {
+      await showAt('/');
+
+      expect(groups()).toEqual([
+        ['Type', 'Video', 'Wiki'],
+        ['Language', 'German', 'English'],
+      ]);
+      expect(pressed()).toEqual([]);
+      expect(count()).toBe('3 links');
+      expect(clearButtons()).toEqual([]);
+    });
+
+    it('narrows the list on "Video", writes the address, and takes both back on the second press', async () => {
+      await showAt('/');
+
+      await press(button('Video')!);
+
+      expect(titles()).toEqual(['Link video-de', 'Link video-en']);
+      expect(pressed()).toEqual(['Video']);
+      expect(address()).toBe('/?type=video');
+      expect(count()).toBe('2 of 3 links');
+      expect(clearButtons().length).toBe(1);
+
+      await press(button('Video')!);
+
+      expect(titles()).toEqual(ALL);
+      expect(pressed()).toEqual([]);
+      expect(address()).toBe('/');
+      expect(count()).toBe('3 links');
+      expect(clearButtons()).toEqual([]);
+    });
+
+    it('takes several values of one group as "or" and the two groups as "and"', async () => {
+      await showAt('/');
+
+      await press(button('German')!);
+      await press(button('Wiki')!);
+
+      expect(titles()).toEqual(['Link wiki-de']);
+      expect(address()).toBe('/?type=wiki&language=de');
+      expect(count()).toBe('1 of 3 links');
+
+      await press(button('Video')!);
+
+      expect(titles()).toEqual(['Link video-de', 'Link wiki-de']);
+      expect(address()).toBe('/?type=video&type=wiki&language=de');
+    });
+
+    it('writes the address without a history entry and without scrolling, and leaves the focus', async () => {
+      await showAt('/');
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.callThrough();
+
+      await press(button('Video')!);
+
+      expect(navigate).toHaveBeenCalledOnceWith([], jasmine.objectContaining({ replaceUrl: true, scroll: 'manual' }));
+      expect(document.activeElement).toBe(button('Video')!);
+    });
+
+    it('takes every filter back on "Clear filters" and focuses the heading', async () => {
+      await showAt('/?type=video&language=en');
+
+      await press(clearButtons()[0]!);
+
+      expect(titles()).toEqual(ALL);
+      expect(address()).toBe('/');
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('says "No links found" with its own "Clear filters" when nothing matches', async () => {
+      await showAt('/?type=wiki&language=en');
+
+      expect(count()).toBe('0 of 3 links');
+      expect(element.querySelector('li')).toBeNull();
+      expect(element.querySelector('app-status-message h3')!.textContent).toBe('No links found');
+      expect(element.querySelector('app-status-message p')!.textContent).toBe('No link matches your filters.');
+      expect(clearButtons().length).toBe(2);
+      const inBox = buttons('app-status-message')[0]!;
+      expect(inBox.hasAttribute('appbutton') && !inBox.hasAttribute('variant')).toBeTrue();
+
+      await press(inBox);
+
+      expect(titles()).toEqual(ALL);
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('has no groups and no result line without links, whatever the address says', async () => {
+      await showAt('/?type=video', []);
+
+      expect(groups()).toEqual([]);
+      expect(count()).toBe('');
+      expect(clearButtons()).toEqual([]);
+      expect(element.querySelector('h3')!.textContent).toBe('No tutorials yet');
+    });
+
+    it('keeps the group whose links all have the same value', async () => {
+      await showAt('/', [link('a'), link('b')]);
+
+      expect(groups()).toEqual([
+        ['Type', 'Video'],
+        ['Language', 'German'],
+      ]);
+    });
+
+    it('offers and counts visible links only', async () => {
+      const gone = link('gone', { type: 'tool', language: 'it', removedAt: new Date(2026, 0, 2) });
+      await showAt('/?language=de', [...MIXED, gone]);
+
+      expect(groups()).toEqual([
+        ['Type', 'Video', 'Wiki'],
+        ['Language', 'German', 'English'],
+      ]);
+      expect(count()).toBe('2 of 3 links');
+    });
+
+    it('shows a value of the address that no link has, and focuses the heading when its release removes it', async () => {
+      await showAt('/?type=forum&type=nonsense&language=xx');
+
+      expect(pressed()).toEqual(['Forum']);
+      expect(count()).toBe('0 of 3 links');
+
+      await press(button('Forum')!);
+
+      expect(button('Forum')).toBeUndefined();
+      expect(titles()).toEqual(ALL);
+      expect(document.activeElement).toBe(heading());
+    });
+
+    it('has no filters while the links are loading', () => {
+      api.holdLinks();
+      create();
+
+      expect(element.textContent).toContain('Loading links…');
+      expect(groups()).toEqual([]);
+    });
+
+    it('has no filters when the links could not be loaded', async () => {
+      spyOn(console, 'error');
+      api.failLinks();
+      create();
+      await loaded();
+
+      expect(groups()).toEqual([]);
+      expect(clearButtons()).toEqual([]);
+    });
   });
 
   describe('for those who cannot add a link', () => {
