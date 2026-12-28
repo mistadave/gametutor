@@ -116,6 +116,21 @@ describe('GamePageComponent', () => {
     expect(gameLinks).toHaveBeenCalledWith('baldurs-gate-3', jasmine.any(AbortSignal));
   });
 
+  it('keeps the game on the page while its links are read again', async () => {
+    spyOn(console, 'error');
+    gameLinks.and.rejectWith(new Error('no answer'));
+    const harness = await open('/games/baldurs-gate-3');
+    await settle(harness);
+    gameLinks.and.returnValue(new Promise(() => undefined));
+
+    [...page(harness).querySelectorAll('button')].find((button) => button.textContent === 'Reload links')!.click();
+    harness.detectChanges();
+
+    expect(page(harness).textContent).toContain('Loading links…');
+    expect(page(harness).textContent).not.toContain('Loading game…');
+    expect(api.calls).toBe(1);
+  });
+
   it('opens from the list without asking for the games again', async () => {
     const harness = await open('/games');
 
