@@ -127,6 +127,25 @@ describe('LinksApi', () => {
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   });
 
+  it('never adds a link a second time as a visitor', async () => {
+    localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
+    const { api, fetchSpy } = setup(() => json({ message: 'refused' }, 401));
+
+    await expectAsync(
+      api.addLink({
+        slug: 'elden-ring',
+        url: 'https://example.com/guide',
+        title: 'A guide',
+        type: 'video',
+        language: 'de',
+        tags: [],
+        description: '',
+      }),
+    ).toBeRejectedWith(problem('notAllowed'));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBe('refused');
+  });
+
   it('sends every field of a new link and returns what became of it', async () => {
     let row = {};
     const { api, fetchSpy } = setup(() => json([row]));
