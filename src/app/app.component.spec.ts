@@ -119,6 +119,7 @@ describe('AppComponent with the keyboard', () => {
           { path: 'games', component: PageStub },
           { path: 'games/:slug', component: PageStub },
           { path: 'account', component: PageStub },
+          { path: 'my-links', component: PageStub },
           { path: 'admin/members', component: PageStub },
         ]),
       ],
@@ -200,6 +201,8 @@ describe('AppComponent with the keyboard', () => {
   for (const [from, to] of [
     ['/games?genre=rpg', '/games?genre=rpg'],
     ['/account', '/games'],
+    ['/my-links', '/games'],
+    ['/games/elden-ring', '/games/elden-ring'],
     ['/admin/members', '/games'],
   ]) {
     it(`signs out once from ${from}, announces it, and focuses content`, async () => {

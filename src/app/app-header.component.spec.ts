@@ -12,7 +12,7 @@ describe('AppHeaderComponent', () => {
   beforeEach(() => {
     session = new FakeSessionService();
     TestBed.configureTestingModule({ providers: [
-      provideRouter([{ path: 'account', children: [] }]),
+      provideRouter([{ path: 'account', children: [] }, { path: 'my-links', children: [] }]),
       { provide: SessionService, useValue: session },
     ] });
   });
@@ -28,9 +28,9 @@ describe('AppHeaderComponent', () => {
     { state: { status: 'unknown' }, actions: [] },
     { state: { status: 'signedOut' }, actions: [['Sign in', '/sign-in']] },
     { state: { status: 'joining' }, actions: [['Finish joining', '/join'], ['Sign out', null]] },
-    { state: { status: 'member', pseudonym: 'Alex' }, actions: [['Alex', '/account'], ['Sign out', null]] },
-    { state: { status: 'suspended', pseudonym: 'Alex' }, actions: [['Alex', '/account'], ['Sign out', null]] },
-    { state: { status: 'admin', pseudonym: 'Alex' }, actions: [['Members', '/admin/members'], ['Alex', '/account'], ['Sign out', null]] },
+    { state: { status: 'member', pseudonym: 'Alex' }, actions: [['My links', '/my-links'], ['Alex', '/account'], ['Sign out', null]] },
+    { state: { status: 'suspended', pseudonym: 'Alex' }, actions: [['My links', '/my-links'], ['Alex', '/account'], ['Sign out', null]] },
+    { state: { status: 'admin', pseudonym: 'Alex' }, actions: [['Members', '/admin/members'], ['My links', '/my-links'], ['Alex', '/account'], ['Sign out', null]] },
     { state: { status: 'detailsUnavailable' }, actions: [['Account', '/account'], ['Sign out', null]] },
   ];
 
@@ -66,5 +66,16 @@ describe('AppHeaderComponent', () => {
     const account = element.querySelector('a[href="/account"]');
     expect(account?.getAttribute('aria-label')).toBe('Your account: Alex');
     expect(account?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('marks "My links" on its page', async () => {
+    const fixture = start({ status: 'member', pseudonym: 'Alex' });
+    const element: HTMLElement = fixture.nativeElement;
+    await TestBed.inject(Router).navigateByUrl('/my-links');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element.querySelector('a[href="/my-links"]')?.getAttribute('aria-current')).toBe('page');
+    expect(element.querySelector('a[href="/account"]')?.getAttribute('aria-current')).toBeNull();
   });
 });
