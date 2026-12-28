@@ -37,6 +37,7 @@ export function problemOf(error: unknown): MembersProblem {
 function refusal(error: { code: string; message: string }, status: number): MembersProblem {
   if (status === 401 || error.code === '42501') return 'notAdmin';
   if (error.code === '23514' && error.message === 'already_joined') return 'alreadyJoined';
+  if (error.code === 'P0001' && error.message === 'no_such_member') return 'noSuchMember';
   return 'unreachable';
 }
 
@@ -79,12 +80,16 @@ export class MembersApi {
     );
   }
 
-  suspend(userId: string, reason: string): Promise<void> {
-    return Promise.resolve();
+  async suspend(userId: string, reason: string): Promise<void> {
+    await this.call((client, signal) =>
+      client.rpc('admin_suspend', { p_user: userId, p_reason: reason }).abortSignal(signal).retry(false),
+    );
   }
 
-  reinstate(userId: string): Promise<void> {
-    return Promise.resolve();
+  async reinstate(userId: string): Promise<void> {
+    await this.call((client, signal) =>
+      client.rpc('admin_reinstate', { p_user: userId }).abortSignal(signal).retry(false),
+    );
   }
 
   createInvite(email: string): Promise<CreatedLink> {

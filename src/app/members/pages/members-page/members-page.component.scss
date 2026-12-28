@@ -31,6 +31,8 @@ ul {
 
 // They hold only a dialog each, so they must not take a gap of the page.
 app-link-dialog,
-app-remove-invite-dialog {
+app-remove-invite-dialog,
+app-suspend-dialog,
+app-reinstate-dialog {
   display: contents;
 }

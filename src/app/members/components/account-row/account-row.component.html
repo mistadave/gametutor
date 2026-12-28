@@ -33,9 +33,9 @@
     } @else {
       <button appButton type="button" [attr.aria-disabled]="working() || null" (click)="picked.emit('link')">{{ working() ? 'Creating link…' : 'Create recovery link' }}<span class="visually-hidden"> for {{ name() }}</span></button>
       @if (account().suspendedAt) {
-        <button appButton type="button">Reinstate member<span class="visually-hidden"> {{ name() }}</span></button>
+        <button appButton type="button" (click)="picked.emit('reinstate')">Reinstate member<span class="visually-hidden"> {{ name() }}</span></button>
       } @else if (account().role !== 'admin') {
-        <button appButton type="button">Suspend member<span class="visually-hidden"> {{ name() }}</span></button>
+        <button appButton type="button" (click)="picked.emit('suspend')">Suspend member<span class="visually-hidden"> {{ name() }}</span></button>
       }
     }
   </div>

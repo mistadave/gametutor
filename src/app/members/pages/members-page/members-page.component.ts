@@ -18,13 +18,18 @@ import { StatusMessageComponent } from '@shared/ui/status-message/status-message
 import { AccountRowComponent, RowAction } from '../../components/account-row/account-row.component';
 import { InviteFormComponent } from '../../components/invite-form/invite-form.component';
 import { LinkDialogComponent, ShownLink } from '../../components/link-dialog/link-dialog.component';
+import { ReinstateDialogComponent } from '../../components/reinstate-dialog/reinstate-dialog.component';
 import { RemoveInviteDialogComponent } from '../../components/remove-invite-dialog/remove-invite-dialog.component';
+import { SuspendDialogComponent } from '../../components/suspend-dialog/suspend-dialog.component';
 import { CreatedLink, MembersApi, MembersProblem, NOT_ANSWERED, problemOf } from '../../data/members.api';
 import { Account, joinedMembers, openInvites } from '../../model/account';
 import { portalLink } from '../../model/portal-link';
 
 /** The server knows of a change that the lists do not show yet. */
-const OUTDATED: MembersProblem[] = ['alreadyJoined', 'alreadyMember', 'noSuchAccount'];
+const OUTDATED: MembersProblem[] = ['alreadyJoined', 'alreadyMember', 'noSuchAccount', 'noSuchMember'];
+
+/** The actions of a row that ask first. */
+type Question = Exclude<RowAction, 'link'>;
 
 @Component({
   selector: 'app-members-page',
@@ -34,8 +39,10 @@ const OUTDATED: MembersProblem[] = ['alreadyJoined', 'alreadyMember', 'noSuchAcc
     ButtonComponent,
     InviteFormComponent,
     LinkDialogComponent,
+    ReinstateDialogComponent,
     RemoveInviteDialogComponent,
     StatusMessageComponent,
+    SuspendDialogComponent,
   ],
   templateUrl: './members-page.component.html',
   styleUrl: './members-page.component.scss',
@@ -72,8 +79,8 @@ export class MembersPageComponent {
   protected readonly working = signal<ReadonlySet<string>>(new Set());
   /** Why the last action of a row failed, by user id. */
   protected readonly problems = signal<Readonly<Record<string, string>>>({});
-  /** The account a question is open about. The dialogs are here, so reading the lists cannot close them. */
-  protected readonly removing = signal<Account | null>(null);
+  /** The question that is open. The dialogs are here, so reading the lists cannot close them. */
+  private readonly asked = signal<{ question: Question; account: Account } | null>(null);
   /** The result of the last change, for the screen reader. */
   protected readonly announcement = signal('');
   /** What a confirmed change does once its dialog has closed, which gives the focus back first. */
@@ -109,8 +116,14 @@ export class MembersPageComponent {
 
   protected act(account: Account, action: RowAction): void {
     this.announcement.set('');
-    if (action === 'remove') this.removing.set(account);
-    else void this.createLink(account);
+    if (action === 'link') void this.createLink(account);
+    else this.asked.set({ question: action, account });
+  }
+
+  /** The account the dialog of this question is open about. */
+  protected subject(question: Question): Account | null {
+    const asked = this.asked();
+    return asked?.question === question ? asked.account : null;
   }
 
   /** New invite link or recovery link, without a question. */
@@ -148,16 +161,23 @@ export class MembersPageComponent {
   }
 
   protected removed(invite: Account): void {
-    this.confirmed(this.removing() === invite, `Invite for ${invite.email} removed.`, () =>
-      this.invitesHeading()?.nativeElement.focus(),
-    );
+    this.confirmed(invite, `Invite for ${invite.email} removed.`, () => this.invitesHeading()?.nativeElement.focus());
+  }
+
+  protected suspended(member: Account): void {
+    // The button of the row changes, so the focus goes to the name.
+    this.confirmed(member, `${member.pseudonym} is suspended.`, () => this.focusRow(member));
+  }
+
+  protected reinstated(member: Account): void {
+    this.confirmed(member, `${member.pseudonym} is active again.`, () => this.focusRow(member));
   }
 
   /** The database has confirmed a change. Its dialog may still be open, or closed by now. */
-  private confirmed(dialogOpen: boolean, text: string, focus: () => void): void {
+  private confirmed(account: Account, text: string, focus: () => void): void {
     this.stale.set(true);
     const announce = () => this.announcement.set(text);
-    if (!dialogOpen) return announce();
+    if (this.asked()?.account !== account) return announce();
     // Behind the open dialog the page is inert, where nothing is announced or focused.
     this.afterClose = () => {
       announce();
@@ -166,8 +186,8 @@ export class MembersPageComponent {
   }
 
   protected questionClosed(): void {
-    const account = this.removing();
-    this.removing.set(null);
+    const account = this.asked()?.account;
+    this.asked.set(null);
     if (this.afterClose) this.afterClose();
     else if (account) this.keepFocus(account);
     this.afterClose = undefined;
@@ -183,9 +203,14 @@ export class MembersPageComponent {
    * For a closed dialog of a row. The browser gives the focus back to the button that opened it;
    * this is for when that button is gone.
    */
-  private keepFocus({ userId, joinedAt }: Account): void {
+  private keepFocus(account: Account): void {
     const active = this.document.activeElement;
     if (active && active !== this.document.body && !active.closest('dialog:not([open])')) return;
+    this.focusRow(account);
+  }
+
+  /** The name in the row of this person; the heading of its list if there is no row any more. */
+  private focusRow({ userId, joinedAt }: Account): void {
     const row = this.rows().find((entry) => entry.account().userId === userId);
     if (row) return row.focusName();
     const list = joinedAt ? this.membersHeading() : this.invitesHeading();

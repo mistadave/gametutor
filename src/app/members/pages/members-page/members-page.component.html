@@ -61,8 +61,20 @@
 <p class="visually-hidden" role="status">{{ announcement() }}</p>
 <app-link-dialog [link]="shown()" (closed)="linkClosed()" />
 <app-remove-invite-dialog
-  [account]="removing()"
+  [account]="subject('remove')"
   (removed)="removed($event)"
+  (refused)="refused($event)"
+  (closed)="questionClosed()"
+/>
+<app-suspend-dialog
+  [account]="subject('suspend')"
+  (suspended)="suspended($event)"
+  (refused)="refused($event)"
+  (closed)="questionClosed()"
+/>
+<app-reinstate-dialog
+  [account]="subject('reinstate')"
+  (reinstated)="reinstated($event)"
   (refused)="refused($event)"
   (closed)="questionClosed()"
 />
