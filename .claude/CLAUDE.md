@@ -15,6 +15,7 @@ A community-driven game tutorial portal. Games are shown as tiles; clicking a ga
 - **Security**: IGDB credentials stay server-side, called through a Supabase Edge Function — IGDB blocks browser requests and the secret must not be exposed
 - **Security**: Member and admin permissions are enforced in the database, not only in the UI — the frontend talks to Supabase directly
 - **Licensing**: Non-commercial use only while on free IGDB access — IGDB terms
+- **Versioning**: Every finished phase and every fix outside a phase updates the version by Semantic Versioning, in `package.json` and `package-lock.json` (`npm version <major|minor|patch> --no-git-tag-version`), and adds an entry to `CHANGELOG.md` in the same commit. MAJOR: a change that breaks an existing installation or needs manual steps on update; MINOR: new features; PATCH: fixes only. Check that the README still fits — requested by the user; applies to all phases
 
 <!-- GSD:project-end -->
 
