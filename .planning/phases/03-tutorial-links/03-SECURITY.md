@@ -14,7 +14,7 @@ created: "2026-12-28"
 
 Audited at commit `0436518`, ASVS level 1, `block_on: high`. The register comes from the `<threat_model>` blocks of plans 03-01 to 03-14 (69 rows, 56 IDs; T-03-SC stands in every plan). Line numbers refer to the audited commit. A code review ran in the same checkout at the same time; it committed only `03-REVIEW.md` (`394a021`), no source file. Tests were read, not run.
 
-**Result:** 56 threats, 52 closed, 4 open, none blocking. One mitigation is only half in the code (T-03-12, low). Three risks were accepted in the plans and wait for the user (see Accepted Risks Log).
+**Result:** 56 threats, 54 closed, 1 accepted, 1 open and non-blocking. T-03-12 still lacks a before-and-after count.
 
 Short names: *links.sql* = `supabase/migrations/20261228130000_links.sql`; *my_links.sql* = `…150000_my_links.sql`; *moderation.sql* = `…160000_link_moderation.sql`; *v2.sql* = `…180000_guidelines_v2.sql`; *pg* = `supabase/tests/database/links_access.test.sql`; *access.test.sql* = `…/members_access.test.sql`; *browser.test* = `tests/browser/tutorials.test.mjs`; *stack / restore / demo.test* = `tests/integration/{tutorials,restore,demo}.test.mjs`. Paths that start with `data/`, `model/`, `components/` or one of the next four, and spec names without a folder, are under `src/app/links/` (*row* = `components/link-row/`, *form* = `components/link-form-dialog/`, *section* = `components/tutorials-section/`, *page* = `pages/my-links-page/`). "Live" = read from the local database.
 
@@ -33,8 +33,8 @@ Short names: *links.sql* = `supabase/migrations/20261228130000_links.sql`; *my_l
 | T-03-07 | Information disclosure | Title of a removed link through adding it again | medium | mitigate | closed | links.sql:151; pg:225-228 |
 | T-03-08 | Elevation of privilege | Functions callable by default, or foreign search path | high | mitigate | closed | links.sql:157-165, my_links.sql:66-71, moderation.sql:42-44; access.test.sql:45-61. Live: every function has an empty `search_path` |
 | T-03-09 | Tampering | SQL injection through a parameter | medium | mitigate | closed | No dynamic SQL in links.sql, my_links.sql, moderation.sql, v2.sql; `data/links.api.ts` sends named parameters only |
-| T-03-10 | Denial of service | Masses of links through the API | low | accept | open (non-blocking) | Accepted in the plan, user confirmation pending (AR-03-01) |
-| T-03-11 | Tampering | Removed address comes back with a meaningless parameter | low | accept | open (non-blocking) | Accepted in the plan, user confirmation pending (AR-03-02). See U-03-1 |
+| T-03-10 | Denial of service | Masses of links through the API | low | mitigate | closed | `20261229160000_link_rate_limit.sql` permits 10 successful member submissions in a rolling hour and exempts admins. Database and HTTP tests cover the boundary. |
+| T-03-11 | Tampering | Removed address comes back with a meaningless parameter | low | accept | accepted | The user kept the current matching rules so parameters and fragments that identify different content can still be submitted. See AR-03-02 and U-03-1. |
 | T-03-12 | Tampering | Tests leave rows in the developer's database | low | mitigate | open (non-blocking) | First half present: `tests/integration/helpers.mjs:67-73` deletes links before accounts. Second half missing in the code: no script or test compares the number of links before and after; it is only a verify command in the plans (`03-01-PLAN.md:231`) |
 | T-03-13 | Tampering | Stored markup in title, description, tag, pseudonym | high | mitigate | closed | Interpolation only, no HTML binding or sanitizer bypass in `src/app`; row spec:226,303 |
 | T-03-14 | Spoofing | Address that looks like a known site | medium | mitigate | closed | `model/link.ts:45-52`, `row/link-row.component.html:17`; `model/link.spec.ts:26`; user names refused: links.sql:64, pg:116-117 |
@@ -64,7 +64,7 @@ Short names: *links.sql* = `supabase/migrations/20261228130000_links.sql`; *my_l
 | T-03-38 | Information disclosure | Removed links or reasons reach others | high | mitigate | closed | links.sql:93,102,112,151; my_links.sql:17; pg:653-684; browser.test:286,306 |
 | T-03-39 | Information disclosure | Removed rows stay after the admin signed out | medium | mitigate | closed | `section/tutorials-section.component.ts:99`; section spec:819 |
 | T-03-40 | Repudiation | Second removal overwrites reason and date | low | mitigate | closed | moderation.sql:18-19; pg:642 |
-| T-03-41 | Repudiation | Not stored who removed a link | low | accept | open (non-blocking) | Accepted in the plan, user confirmation pending (AR-03-03) |
+| T-03-41 | Repudiation | Not stored who removed a link | low | mitigate | closed | `20261229161000_link_moderation_audit.sql` records successful removals and restorations with the acting admin's identity and pseudonym. |
 | T-03-42 | Tampering | Markup in the reason shown to the author | medium | mitigate | closed | `row/link-row.component.html:34`; row spec:303 |
 | T-03-43 | Information disclosure | Counts reveal removed links or hidden games | medium | mitigate | closed | links.sql:98-105; pg:327,335,677 |
 | T-03-44 | Elevation of privilege | More functions open to visitors than meant | high | mitigate | closed | links.sql:163; access.test.sql:45-50. Live: `anon` can call `game_links` and `link_counts` only |
@@ -95,13 +95,13 @@ None of these is recorded as a decision of the user in `03-CONTEXT.md`.
 
 | Risk ID | Threat Ref | Rationale of the plan | Accepted By | Date |
 |---------|------------|-----------------------|-------------|------|
-| AR-03-01 | T-03-10 | Invite-only group; the admin suspends the member and removes the links | accepted in the plan, user confirmation pending | — |
-| AR-03-02 | T-03-11 | Follows from "all other parameters count"; the admin removes it again or suspends | accepted in the plan, user confirmation pending | — |
-| AR-03-03 | T-03-41 | One admin; storing it would add personal data without use | accepted in the plan, user confirmation pending | — |
+| AR-03-01 | T-03-10 | The user requested a rolling hourly limit with an admin exemption | superseded by mitigation | 2026-12-29 |
+| AR-03-02 | T-03-11 | Preserve parameters and fragments that may identify different content | accepted by the user | 2026-12-29 |
+| AR-03-03 | T-03-41 | The user requested a private moderation audit table | superseded by mitigation | 2026-12-29 |
 
 What the audit found about the rationales:
 
-- **AR-03-01:** suspending and removing exist. There is no removal in bulk and no rate limit, and one answer holds at most 1000 rows (`supabase/config.jsonc:20`).
+- **AR-03-01:** the hourly limit applies across games. Deleting a link does not free its slot early. One answer holds at most 1000 rows (`supabase/config.jsonc:20`).
 - **AR-03-02:** it limits decision D-12 ("a URL that the admin removed cannot be added to the same game again"), and the gap is wider than a parameter (U-03-1).
 - **AR-03-03:** nothing limits the number of admins, and the local database holds two now.
 

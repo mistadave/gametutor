@@ -46,18 +46,19 @@ select set_eq(
   $$select p.pronamespace::regnamespace || '.' || p.proname from pg_proc p
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
       and has_function_privilege('anon', p.oid, 'execute')$$,
-  array['public.game_links', 'public.link_counts'],
-  'anon can call exactly the two functions that read links'
+  array['public.game_link_rankings', 'public.game_links', 'public.link_counts'],
+  'anon can call exactly the public tutorial and ranking read functions'
 );
 select set_eq(
   $$select (p.pronamespace::regnamespace || '.' || p.proname) collate "default" from pg_proc p
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
       and has_function_privilege('authenticated', p.oid, 'execute')$$,
   array['public.add_link', 'public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
-    'public.admin_remove_link', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link', 'public.game_links',
+    'public.admin_remove_link', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link',
+    'public.game_link_rankings', 'public.game_links',
     'public.join_portal', 'public.link_counts', 'public.link_tags', 'public.my_account', 'public.my_links',
-    'public.update_link'],
-  'authenticated can call exactly sixteen functions'
+    'public.set_link_vote', 'public.update_link'],
+  'authenticated can call exactly the allowed public functions'
 );
 
 -- The members used below

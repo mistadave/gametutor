@@ -140,6 +140,51 @@ describe('TutorialsSectionComponent', () => {
     expect(element.textContent).not.toContain('Loading links…');
   });
 
+  it('keeps focus and confirms an upvote when its row moves', async () => {
+    session.set({ status: 'member', userId: 'voter' });
+    const save = spyOn(api, 'setLinkVote').and.callThrough();
+    await show([link('new', { createdAt: new Date(2026, 0, 2) }), link('old', { voted: false })]);
+    document.body.appendChild(element);
+    try {
+      const button = element.querySelector<HTMLButtonElement>('[data-vote="old"]')!;
+      button.focus();
+      button.click();
+      await loaded();
+
+      expect(save).toHaveBeenCalledOnceWith('old', true);
+      expect(titles()).toEqual(['Link old', 'Link new']);
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+      expect(document.activeElement).toBe(button);
+    } finally {
+      element.remove();
+    }
+  });
+
+  it('shows a failed vote without changing the confirmed state', async () => {
+    session.set({ status: 'member', userId: 'voter' });
+    spyOn(api, 'setLinkVote').and.rejectWith(new LinksError('unreachable'));
+    await show([link('a', { voted: false })]);
+    const button = element.querySelector<HTMLButtonElement>('[data-vote="a"]')!;
+    button.click();
+    await loaded();
+
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('try again');
+  });
+
+  it('refreshes vote eligibility for a newly signed-in reader', async () => {
+    await show([link('a')]);
+    expect(element.querySelector('[data-vote]')).toBeNull();
+
+    api.answerLinks([link('a', { voted: false })]);
+    session.set({ status: 'member', userId: 'voter' });
+    fixture.detectChanges();
+    await loaded();
+
+    expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
+    expect(element.querySelector('[data-vote]')).not.toBeNull();
+  });
+
   describe('adding a link', () => {
     afterEach(() => element.remove());
 

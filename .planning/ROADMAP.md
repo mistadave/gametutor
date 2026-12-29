@@ -18,8 +18,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design (completed 2026-12-27)
 - [x] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym (completed 2026-12-28)
-- [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
-- [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
+- [x] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them (completed 2026-12-29)
+- [x] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first (completed 2026-12-29)
 - [ ] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides
 - [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
 - [ ] **Phase 7: Public Release** - The portal opens at a public address; the user picks the time, any time after Phase 1
@@ -125,7 +125,7 @@ Plans:
   3. Visitor can filter a game's links by type and by language
   4. Member can see all their own links on "My links", edit everything except the URL, and delete them; they cannot change anyone else's links
   5. Admin can remove any link with a reason and restore it; a removed link disappears for visitors, and its author sees the reason on "My links"
-**Plans:** 14/14 plans executed
+**Plans:** 14/14 plans complete
 
 Plans:
 **Wave 1**
@@ -176,7 +176,15 @@ Plans:
   2. Visitor sees a game's links sorted by upvotes, with the newest first on ties
   3. Visitor can sort games by popular (total upvotes on their links) and by trending (recent upvotes and new links)
   4. After a member's account is deleted, their links are still listed as posted by "former member", and their upvotes no longer count
-**Plans**: TBD
+**Plans:** 3/3 plans complete
+**Wave 1**
+- [x] 04-01-PLAN.md · Cast and withdraw a vote from a game page
+
+**Wave 2**
+- [x] 04-02-PLAN.md · Sort the catalogue by Popular and Trending
+
+**Wave 3**
+- [x] 04-03-PLAN.md · Verify lifecycle, backup and browser behavior
 **UI hint**: yes
 
 ### Phase 5: Game Proposals
@@ -229,8 +237,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 |-------|----------------|--------|-----------|
 | 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
 | 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
-| 3. Tutorial Links | 14/14 | In Progress | - |
-| 4. Upvotes and Ranking | 0/TBD | Not started | - |
+| 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
+| 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
 | 5. Game Proposals | 0/TBD | Not started | - |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |
 | 7. Public Release | 0/1 | Not started | - |

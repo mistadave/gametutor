@@ -505,7 +505,7 @@ describe('LinkFormDialogComponent', () => {
   it('explains an address the database refuses', async () => {
     await refused((held) => held.fail('invalidAddress'));
 
-    expect(errors()).toEqual({ Address: INVALID });
+    expect(errors()).toEqual({ Address: "This address can't be used. Check it and try again." });
     expect(document.activeElement).toBe(address());
   });
 

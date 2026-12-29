@@ -15,6 +15,8 @@ export interface TutorialLink {
   pseudonym: string | null;
   createdAt: Date;
   upvotes: number;
+  /** Present only when the current reader can vote on this link. */
+  voted?: boolean;
   removedAt: Date | null;
   removalReason: string | null;
 }

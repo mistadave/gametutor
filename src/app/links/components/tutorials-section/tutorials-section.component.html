@@ -57,10 +57,20 @@
         @for (link of shown(); track link.id) {
           <li>
             <app-link-row [link]="link">
-              @if (isAdmin()) {
+              @if (canVote(link) || isAdmin()) {
                 <div class="actions">
-                  <button appButton type="button" [attr.data-remove]="link.id" (click)="ask(link)">Remove link<span class="visually-hidden">: {{ link.title }}</span></button>
+                  @if (canVote(link)) {
+                    <button appButton type="button" [variant]="link.voted ? 'primary' : 'secondary'"
+                      [attr.data-vote]="link.id" [attr.aria-pressed]="link.voted"
+                      [attr.aria-disabled]="voting().has(link.id) || null" (click)="vote(link)">Upvote<span class="visually-hidden">: {{ link.title }}</span></button>
+                  }
+                  @if (isAdmin()) {
+                    <button appButton type="button" [attr.data-remove]="link.id" (click)="ask(link)">Remove link<span class="visually-hidden">: {{ link.title }}</span></button>
+                  }
                 </div>
+              }
+              @if (voteFailed().has(link.id)) {
+                <app-notice kind="alert" role="alert"><p>The vote could not be saved. Please try again.</p></app-notice>
               }
             </app-link-row>
           </li>

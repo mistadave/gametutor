@@ -104,6 +104,7 @@ describe('LinksApi', () => {
     [401, { code: 'refused', message: 'any' }, 'notAllowed'],
     [403, { code: '42501', message: 'not_allowed' }, 'notAllowed'],
     [400, { code: '23514', message: 'check the links_url constraint' }, 'invalidAddress'],
+    [429, { code: 'PT429', message: 'link_rate_limit' }, 'rateLimited'],
     [400, { code: 'P0001', message: 'no_such_game' }, 'noSuchGame'],
     [400, { code: 'P0001', message: 'no_such_link' }, 'noSuchLink'],
     [400, { code: 'P0001', message: 'link_removed' }, 'linkRemoved'],

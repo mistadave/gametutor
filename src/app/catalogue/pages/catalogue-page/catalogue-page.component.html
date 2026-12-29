@@ -23,6 +23,8 @@
   </app-input-field>
 
   <div class="filters">
+    <app-select-field label="Sort by" placeholder="Alphabetical" [options]="sortOptions"
+      [value]="filter().sort ?? ''" (valueChange)="changeSort($event)" />
     <app-filter-group
       label="Genre"
       [options]="genres()"
@@ -36,6 +38,15 @@
       (toggled)="togglePlatform($event)"
     />
   </div>
+
+  @if (filter().sort && rankings.isLoading()) {
+    <app-status-message kind="loading" text="Loading rankings…" />
+  }
+  @if (filter().sort && rankings.error()) {
+    <app-status-message kind="error" heading="Rankings can't be loaded" text="You can still browse and filter games.">
+      <button appButton type="button" (click)="reloadRankings()">Reload rankings</button>
+    </app-status-message>
+  }
 
   <div class="result">
     <p aria-live="polite">{{ count() }}</p>

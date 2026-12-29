@@ -9,7 +9,13 @@ import { LinkLanguage, LinkType, OwnLink, TutorialLink } from '../model/link';
 type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 type LinkRow = Database['public']['Functions']['game_links']['Returns'][number];
 
-export type LinksProblem = 'notAllowed' | 'invalidAddress' | 'noSuchGame' | 'noSuchLink' | 'linkRemoved' | 'unreachable';
+export interface GameRanking {
+  popular: number;
+  trending: number;
+}
+
+export type LinksProblem =
+  | 'notAllowed' | 'invalidAddress' | 'noSuchGame' | 'noSuchLink' | 'linkRemoved' | 'rateLimited' | 'unreachable';
 
 /** A change the database refused, with its link: the answer can come when another one is shown. */
 export interface RefusedChange {
@@ -35,6 +41,7 @@ export function problemOf(error: unknown): LinksProblem {
 /** What the database says when it refuses. */
 function refusal(error: { code: string; message: string }, status: number): LinksProblem {
   if (status === 401 || error.code === '42501') return 'notAllowed';
+  if (error.code === 'PT429' && error.message === 'link_rate_limit') return 'rateLimited';
   if (error.code === '23514' && error.message.includes('links_url')) return 'invalidAddress';
   if (error.code === 'P0001') {
     if (error.message === 'no_such_game') return 'noSuchGame';
@@ -76,7 +83,8 @@ function toLink(row: LinkRow): TutorialLink {
     description: row.description ?? '',
     pseudonym: row.pseudonym,
     createdAt: new Date(row.created_at),
-    upvotes: 0,
+    upvotes: row.upvotes ?? 0,
+    ...(row.can_vote ? { voted: row.voted } : {}),
     removedAt: row.removed_at ? new Date(row.removed_at) : null,
     removalReason: row.removal_reason,
   };
@@ -108,6 +116,25 @@ export class LinksApi {
       abortSignal,
     );
     return new Map(rows!.map((row) => [row.slug, row.links]));
+  }
+
+  async gameRankings(abortSignal: AbortSignal): Promise<ReadonlyMap<string, GameRanking>> {
+    const rows = await this.call(
+      (client, signal) => retryAsVisitor(
+        () => client.rpc('game_link_rankings').abortSignal(signal).retry(false),
+        signal,
+      ),
+      abortSignal,
+    );
+    return new Map(rows!.map(({ slug, popular, trending }) => [slug, { popular, trending }]));
+  }
+
+  async setLinkVote(id: string, voted: boolean): Promise<{ upvotes: number; voted: boolean }> {
+    const rows = await this.call((client, signal) => client.rpc('set_link_vote', { p_id: id, p_voted: voted })
+      .abortSignal(signal).retry(false));
+    const answer = rows?.[0];
+    if (!answer) throw new LinksError('unreachable');
+    return answer;
   }
 
   /** The tags of the listed links, the most used first. For members only. */

@@ -1,5 +1,6 @@
 import { Location } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
@@ -7,6 +8,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   resource,
@@ -61,6 +63,7 @@ const toggle = <T extends string>(all: readonly { value: T }[], selected: readon
 })
 export class TutorialsSectionComponent {
   private readonly api = inject(LinksApi);
+  private readonly injector = inject(Injector);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -73,10 +76,16 @@ export class TutorialsSectionComponent {
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly rows = viewChildren(LinkRowComponent);
+  private readonly voteReader = signal<string | undefined>(undefined);
 
   protected readonly links = resource({
     params: () => this.slug(),
-    loader: ({ params, abortSignal }) => this.api.gameLinks(params, abortSignal),
+    loader: async ({ params, abortSignal }) => {
+      const reader = this.session.state().userId;
+      const links = await this.api.gameLinks(params, abortSignal);
+      if (!abortSignal.aborted) this.voteReader.set(reader);
+      return links;
+    },
   });
 
   protected readonly visible = computed(() =>
@@ -112,6 +121,8 @@ export class TutorialsSectionComponent {
   // By the id of the link, as several rows can wait at once.
   protected readonly restoring = signal<ReadonlySet<string>>(new Set());
   protected readonly restoreFailed = signal<ReadonlySet<string>>(new Set());
+  protected readonly voting = signal<ReadonlySet<string>>(new Set());
+  protected readonly voteFailed = signal<ReadonlySet<string>>(new Set());
   protected readonly notAnswered = NOT_ANSWERED;
   /** The list is older than the last change. */
   private readonly stale = signal(false);
@@ -133,10 +144,18 @@ export class TutorialsSectionComponent {
     // The first read may have gone out before the sign-in was checked, so it may lack the removed
     // links. The state is no parameter of the resource, or the list would flash with every check.
     let wasAdmin = this.isAdmin();
+    let wasEligible = this.canAdd();
+    let previousReader = this.session.state().userId;
     effect(() => {
       const isAdmin = this.isAdmin();
-      if (isAdmin && !wasAdmin) this.stale.set(true);
+      const eligible = this.canAdd();
+      const reader = this.session.state().userId;
+      if ((isAdmin && !wasAdmin) || (reader !== undefined && eligible && (!wasEligible || reader !== previousReader))) {
+        this.stale.set(true);
+      }
       wasAdmin = isAdmin;
+      wasEligible = eligible;
+      previousReader = reader;
     });
     // Waits for a running load: a reload during one would be dropped, and it may miss the new link.
     effect(() => {
@@ -242,6 +261,43 @@ export class TutorialsSectionComponent {
     const button = link.id === this.goneId() ? null : this.removeButton(link);
     if (button) button.focus();
     else this.focusHeading();
+  }
+
+  protected canVote(link: TutorialLink): boolean {
+    const reader = this.session.state().userId;
+    return reader !== undefined && this.canAdd() && reader === this.voteReader() && link.voted !== undefined;
+  }
+
+  protected async vote(link: TutorialLink): Promise<void> {
+    if (!this.canVote(link) || this.voting().has(link.id)) return;
+    const reader = this.session.state().userId;
+    this.mark(this.voting, link.id, true);
+    this.mark(this.voteFailed, link.id, false);
+    try {
+      const answer = await this.api.setLinkVote(link.id, !link.voted);
+      if (!this.links.hasValue() || !this.visible().some((entry) => entry.id === link.id)) return;
+      const button = this.element.querySelector<HTMLButtonElement>(`[data-vote="${link.id}"]`);
+      const focused = button !== null && document.activeElement === button;
+      const stillReader = this.session.state().userId === reader && this.voteReader() === reader;
+      if (this.links.isLoading()) this.stale.set(true);
+      this.links.update((links) => links!.map((entry) => entry.id === link.id
+        ? { ...entry, upvotes: answer.upvotes, voted: stillReader ? answer.voted : entry.voted }
+        : entry).sort((a, b) => b.upvotes - a.upvotes || b.createdAt.getTime() - a.createdAt.getTime()
+          || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+      if (focused) afterNextRender(() => {
+        if (document.activeElement === document.body) {
+          if (button.isConnected) button.focus({ preventScroll: true });
+          else this.focusHeading({ preventScroll: true });
+        }
+      }, { injector: this.injector });
+    } catch (error) {
+      const problem = problemOf(error);
+      if (problem === 'linkRemoved' || problem === 'noSuchLink') this.stale.set(true);
+      if (problem === 'notAllowed') void this.session.refresh();
+      this.mark(this.voteFailed, link.id, true);
+    } finally {
+      this.mark(this.voting, link.id, false);
+    }
   }
 
   private removeButton(link: TutorialLink): HTMLElement | null {

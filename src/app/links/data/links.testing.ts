@@ -52,6 +52,10 @@ export class FakeLinksApi {
     return this.links();
   }
 
+  setLinkVote(_id: string, voted: boolean): Promise<{ upvotes: number; voted: boolean }> {
+    return Promise.resolve({ upvotes: voted ? 1 : 0, voted });
+  }
+
   /** How often the own links were asked for. */
   ownReads = 0;
   private own: () => Promise<OwnLink[]> = () => Promise.resolve([]);

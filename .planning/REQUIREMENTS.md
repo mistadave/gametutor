@@ -17,7 +17,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ACC-04**: Member can sign in, stay signed in across browser sessions, and sign out
 - [x] **ACC-05**: Admin can create a password recovery link for a member, who can then set a new password
 - [x] **ACC-06**: Admin can see the member list and suspend or reinstate a member; a suspended member can read but not contribute
-- [ ] **ACC-07**: When a member's account is deleted, their links remain, shown as "former member", and their upvotes are removed
+- [x] **ACC-07**: When a member's account is deleted, their links remain, shown as "former member", and their upvotes are removed
 
 ### Catalogue
 
@@ -25,8 +25,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CAT-02**: Visitor can search games by name
 - [x] **CAT-03**: Visitor can see on each tile how many links the game has
 - [x] **CAT-04**: Visitor can filter games by platform and genre
-- [ ] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
-- [ ] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
+- [x] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
+- [x] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
 - [x] **CAT-07**: Visitor can open a game's page showing its name, platforms and genre
 - [ ] **CAT-08**: Admin can hide a game from the public without losing its links
 
@@ -45,9 +45,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Voting
 
-- [ ] **VOT-01**: Member can upvote a link once; their own links cannot be upvoted
-- [ ] **VOT-02**: Member can take back their upvote
-- [ ] **VOT-03**: Visitor sees a game's links sorted by upvotes, newest first on ties
+- [x] **VOT-01**: Member can upvote a link once; their own links cannot be upvoted
+- [x] **VOT-02**: Member can take back their upvote
+- [x] **VOT-03**: Visitor sees a game's links sorted by upvotes, newest first on ties
 
 ### Proposals
 
@@ -121,13 +121,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ACC-04 | Phase 2 | Complete |
 | ACC-05 | Phase 2 | Complete |
 | ACC-06 | Phase 2 | Complete |
-| ACC-07 | Phase 4 | Pending |
+| ACC-07 | Phase 4 | Complete |
 | CAT-01 | Phase 1 | Complete |
 | CAT-02 | Phase 1 | Complete |
 | CAT-03 | Phase 3 | Complete |
 | CAT-04 | Phase 1 | Complete |
-| CAT-05 | Phase 4 | Pending |
-| CAT-06 | Phase 4 | Pending |
+| CAT-05 | Phase 4 | Complete |
+| CAT-06 | Phase 4 | Complete |
 | CAT-07 | Phase 1 | Complete |
 | CAT-08 | Phase 6 | Pending |
 | LNK-01 | Phase 3 | Complete |
@@ -140,9 +140,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LNK-08 | Phase 3 | Complete |
 | LNK-09 | Phase 3 | Complete |
 | LNK-10 | Phase 3 | Complete |
-| VOT-01 | Phase 4 | Pending |
-| VOT-02 | Phase 4 | Pending |
-| VOT-03 | Phase 4 | Pending |
+| VOT-01 | Phase 4 | Complete |
+| VOT-02 | Phase 4 | Complete |
+| VOT-03 | Phase 4 | Complete |
 | PRP-01 | Phase 5 | Pending |
 | PRP-02 | Phase 5 | Pending |
 | PRP-03 | Phase 5 | Pending |

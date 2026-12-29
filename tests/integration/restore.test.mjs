@@ -72,7 +72,8 @@ const rows = () =>
       'profiles', (select json_agg(p order by p.id) from public.profiles p),
       'claims', (select json_agg(c order by c.key) from private.pseudonym_claims c),
       'games', (select json_agg(g order by g.id) from public.games g),
-      'links', (select json_agg(l order by l.id) from private.links l))`),
+      'links', (select json_agg(l order by l.id) from private.links l),
+      'votes', (select json_agg(v order by v.link_id, v.voter_id) from private.link_votes v))`),
   );
 
 const sessions = () => Number(sql('select (select count(*) from auth.sessions) + (select count(*) from auth.refresh_tokens)'));
@@ -106,7 +107,7 @@ before(() => {
   const file = join(workdir, 'supabase/config.jsonc');
   const config = readFileSync(file, 'utf8')
     .replace(/("project_id":\s*)"[^"]*"/, `$1"${PROJECT}"`)
-    .replace(/\b543(\d\d)\b/g, '553$1')
+    .replace(/\b543(\d\d)\b/g, '563$1')
     .replace(/("inspector_port":\s*)\d+/, '$18084');
   assert.match(config, new RegExp(`"project_id": "${PROJECT}"`));
   assert.doesNotMatch(config, /\b543\d\d\b/);
@@ -116,7 +117,7 @@ before(() => {
   supabase('start', '-x', UNUSED);
   env = stackEnv(workdir);
   assert.equal(env.databaseContainer, CONTAINER);
-  assert.equal(new URL(env.url).port, '55321');
+  assert.equal(new URL(env.url).port, '56321');
   owner = connect(env.secretKey);
 });
 
@@ -151,7 +152,8 @@ test('a portal with an admin, a member, a suspended member, tutorial links and o
   suspended = await newMember();
   sql(`update private.accounts set suspended_at = now(), suspension_reason = 'Test reason'
        where user_id = '${suspended.userId}'`);
-  await addLink(member, LISTED, ['Boss', 'build']);
+  const listed = await addLink(member, LISTED, ['Boss', 'build']);
+  ok(await admin.client.rpc('set_link_vote', { p_id: listed.link_id, p_voted: true }));
   const { link_id } = await addLink(member, REMOVED);
   ok(await admin.client.rpc('admin_remove_link', { p_id: link_id, p_reason: 'Test removal' }));
   openLink = await invite(newPerson().email);
@@ -159,6 +161,7 @@ test('a portal with an admin, a member, a suspended member, tutorial links and o
   // It is in the database now, so its absence from the file means something.
   assert.equal(sql(`select count(*) from auth.users where recovery_token = '${openRecovery}'`), '1');
   remembered = rows();
+  assert.equal(remembered.votes.length, 1);
   assert.deepEqual(
     remembered.links.map((l) => [l.url, l.tags, l.removal_reason, l.url_key.length]).sort(),
     [[LISTED, ['boss', 'build'], null, 32], [REMOVED, [], 'Test removal', 32]],
@@ -265,4 +268,19 @@ test('everybody signs in with the old password, goes on with the links, and the 
     const used = await connect(env.publishableKey).auth.verifyOtp({ token_hash: tokenHash, type });
     assert.equal(used.error?.code, 'otp_expired', type);
   }
+});
+
+test('a backup from before voting restores links without votes', () => {
+  const older = join(workdir, 'before-voting.sql');
+  const text = readFileSync(backup, 'utf8').replace(
+    /\n-- Data for Name: link_votes; [\s\S]*?(?=\n--\n-- |\nRESET ALL;)/,
+    '',
+  );
+  assert.doesNotMatch(text, /"private"\."link_votes"/);
+  writeFileSync(older, text);
+  const run = npm('restore', [older], 'restore\n');
+  assert.equal(run.status, 0, run.output);
+  const restored = rows();
+  assert.deepEqual(restored.links, remembered.links);
+  assert.equal(restored.votes, null);
 });

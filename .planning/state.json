@@ -16,17 +16,17 @@
     {
       "number": "3",
       "name": "Tutorial Links",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "4",
       "name": "Upvotes and Ranking",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "5",
       "name": "Game Proposals",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "6",
@@ -40,9 +40,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 3 of 7 · 43% · ready to verify"
+    "command": "$gsd-progress --next",
+    "label": "Advance to the next step (plan phase 5)",
+    "reason": "Phase 5 of 7 · 57% · planning"
   },
-  "updated_at": "2026-12-28T19:50:08.697Z"
+  "updated_at": "2026-12-29T22:23:11.911Z"
 }

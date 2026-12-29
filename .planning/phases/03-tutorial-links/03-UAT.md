@@ -1,21 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 03-tutorial-links
 source: [03-VERIFICATION.md]
 started: 2026-12-28T20:26:01Z
-updated: 2026-12-28T23:21:30Z
+updated: 2026-12-29T16:12:26Z
 ---
 
 ## Current Test
 
-number: 1
-name: Als Besucher Links ansehen und filtern
-expected: |
-  Vorbereitung: `npm run demo` in deinem eigenen Terminal ausführen (zeigt Passwörter an) und http://localhost:8080 öffnen, ohne dich anzumelden.
-  Auf den Kacheln von Elden Ring und Hollow Knight steht "2 links".
-  In Elden Ring "Video" und "German" wählen: Es steht "No links found".
-  Seite neu laden: Die Filter bleiben. "Clear filters": Beide Links sind wieder da.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -25,7 +18,7 @@ expected: |
   Auf den Kacheln von Elden Ring und Hollow Knight steht "2 links".
   In Elden Ring "Video" und "German" wählen: Es steht "No links found".
   Seite neu laden: Die Filter bleiben. "Clear filters": Beide Links sind wieder da.
-result: [pending]
+result: pass
 
 ### 2. Als Mitglied Links hinzufügen, ändern und löschen
 expected: |
@@ -34,34 +27,34 @@ expected: |
   Dieselbe Adresse nochmals hinzufügen: Es heisst, sie sei schon vorhanden, und "Show the link" führt zum Link.
   Unter "My links" lässt sich der Link ändern und nach einer Rückfrage löschen.
   "Cheap game keys" zeigt dort die Begründung der Entfernung und hat keine Knöpfe.
-result: [pending]
+result: pass
 
 ### 3. Als Admin einen Link entfernen und wiederherstellen
 expected: |
   Als demo-admin anmelden und auf der Seite eines Spiels einen Link mit Begründung entfernen.
   Der Link verschwindet aus der Liste, und die Zahl auf der Kachel sinkt.
   Unter "Removed links" wiederherstellen: Link und Zahl sind wieder da.
-result: [pending]
+result: pass
 
 ### 4. Als gesperrtes Mitglied nichts ändern können
 expected: |
   Als demo-suspended anmelden, "My links" und danach Hollow Knight öffnen.
   Eine Zeile erklärt, warum du nichts ändern kannst. Knöpfe zum Hinzufügen, Ändern oder Löschen fehlen.
   Die Links bleiben sichtbar.
-result: [pending]
+result: pass
 
 ### 5. Richtlinien und Datenschutzhinweis lesen
 expected: |
   Abschnitte 3 und 6 auf http://localhost:8080/guidelines und Abschnitte 3 bis 9 auf http://localhost:8080/privacy lesen.
   Die Texte stimmen und sagen das, was du deinen Freunden versprechen willst.
-result: [pending]
+result: pass
 
 ### 6. Schmales Fenster, 200 % Zoom und nur Tastatur
 expected: |
   Kacheln, eine Spielseite, "Add link" und "My links" bei 320px Breite und bei 200 % Zoom ansehen: Nichts ragt heraus, nichts scrollt seitwärts.
   Dann nur mit der Tastatur einen Link hinzufügen, ändern und löschen, und als demo-admin einen entfernen und wiederherstellen.
   Du siehst immer, wo der Fokus steht. Nach dem Entfernen steht er auf "Tutorials", nach dem Wiederherstellen auf dem Titel des Links, nach dem Löschen auf "My links".
-result: [pending]
+result: pass
 
 ### 7. Risiken, Verbote und Texte entscheiden
 expected: |
@@ -70,14 +63,18 @@ expected: |
   (2) Die Verbote in der Tabelle "Prohibitions" in 03-VERIFICATION.md bestätigen.
   (3) Fehlermeldung ändern in "This address can't be used. Check it and try again.", wenn erst die Datenbank eine Adresse ablehnt (empfohlen). Heute steht dort "Enter a web address that starts with http:// or https://.".
   (4) Neue Texte im Löschdialog behalten, während gelöscht wird: "Close" und "The deletion is on its way and can't be stopped."
-result: [pending]
+result: pass
+decisions: |
+  Zu (1) verlangt der Nutzer maximal 10 erfolgreiche Einreichungen pro Mitglied in 60 Minuten. Admins sind ausgenommen. Die bestehende Adressprüfung hat der Nutzer bestätigt. Für Aktionen von Admins verlangt er eine Audit-Tabelle.
+  (2) und (4) bestätigt. Für (3) hat der Nutzer den neuen Meldungstext bestätigt.
+  Die lokale Migration und der Datenbanktest bestätigen, dass die Audit-Tabelle Entfernungen und Wiederherstellungen dem ausführenden Admin zuordnet.
 
 ## Summary
 
 total: 7
-passed: 0
+passed: 7
 issues: 0
-pending: 7
+pending: 0
 skipped: 0
 blocked: 0
 

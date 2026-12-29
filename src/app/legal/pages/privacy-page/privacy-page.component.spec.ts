@@ -105,11 +105,12 @@ describe('PrivacyPageComponent', () => {
     );
   });
 
-  it('no longer presents links as coming, and announces no upvoting or reporting', async () => {
+  it('describes the stored votes and leaves reporting out', async () => {
     const text = (await render()).textContent?.replace(/\s+/g, ' ');
 
     expect(text).not.toMatch(/once members can|until then/i);
-    expect(text).not.toMatch(/upvot|report/i);
+    expect(text).toContain('each link you upvote and when you voted, linked to your account');
+    expect(text).not.toMatch(/report/i);
   });
 
   it('shows the contact in the first section as plain text', async () => {

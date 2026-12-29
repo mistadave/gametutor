@@ -130,6 +130,9 @@ select is_empty($$select url from private.links where title = 'zz refused'$$, 'a
 
 -- The same address
 
+-- These cases exercise address equivalence in a fresh submission window.
+update private.link_submissions set added_at = clock_timestamp() - interval '2 hours'
+where author_id = '00000000-0000-0000-0000-0000000000c2';
 set local role authenticated;
 select is(pg_temp.add('https://example.com/zz-c1-same', 'First'), 'added', 'the first address is added');
 select results_eq(
@@ -200,6 +203,10 @@ select is(
   array_fill('added'::text, array[5]),
   'another list, another case, music.youtube.com and a playlist path without a list are addresses of their own'
 );
+reset role;
+update private.link_submissions set added_at = clock_timestamp() - interval '2 hours'
+where author_id = '00000000-0000-0000-0000-0000000000c2';
+set local role authenticated;
 select is(
   array(select pg_temp.add(u) from unnest(array[
     'https://example.com/zz-c1-same/more',
@@ -241,6 +248,10 @@ select is(pg_temp.add('https://example.com/zz-c1-same'), 'added', 'after a delet
 
 -- Limits and tags
 
+reset role;
+update private.link_submissions set added_at = clock_timestamp() - interval '2 hours'
+where author_id = '00000000-0000-0000-0000-0000000000c2';
+set local role authenticated;
 select is(
   array[
     pg_temp.add('https://example.com/zz-c1-title-0', ''),

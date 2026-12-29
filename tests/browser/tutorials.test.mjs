@@ -305,3 +305,43 @@ test('the admin removes a link with a reason and restores it, and only its autho
   assert.ok((await page()).includes(title), 'a visitor does not see the restored link');
   assert.ok(!(await page()).includes(reason), 'a visitor reads the reason of the removal');
 });
+
+test('a member upvotes a tutorial and can open the ranked catalogue', async () => {
+  const author = await joinedMember();
+  const voter = await joinedMember();
+  const hex = randomBytes(6).toString('hex');
+  const titles = [`Older ${hex}`, `Newer ${hex}`];
+  for (const [index, title] of titles.entries()) {
+    const { error } = await author.client.rpc('add_link', {
+      p_slug: 'elden-ring', p_url: `https://example.com/${hex}/${index}`,
+      p_title: title, p_type: 'article', p_language: 'en',
+    });
+    assert.equal(error, null);
+  }
+
+  await browser.open('/sign-in');
+  await browser.type('Email', voter.email);
+  await browser.type('Password', voter.password);
+  await browser.js("document.querySelector('main button[type=submit]').click()");
+  await browser.waitForText('Search games');
+  await browser.open('/games/elden-ring');
+  const control = `[...document.querySelectorAll('button[data-vote]')].find(button =>
+    button.closest('li').querySelector('h3 a > span').textContent.trim() === ${JSON.stringify(titles[0])})`;
+  await waitFor(`!!${control}`, 'the upvote control');
+  await browser.js(`(() => { const button = ${control}; button.focus(); button.click(); })()`);
+  await waitFor(`${control}?.getAttribute('aria-pressed') === 'true'`, 'the confirmed upvote');
+  assert.ok(await browser.js(`document.activeElement === ${control}`), 'the upvote lost focus');
+  const page = await browser.js("document.querySelector('app-tutorials-section').innerText");
+  assert.ok(page.indexOf(titles[0]) < page.indexOf(titles[1]), 'the voted tutorial did not rise above the newer one');
+
+  await browser.open('/games?sort=popular');
+  await waitFor("document.querySelector('main select')?.value === 'popular' && !!document.querySelector('app-game-tile')",
+    'the selected catalogue sort');
+  await browser.js(`(() => {
+    const select = document.querySelector('main select');
+    select.value = 'trending';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor("new URLSearchParams(location.search).get('sort') === 'trending'", 'the trending address');
+  await browser.click('Sign out');
+});

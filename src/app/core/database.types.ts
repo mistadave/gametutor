@@ -91,9 +91,14 @@ export type Database = {
 "delete_link":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"game_link_rankings":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "popular": number,"slug": string,"trending": number
+            }[]
+                           },
 "game_links":
 { Args: { "p_slug": string }; Returns: {
-              "created_at": string,"description": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"url": string
+              "can_vote": boolean,"created_at": string,"description": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"upvotes": number,"url": string,"voted": boolean
             }[]
                            },
 "join_portal":
@@ -116,11 +121,16 @@ export type Database = {
                            },
 "my_links":
 { Args: Record<PropertyKey, never>; Returns: {
-              "created_at": string,"description": string,"game_name": string,"game_slug": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"url": string
+              "can_vote": boolean,"created_at": string,"description": string,"game_name": string,"game_slug": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"upvotes": number,"url": string,"voted": boolean
             }[]
                            },
 "set_admin":
 { Args: { "p_user": string }; Returns: boolean
+                           },
+"set_link_vote":
+{ Args: { "p_id": string,"p_voted": boolean }; Returns: {
+              "upvotes": number,"voted": boolean
+            }[]
                            },
 "update_link":
 { Args: { "p_description": string,"p_id": string,"p_language": Database["public"]['Enums']["link_language"],"p_tags": (string)[],"p_title": string,"p_type": Database["public"]['Enums']["link_type"] }; Returns: undefined

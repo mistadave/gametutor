@@ -11,15 +11,17 @@ import { CataloguePageComponent } from './catalogue-page.component';
 describe('CataloguePageComponent', () => {
   let api: FakeGamesApi;
   let linkCounts: jasmine.Spy<(abortSignal: AbortSignal) => Promise<ReadonlyMap<string, number>>>;
+  let rankings: jasmine.Spy;
 
   beforeEach(() => {
     api = new FakeGamesApi();
     linkCounts = jasmine.createSpy('linkCounts').and.resolveTo(new Map());
+    rankings = jasmine.createSpy('gameRankings').and.resolveTo(new Map());
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'games', component: CataloguePageComponent }]),
         { provide: GamesApi, useValue: api },
-        { provide: LinksApi, useValue: { linkCounts } },
+        { provide: LinksApi, useValue: { linkCounts, gameRankings: rankings } },
       ],
     });
   });
@@ -40,6 +42,32 @@ describe('CataloguePageComponent', () => {
     expect(names).toEqual(EXAMPLE_GAMES.map((game) => game.name));
     expect(page.querySelectorAll('li').length).toBeGreaterThanOrEqual(EXAMPLE_GAMES.length);
     expect(page.querySelector('h1')?.textContent).toBe('Games');
+  });
+
+  it('keeps a ranked sort in the URL and leaves tied games in alphabetical order', async () => {
+    const [first, second, third] = EXAMPLE_GAMES;
+    api.answer([first, second, third]);
+    rankings.and.resolveTo(new Map([
+      [first.slug, { popular: 5, trending: 0 }],
+      [second.slug, { popular: 1, trending: 3 }],
+      [third.slug, { popular: 5, trending: 4 }],
+    ]));
+    const harness = await RouterTestingHarness.create('/games?sort=popular');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const page = harness.routeNativeElement!;
+    const names = () => [...page.querySelectorAll('app-game-tile h2')].map((heading) => heading.textContent);
+
+    expect(names()).toEqual([first.name, third.name, second.name]);
+    const select = page.querySelector('select')!;
+    expect(select.value).toBe('popular');
+    select.value = 'trending';
+    select.dispatchEvent(new Event('change'));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/games?sort=trending');
+    expect(names()).toEqual([third.name, second.name, first.name]);
   });
 
   it('lays the tiles out in a grid with a gap wider than the hover shadow', async () => {

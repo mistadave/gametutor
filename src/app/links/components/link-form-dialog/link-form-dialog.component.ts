@@ -23,7 +23,7 @@ import { SelectFieldComponent } from '@shared/ui/select-field/select-field.compo
 import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
 import { AddResult, LinksApi, NOT_ANSWERED, problemOf, RefusedChange } from '../../data/links.api';
 import { YoutubeApi } from '../../data/youtube.api';
-import { addressProblem, NOT_A_WEB_ADDRESS } from '../../model/address';
+import { addressProblem } from '../../model/address';
 import { LINK_LANGUAGES, LINK_TYPES, LinkLanguage, LinkType, OwnLink } from '../../model/link';
 import { MAX_TAG_LENGTH, MAX_TAGS, parseTags, suggestTags, takeTag } from '../../model/tags';
 import { youtubeAddress } from '../../model/youtube';
@@ -137,7 +137,7 @@ export class LinkFormDialogComponent {
       case 'removed':
         return 'The admin removed this address from this game. Only the admin can restore it.';
       case 'invalid':
-        return NOT_A_WEB_ADDRESS;
+        return "This address can't be used. Check it and try again.";
       default:
         return '';
     }
@@ -292,7 +292,9 @@ export class LinkFormDialogComponent {
       const problem = problemOf(error);
       if (problem === 'invalidAddress') this.refuse(url, { outcome: 'invalid' });
       else if (problem === 'notAllowed') await this.checkRight(null);
-      else this.problem.set(NOT_ANSWERED);
+      else if (problem === 'rateLimited') {
+        this.problem.set('You can add up to 10 links per hour. Please try again later.');
+      } else this.problem.set(NOT_ANSWERED);
     }
     this.pending.set(false);
   }
