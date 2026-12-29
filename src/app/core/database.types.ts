@@ -70,6 +70,11 @@ export type Database = {
               "email": string,"joined_at": string,"link_sent_at": string,"pseudonym": string,"role": string,"suspended_at": string,"suspension_reason": string,"user_id": string
             }[]
                            },
+"admin_pending_game_proposals":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"extra_genres": (Database["public"]['Enums']["genre"])[],"game_id": string,"main_genre": Database["public"]['Enums']["genre"],"name": string,"platforms": (Database["public"]['Enums']["platform"])[],"qid": string
+            }[]
+                           },
 "admin_reinstate":
 { Args: { "p_user": string }; Returns: undefined
                            },
@@ -81,6 +86,9 @@ export type Database = {
                            },
 "admin_restore_link":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_review_game_proposal":
+{ Args: { "p_approve": boolean,"p_id": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["game_status"]
                            },
 "admin_suspend":
 { Args: { "p_reason": string,"p_user": string }; Returns: undefined
@@ -122,6 +130,11 @@ export type Database = {
 "my_account":
 { Args: Record<PropertyKey, never>; Returns: {
               "is_admin": boolean,"joined": boolean,"pseudonym": string,"suspension_reason": string
+            }[]
+                           },
+"my_game_proposals":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"game_id": string,"name": string,"rejection_reason": string,"reviewed_at": string,"slug": string,"status": Database["public"]['Enums']["game_status"]
             }[]
                            },
 "my_links":
