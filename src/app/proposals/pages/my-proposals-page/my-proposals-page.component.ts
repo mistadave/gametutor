@@ -1,6 +1,7 @@
 import {
-  ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild,
+  ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, resource, signal, viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
@@ -9,14 +10,14 @@ import { InputFieldComponent } from '@shared/ui/input-field/input-field.componen
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { genreLabels, platformInfos } from '../../../catalogue';
 import { ProposalError, ProposalsApi } from '../../data/proposals.api';
-import type { GameMatch, ProposalStatus } from '../../model/proposal';
+import { type GameMatch, PROPOSAL_STATUS_LABEL, type ProposalStatus } from '../../model/proposal';
 
 type SearchState = 'initial' | 'waiting' | 'results' | 'unavailable';
 
 @Component({
   selector: 'app-my-proposals-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, IconComponent, InputFieldComponent, StatusMessageComponent],
+  imports: [ButtonComponent, IconComponent, InputFieldComponent, RouterLink, StatusMessageComponent],
   templateUrl: './my-proposals-page.component.html',
   styleUrl: './my-proposals-page.component.scss',
 })
@@ -25,10 +26,17 @@ export class MyProposalsPageComponent {
   private readonly api = inject(ProposalsApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly field = viewChild(InputFieldComponent);
+  private readonly historyHeading = viewChild.required<ElementRef<HTMLElement>>('historyHeading');
+  private readonly historyVersion = signal(0);
   private searchRequest?: AbortController;
   private submission?: AbortController;
   protected readonly account = this.session.state;
   protected readonly canPropose = computed(() => ['member', 'admin'].includes(this.account().status));
+  protected readonly history = resource({
+    params: () => this.canPropose() || this.account().status === 'suspended' ? this.historyVersion() : undefined,
+    loader: ({ abortSignal }) => this.api.history(abortSignal),
+  });
+  protected readonly statusLabel = PROPOSAL_STATUS_LABEL;
   protected readonly query = signal('');
   protected readonly searchState = signal<SearchState>('initial');
   protected readonly matches = signal<GameMatch[]>([]);
@@ -43,10 +51,20 @@ export class MyProposalsPageComponent {
   };
 
   constructor() {
+    effect(() => {
+      const error = this.history.error();
+      if (error instanceof ProposalError && error.problem === 'notAllowed') void this.session.refresh();
+    });
     this.destroyRef.onDestroy(() => {
       this.searchRequest?.abort();
       this.submission?.abort();
     });
+  }
+
+  protected reloadHistory(): void {
+    if (this.account().status === 'detailsUnavailable') void this.session.refresh();
+    this.historyHeading().nativeElement.focus({ preventScroll: true });
+    this.history.reload();
   }
 
   protected async search(event: Event): Promise<void> {
@@ -84,6 +102,7 @@ export class MyProposalsPageComponent {
     try {
       const result = await this.api.submit(game.qid, request.signal);
       if (request.signal.aborted || !this.canPropose()) return;
+      if (result.submitted) this.historyVersion.update((version) => version + 1);
       if (button.ownerDocument.activeElement === button) this.field()?.focus({ preventScroll: true });
       this.matches.update((matches) => matches.map((match) =>
         match.qid === game.qid || match.qid === result.qid ? { ...match, status: result.status } : match));

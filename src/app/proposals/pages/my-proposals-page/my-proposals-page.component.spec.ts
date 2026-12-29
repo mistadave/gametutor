@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SessionService } from '@core/session.service';
@@ -13,17 +14,20 @@ describe('My proposals', () => {
   let fixture: ComponentFixture<MyProposalsPageComponent>;
   let page: HTMLElement;
   let search: jasmine.Spy;
+  let history: jasmine.Spy;
   let submit: jasmine.Spy;
   let account: ReturnType<typeof signal<{ status: string }>>;
 
   beforeEach(async () => {
     account = signal({ status: 'member' });
     search = jasmine.createSpy('search').and.resolveTo([match]);
+    history = jasmine.createSpy('history').and.resolveTo([]);
     submit = jasmine.createSpy('submit').and.resolveTo({ qid: 'Q123', status: 'proposed', submitted: true });
     await TestBed.configureTestingModule({
       providers: [
-        { provide: SessionService, useValue: { state: account } },
-        { provide: ProposalsApi, useValue: { search, submit } },
+        provideRouter([]),
+        { provide: SessionService, useValue: { state: account, refresh: async () => undefined } },
+        { provide: ProposalsApi, useValue: { search, submit, history } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(MyProposalsPageComponent);
@@ -41,6 +45,7 @@ describe('My proposals', () => {
   }
 
   async function render(): Promise<void> {
+    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -56,6 +61,7 @@ describe('My proposals', () => {
     propose.click();
     propose.click();
     await render();
+    expect(history.calls.count()).toBe(2);
     expect(submit).toHaveBeenCalledOnceWith('Q123', jasmine.any(AbortSignal));
     expect(page.textContent).toContain('Already proposed');
     expect(page.querySelector('[role="status"]')?.textContent).toContain('was proposed for review');
@@ -96,4 +102,19 @@ describe('My proposals', () => {
     fixture.detectChanges();
     expect(page.querySelector('form')).toBeNull();
   });
+  it('shows private history and the approved link for a suspended member', async () => {
+    history.and.resolveTo([
+      { id: '1', name: 'Approved fixture', slug: 'approved-fixture', status: 'approved', rejectionReason: null },
+      { id: '2', name: 'Rejected fixture', slug: 'rejected-fixture', status: 'rejected', rejectionReason: 'Outside the catalogue scope' },
+    ]);
+    account.set({ status: 'detailsUnavailable' });
+    await render();
+    account.set({ status: 'suspended' });
+    await render();
+    const list = page.querySelector('[aria-label="Proposal history"]')!;
+    expect(page.querySelector('form')).toBeNull();
+    expect(list.querySelector('a')?.getAttribute('href')).toBe('/games/approved-fixture');
+    expect(list.textContent).toContain('Outside the catalogue scope');
+  });
+
 });

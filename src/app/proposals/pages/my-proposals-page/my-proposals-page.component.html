@@ -53,3 +53,36 @@
     }
   </section>
 }
+
+<section aria-labelledby="history-heading">
+  <h2 id="history-heading" #historyHeading tabindex="-1">Proposal history</h2>
+  @if (history.isLoading()) {
+    <app-status-message kind="loading" text="Loading your proposals…" />
+  } @else if (history.error() || account().status === 'detailsUnavailable') {
+    <app-status-message kind="error" text="Your proposals could not be loaded.">
+      <button appButton type="button" (click)="reloadHistory()">Reload proposals</button>
+    </app-status-message>
+  } @else if (history.value(); as list) {
+    @if (!list.length) {
+      <app-status-message kind="empty" text="You have no proposals yet." />
+    } @else {
+      <ul aria-label="Proposal history">
+        @for (proposal of list; track proposal.id) {
+          <li>
+            <h3>
+              @if (proposal.status === 'approved') {
+                <a [routerLink]="['/games', proposal.slug]">{{ proposal.name }}</a>
+              } @else {
+                {{ proposal.name }}
+              }
+            </h3>
+            <strong>{{ statusLabel[proposal.status] }}</strong>
+            @if (proposal.rejectionReason; as reason) {
+              <p>{{ reason }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

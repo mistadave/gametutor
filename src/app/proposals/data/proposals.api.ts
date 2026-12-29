@@ -4,6 +4,17 @@ import { withDeadline } from '@core/deadline';
 import { SupabaseService } from '@core/supabase.service';
 import type { GameMatch, ProposalStatus } from '../model/proposal';
 
+type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
+type RpcError = { code: string };
+
+export interface OwnProposal {
+  id: string;
+  slug: string;
+  name: string;
+  status: ProposalStatus;
+  rejectionReason: string | null;
+}
+
 export interface Submission {
   qid: string;
   status: ProposalStatus;
@@ -27,6 +38,34 @@ export class ProposalsApi {
 
   submit(qid: string, cancel: AbortSignal): Promise<Submission> {
     return this.invoke<Submission>({ action: 'submit', qid }, cancel);
+  }
+
+  async history(cancel: AbortSignal): Promise<OwnProposal[]> {
+    const rows = await this.rpc((client, signal) =>
+      client.rpc('my_game_proposals').abortSignal(signal).retry(false), cancel);
+    return rows.map((row) => ({
+      id: row.game_id, slug: row.slug, name: row.name, status: row.status,
+      rejectionReason: row.rejection_reason ?? null,
+    }));
+  }
+
+  private async rpc<T>(
+    request: (client: Client, signal: AbortSignal) => PromiseLike<{
+      data: T | null; error: RpcError | null; status: number;
+    }>,
+    cancel: AbortSignal,
+  ): Promise<T> {
+    const signal = AbortSignal.any([cancel, AbortSignal.timeout(10_000)]);
+    try {
+      const { data, error, status } = await withDeadline(
+        this.supabase.getClient(signal).then((client) => request(client, signal)),
+      );
+      if (error?.code === '42501' || status === 401) throw new ProposalError('notAllowed');
+      if (error || data === null) throw new ProposalError('unavailable');
+      return data;
+    } catch (error) {
+      throw error instanceof ProposalError ? error : new ProposalError('unavailable');
+    }
   }
 
   private async invoke<T>(body: Record<string, string>, cancel: AbortSignal): Promise<T> {
