@@ -15,6 +15,8 @@ export interface OwnProposal {
   rejectionReason: string | null;
 }
 
+export type PendingProposal = Omit<GameMatch, 'status'> & { id: string };
+
 export interface Submission {
   qid: string;
   status: ProposalStatus;
@@ -22,7 +24,7 @@ export interface Submission {
 }
 
 export class ProposalError extends Error {
-  constructor(readonly problem: 'unavailable' | 'notAllowed' | 'unsupported') {
+  constructor(readonly problem: 'unavailable' | 'notAllowed' | 'unsupported' | 'stale' | 'invalidReason') {
     super(problem);
   }
 }
@@ -49,6 +51,21 @@ export class ProposalsApi {
     }));
   }
 
+  async pending(cancel: AbortSignal): Promise<PendingProposal[]> {
+    const rows = await this.rpc((client, signal) =>
+      client.rpc('admin_pending_game_proposals').abortSignal(signal).retry(false), cancel);
+    return rows.map((row) => ({
+      id: row.game_id, qid: row.qid, name: row.name,
+      mainGenre: row.main_genre, extraGenres: row.extra_genres, platforms: row.platforms,
+    }));
+  }
+
+  review(id: string, reason: string | null, cancel: AbortSignal): Promise<ProposalStatus> {
+    return this.rpc((client, signal) => client.rpc('admin_review_game_proposal', {
+      p_id: id, p_approve: reason === null, ...(reason === null ? {} : { p_reason: reason }),
+    }).abortSignal(signal).retry(false), cancel);
+  }
+
   private async rpc<T>(
     request: (client: Client, signal: AbortSignal) => PromiseLike<{
       data: T | null; error: RpcError | null; status: number;
@@ -61,6 +78,8 @@ export class ProposalsApi {
         this.supabase.getClient(signal).then((client) => request(client, signal)),
       );
       if (error?.code === '42501' || status === 401) throw new ProposalError('notAllowed');
+      if (error?.code === 'PT409') throw new ProposalError('stale');
+      if (error?.code === '23514') throw new ProposalError('invalidReason');
       if (error || data === null) throw new ProposalError('unavailable');
       return data;
     } catch (error) {

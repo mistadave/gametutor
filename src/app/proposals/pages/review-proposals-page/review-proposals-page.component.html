@@ -1,0 +1,55 @@
+<h1 #heading tabindex="-1">Game proposals</h1>
+
+<p role="status">{{ announcement() }}</p>
+@if (error() && !rejectTarget()) {
+  <app-status-message kind="error" [text]="error()" />
+}
+
+@if (pending.isLoading()) {
+  <app-status-message kind="loading" text="Loading game proposals…" />
+} @else if (pending.error()) {
+  <app-status-message kind="error" text="Game proposals could not be loaded.">
+    <button appButton type="button" (click)="reload()">Reload proposals</button>
+  </app-status-message>
+} @else if (pending.value(); as list) {
+  @if (!list.length) {
+    <app-status-message kind="empty" text="There are no pending proposals." />
+  } @else {
+    <ul aria-label="Pending game proposals">
+      @for (game of list; track game.id) {
+        <li>
+          <h2>{{ game.name }}</h2>
+          <p>{{ genres(game) }}</p>
+          @if (platforms(game); as labels) {
+            <p>{{ labels }}</p>
+          }
+          <div class="actions">
+            <a [href]="'https://www.wikidata.org/wiki/' + game.qid" [attr.aria-label]="'Wikidata entry for ' + game.name">Wikidata</a>
+            <button appButton variant="primary" type="button" [attr.aria-disabled]="busy()"
+              [attr.aria-label]="'Approve ' + game.name" (click)="decide(game, null)">Approve</button>
+            <button appButton variant="danger" type="button" [attr.aria-disabled]="busy()"
+              [attr.aria-label]="'Reject ' + game.name" (click)="askToReject(game)">Reject</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}
+
+<app-dialog heading="Reject proposal" [open]="rejectTarget() !== null" (closed)="dialogClosed()">
+  @if (rejectTarget(); as game) {
+    <form (submit)="reject($event)">
+      <p>{{ game.name }}</p>
+      <app-text-area label="Rejection reason" hint="The proposer can see this reason." [required]="true"
+        [maxlength]="200" [error]="reasonError()" [(value)]="reason" />
+      @if (error()) {
+        <app-status-message kind="error" [text]="error()" />
+      }
+      <div class="actions">
+        <button appButton type="button" [attr.aria-disabled]="busy()"
+          (click)="!busy() && closeRejection()">Cancel</button>
+        <button appButton variant="danger" type="submit" [attr.aria-disabled]="busy()">Reject proposal</button>
+      </div>
+    </form>
+  }
+</app-dialog>

@@ -52,6 +52,16 @@ export const routes: Routes = [
     }],
   },
   {
+    path: 'admin/game-proposals',
+    loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
+    data: { access: 'admin' },
+    children: [{
+      path: '',
+      title: 'Game proposals',
+      loadComponent: () => import('./proposals').then((m) => m.ReviewProposalsPageComponent),
+    }],
+  },
+  {
     path: 'guidelines',
     title: 'User guidelines',
     loadComponent: () => import('./legal').then((m) => m.GuidelinesPageComponent),

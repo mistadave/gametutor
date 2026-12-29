@@ -19,6 +19,8 @@
       @if (account.status === 'admin') {
         <a appButton routerLink="/admin/members" routerLinkActive [routerLinkActiveOptions]="pageMatch"
           ariaCurrentWhenActive="page">Members</a>
+        <a appButton routerLink="/admin/game-proposals" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">Game proposals</a>
       }
       <!-- Named one by one: without the account details nobody is known to have joined. -->
       @if (account.status === 'member' || account.status === 'suspended' || account.status === 'admin') {
