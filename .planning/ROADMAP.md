@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym (completed 2026-12-28)
 - [x] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them (completed 2026-12-29)
 - [x] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first (completed 2026-12-29)
-- [ ] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides
+- [x] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides (completed 2026-12-30)
 - [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
 - [ ] **Phase 7: Public Release** - The portal opens at a public address; the user picks the time, any time after Phase 1
 
@@ -197,7 +197,7 @@ Plans:
   2. Member sees in the search results when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
   3. Admin can approve a proposal, and only then does the game appear in the public catalogue, or reject it, which requires a reason
   4. Member can see the status of each of their proposals, including the reason for a rejection
-**Plans:** 6/6 plans executed
+**Plans:** 6/6 plans complete
 **Wave 1**
 - [x] 05-01-PLAN.md · Store a pending proposal and reserve its Wikidata ID
 
@@ -256,6 +256,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
 | 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
-| 5. Game Proposals | 6/6 | In Progress | - |
+| 5. Game Proposals | 6/6 | Complete    | 2026-12-30 |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |
 | 7. Public Release | 0/1 | Not started | - |

@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. It is built for friends and a small group: anyone can browse, but accounts are by invitation only.
+A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. They can propose missing games from Wikidata, and an admin reviews those proposals. It is built for friends and a small group: anyone can browse, but accounts are by invitation only.
 
 ## Core Value
 
@@ -23,6 +23,8 @@ For any game in the catalogue, a visitor quickly finds the tutorial links the gr
 - ✓ User guidelines and a privacy notice are published, and every member accepts the guidelines — Phase 2
 - ✓ The admin can suspend and reinstate members and create recovery links — Phase 2
 - ✓ Games and accounts can be backed up and restored on the local stack — Phase 2
+- ✓ Members propose missing games using Wikidata and can see their proposal status and rejection reasons — Phase 5
+- ✓ The admin approves a game into the public catalogue or rejects it with a reason — Phase 5
 
 ### Active
 
@@ -36,8 +38,6 @@ For any game in the catalogue, a visitor quickly finds the tutorial links the gr
 - [ ] Members can edit and delete their own links
 - [ ] Members can upvote links
 - [ ] Members can report broken or unsuitable links to the admin
-- [ ] Members can propose missing games by searching Wikidata, which supplies name, genre and platform
-- [ ] Admin approves or rejects proposed games
 - [ ] Admin can delete posts and links that violate the user guidelines
 - [ ] Admin is notified in a chat channel of new reports and proposals
 
@@ -97,7 +97,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Build for friends / a small group | Reliable for real use, without the abuse handling a public site needs | — Pending |
 | Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | ✓ Good (Phase 2) |
 | Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
-| Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
+| Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | ✓ Good (Phase 5) |
 | Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | ✓ Good (Phase 1) |
 | Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | ✓ Good (Phase 1) |
 | Accept pauses of the free Supabase project | No cost or extra job; the portal shows a clear message | — Pending |
@@ -127,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-28 after Phase 2*
+*Last updated: 2026-12-30 after Phase 5*

@@ -51,10 +51,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Proposals
 
-- [ ] **PRP-01**: Member can search Wikidata for a missing game and propose it, taking over name, genre and platforms
-- [ ] **PRP-02**: Member sees when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
-- [ ] **PRP-03**: Admin can approve a proposal, which makes the game public, or reject it with a required reason
-- [ ] **PRP-04**: Member can see the status of their own proposals, including the rejection reason
+- [x] **PRP-01**: Member can search Wikidata for a missing game and propose it, taking over name, genre and platforms
+- [x] **PRP-02**: Member sees when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
+- [x] **PRP-03**: Admin can approve a proposal, which makes the game public, or reject it with a required reason
+- [x] **PRP-04**: Member can see the status of their own proposals, including the rejection reason
 - [x] **PRP-05**: Visitor sees Wikidata credited as the data source, with a link to the game on Wikidata
 
 ### Moderation
@@ -143,10 +143,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VOT-01 | Phase 4 | Complete |
 | VOT-02 | Phase 4 | Complete |
 | VOT-03 | Phase 4 | Complete |
-| PRP-01 | Phase 5 | Pending |
-| PRP-02 | Phase 5 | Pending |
-| PRP-03 | Phase 5 | Pending |
-| PRP-04 | Phase 5 | Pending |
+| PRP-01 | Phase 5 | Complete |
+| PRP-02 | Phase 5 | Complete |
+| PRP-03 | Phase 5 | Complete |
+| PRP-04 | Phase 5 | Complete |
 | PRP-05 | Phase 1 | Complete |
 | MOD-01 | Phase 2 | Complete |
 | MOD-02 | Phase 6 | Pending |
