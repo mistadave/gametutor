@@ -19,11 +19,11 @@ describe('pseudonymProblem', () => {
     ['Zoe\u0308', null], // decomposed
     [' Pixel_Pete ', null],
   ];
-  for (const [input, expected] of cases) {
-    it(`answers ${JSON.stringify(input)} with ${expected ?? 'no problem'}`, () => {
-      expect(pseudonymProblem(input)).toBe(expected);
-    });
-  }
+  it('checks presence, length and letters', () => {
+    for (const [input, expected] of cases) {
+      expect(pseudonymProblem(input)).withContext(JSON.stringify(input)).toBe(expected);
+    }
+  });
 
   it('composes and trims', () => {
     expect(normalisePseudonym(' Zoe\u0308 ')).toBe('Zo\u00eb');
@@ -39,9 +39,9 @@ describe('passwordProblem', () => {
     ['37 ü', '\u00fc'.repeat(37), TOO_LONG],
     ['73 letters', 'a'.repeat(73), TOO_LONG],
   ];
-  for (const [name, password, expected] of cases) {
-    it(`answers ${name} with ${expected ?? 'no problem'}`, () => {
-      expect(passwordProblem(password)).toBe(expected);
-    });
-  }
+  it('checks presence, characters and bytes', () => {
+    for (const [name, password, expected] of cases) {
+      expect(passwordProblem(password)).withContext(name).toBe(expected);
+    }
+  });
 });

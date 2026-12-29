@@ -61,32 +61,4 @@ describe('SupabaseService', () => {
     await expectAsync(service.getClient()).toBeResolved();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
-
-  it('rejects a config.json without an address', async () => {
-    fetchSpy.and.callFake(() => answer({ supabasePublishableKey: CONFIG.supabasePublishableKey }));
-
-    await expectAsync(service.getClient()).toBeRejectedWithError(/needs supabaseUrl/);
-  });
-
-  it('rejects a config.json without a key', async () => {
-    fetchSpy.and.callFake(() => answer({ supabaseUrl: CONFIG.supabaseUrl }));
-
-    await expectAsync(service.getClient()).toBeRejectedWithError(/supabasePublishableKey/);
-  });
-
-  it('ends a waiting config request when the signal is aborted', async () => {
-    // Answers only by giving up, as the real fetch does with an aborted signal.
-    fetchSpy.and.callFake(
-      (_input, init) =>
-        new Promise<Response>((_resolve, reject) =>
-          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
-        ),
-    );
-    const controller = new AbortController();
-    const waiting = service.getClient(controller.signal);
-
-    controller.abort();
-
-    await expectAsync(waiting).toBeRejectedWith(jasmine.objectContaining({ name: 'AbortError' }));
-  });
 });

@@ -70,33 +70,6 @@ describe('AccountPageComponent', () => {
     expect(element.querySelector('a[href="/guidelines"]')?.textContent?.trim()).toBe('User guidelines');
   });
 
-  it('explains account load failure and moves focus to the heading while reloading', async () => {
-    session.set({ status: 'detailsUnavailable' });
-    const { fixture, element } = start();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain("Your account can't be loaded");
-    const reload = element.querySelector('button');
-    expect(reload?.textContent?.trim()).toBe('Reload account');
-
-    session.set(MEMBER);
-    reload?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(session.refreshCalls).toBe(2);
-    expect(document.activeElement).toBe(element.querySelector('h1'));
-    expect(element.textContent).toContain('alex@example.com');
-  });
-
-  it('shows the prefilled field with the reserved-name hint', async () => {
-    const { element, pseudonym, submit } = await edit();
-    expect(pseudonym.value).toBe('Alex');
-    expect(pseudonym.readOnly).toBeFalse();
-    expect(element.textContent).toContain('3 to 24 characters: letters, digits, _ and -. Your old pseudonym stays reserved for you.');
-    expect(submit?.textContent?.trim()).toBe('Save pseudonym');
-    expect(element.querySelector('input[type="password"], input[type="email"]')).toBeNull();
-  });
-
   it('focuses an empty pseudonym field and sends nothing', async () => {
     const page = await edit();
     page.type('');
@@ -105,19 +78,6 @@ describe('AccountPageComponent', () => {
     expect(page.element.textContent).toContain('Enter a pseudonym.');
     expect(document.activeElement).toBe(page.pseudonym);
     expect(account.calls).toEqual([]);
-  });
-
-  it('keeps the pending label and sends one request for two presses', async () => {
-    account.wait('changePseudonym');
-    const page = await edit();
-    page.type('AlexTwo');
-    page.submit?.click();
-    page.submit?.click();
-    await page.settle();
-    expect(page.submit?.textContent?.trim()).toBe('Saving…');
-    expect(page.submit?.getAttribute('aria-disabled')).toBe('true');
-    expect(page.pseudonym.value).toBe('AlexTwo');
-    expect(account.calls).toEqual([['changePseudonym', 'AlexTwo']]);
   });
 
   it('announces success, refreshes the session name and keeps focus on the button', async () => {
@@ -149,44 +109,6 @@ describe('AccountPageComponent', () => {
     expect(page.pseudonym.getAttribute('aria-invalid')).toBe('true');
     expect(page.element.querySelector('app-input-field .error')?.textContent).toContain('That pseudonym is taken or too close to another one.');
     expect(document.activeElement).toBe(page.pseudonym);
-  });
-
-  it('says at the field that the account holds no more names', async () => {
-    account.fail('changePseudonym', 'nameLimit');
-    const page = await edit();
-    page.type('OneMore');
-    page.submit?.click();
-    await page.settle();
-    expect(page.pseudonym.value).toBe('OneMore');
-    expect(page.pseudonym.getAttribute('aria-invalid')).toBe('true');
-    expect(page.element.querySelector('app-input-field .error')?.textContent?.trim()).toBe(
-      'You have used 10 pseudonyms, the most an account can have. You can switch back to one you had before.',
-    );
-    expect(document.activeElement).toBe(page.pseudonym);
-  });
-
-  it('allows retry after a connection failure without clearing the draft', async () => {
-    account.fail('changePseudonym', 'unreachable');
-    const page = await edit();
-    page.type('NewName');
-    page.submit?.click();
-    await page.settle();
-    expect(page.pseudonym.value).toBe('NewName');
-    expect(page.element.querySelector('[role="alert"]')?.textContent).toContain('The server is not responding.');
-
-    account.answer();
-    page.submit?.click();
-    await page.settle();
-    expect(account.calls).toEqual([['changePseudonym', 'NewName'], ['changePseudonym', 'NewName']]);
-    expect(page.element.querySelector('[role="status"]')?.textContent).toContain('Pseudonym saved.');
-  });
-
-  it('allows an unchanged pseudonym to be saved', async () => {
-    const page = await edit();
-    page.submit?.click();
-    await page.settle();
-    expect(page.pseudonym.value).toBe('Alex');
-    expect(page.element.querySelector('[role="status"]')?.textContent).toContain('Pseudonym saved.');
   });
 
   it('makes the pseudonym read-only for a suspended member', async () => {

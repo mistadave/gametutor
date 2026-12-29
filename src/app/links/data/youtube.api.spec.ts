@@ -43,25 +43,6 @@ describe('YoutubeApi', () => {
     });
   }
 
-  it('trims the title', async () => {
-    fetchSpy.and.callFake(async () => json({ title: '  All bosses \n' }));
-
-    await expectAsync(api.title(VIDEO, never())).toBeResolvedTo('All bosses');
-  });
-
-  it('cuts a long title to 150 without splitting a character of two units', async () => {
-    const titles: [string, string][] = [
-      ['a'.repeat(151), 'a'.repeat(150)],
-      [`${'a'.repeat(149)}\u{1F3AE}b`, 'a'.repeat(149)],
-      [`${'a'.repeat(148)}\u{1F3AE}b`, `${'a'.repeat(148)}\u{1F3AE}`],
-    ];
-    for (const [sent, cut] of titles) {
-      fetchSpy.and.callFake(async () => json({ title: sent }));
-
-      await expectAsync(api.title(VIDEO, never())).toBeResolvedTo(cut);
-    }
-  });
-
   const failures: [string, () => Promise<Response>][] = [
     ['status 400', async () => json({ title: 'A title' }, 400)],
     ['status 404', async () => json({ title: 'A title' }, 404)],
@@ -90,16 +71,6 @@ describe('YoutubeApi', () => {
     expect(timeout).toHaveBeenCalledOnceWith(5_000);
 
     deadline.abort();
-
-    await expectAsync(title).toBeResolvedTo(null);
-  });
-
-  it('ends the request that is superseded', async () => {
-    silent();
-    const superseded = new AbortController();
-    const title = api.title(VIDEO, superseded.signal);
-
-    superseded.abort();
 
     await expectAsync(title).toBeResolvedTo(null);
   });

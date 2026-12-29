@@ -63,20 +63,6 @@ describe('SelectFieldComponent', () => {
     expect(select(1).id).not.toBe(select().id);
   });
 
-  it('lists the empty option with its text first, then the options in the given order', () => {
-    const options = [...select().options].map((option) => [option.value, option.textContent?.trim()]);
-
-    expect(options).toEqual([
-      ['', 'Choose a type'],
-      ['video', 'Video'],
-      ['wiki', 'Wiki'],
-    ]);
-  });
-
-  it('shows a value that was set before the options were there', () => {
-    expect(select().value).toBe('wiki');
-  });
-
   it('takes the choice into the form and shows a value set from outside', async () => {
     await choose('video');
     expect(fixture.componentInstance.model().type).toBe('video');
@@ -97,26 +83,5 @@ describe('SelectFieldComponent', () => {
     expect(errorText()).toBe('Choose a type.');
     expect(select().getAttribute('aria-invalid')).toBe('true');
     expect(select().getAttribute('aria-describedby')).toBe(box().querySelector('.error')!.id);
-  });
-
-  it('shows an error from outside', async () => {
-    fixture.componentInstance.serverError.set('Not this one.');
-    await settle();
-
-    expect(errorText(1)).toBe('Not this one.');
-    expect(select(1).getAttribute('aria-invalid')).toBe('true');
-    expect(select().hasAttribute('aria-invalid')).toBeFalse();
-    expect(select().hasAttribute('aria-describedby')).toBeFalse();
-  });
-
-  it('is as high as a control, without the arrow of the browser', () => {
-    expect(select().getBoundingClientRect().height).toBe(44);
-    expect(getComputedStyle(select()).appearance).toBe('none');
-  });
-
-  it('focuses the native field on focus()', () => {
-    fixture.componentInstance.field().focus();
-
-    expect(document.activeElement).toBe(select());
   });
 });

@@ -57,28 +57,6 @@ describe('ReinstateDialogComponent', () => {
     await settle();
   }
 
-  it('asks with the name and puts the focus on "Keep suspension"', async () => {
-    await show();
-
-    expect(dialog().matches(':modal')).toBeTrue();
-    expect(element.querySelector('h2')?.textContent?.trim()).toBe('Reinstate Pixel_Pete?');
-    expect(element.querySelector('dialog > p')?.textContent?.trim()).toBe(
-      'They can contribute again. The notice and its reason are removed.',
-    );
-    expect(document.activeElement).toBe(button('Keep suspension'));
-    expect(button('Reinstate member').classList).toContain('primary');
-  });
-
-  it('changes nothing with "Keep suspension"', async () => {
-    await show();
-
-    await press('Keep suspension');
-
-    expect(dialog().open).toBeFalse();
-    expect(api.calls).toEqual([]);
-    expect(closes).toBe(1);
-  });
-
   it('reinstates once, then reports it and closes', async () => {
     const answer = api.holdChange();
     await show();

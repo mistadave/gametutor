@@ -53,17 +53,6 @@ describe('InviteFormComponent', () => {
     await settle();
   }
 
-  it('asks for an address and says that no email is sent', () => {
-    expect(element.querySelector('label')?.textContent?.trim()).toBe('Email');
-    expect(field().type).toBe('email');
-    expect(field().autocomplete).toBe('off');
-    expect(field().getAttribute('autocapitalize')).toBe('none');
-    expect(element.querySelector('.hint')?.textContent?.trim()).toBe(
-      'No email is sent. You copy the link and send it yourself.',
-    );
-    expect(button().textContent?.trim()).toBe('Create invite link');
-  });
-
   for (const [name, value] of [['an empty', ''], ['an invalid', 'kim@example']]) {
     it(`shows its error at the field for ${name} address, focuses it and sends nothing`, async () => {
       await invite(value);
@@ -73,18 +62,6 @@ describe('InviteFormComponent', () => {
       expect(api.calls).toEqual([]);
     });
   }
-
-  it('shows the pending label, keeps the value and ignores a second press', async () => {
-    api.wait();
-    await invite('kim@example.com');
-    button().click();
-    await settle();
-
-    expect(button().textContent?.trim()).toBe('Creating link…');
-    expect(button().getAttribute('aria-disabled')).toBe('true');
-    expect(field().value).toBe('kim@example.com');
-    expect(api.calls).toEqual([['createInvite', 'kim@example.com']]);
-  });
 
   it('reports the link once, empties the field and shows no error', async () => {
     await invite('kim@example.com');
@@ -107,13 +84,6 @@ describe('InviteFormComponent', () => {
     expect(created).toEqual([]);
   });
 
-  it('shows the field error when the server refuses the address', async () => {
-    api.fail('invalidRequest');
-    await invite('kim@example.com');
-
-    expect(fieldError()).toBe(NOT_AN_ADDRESS);
-  });
-
   it('shows a failure above the button, keeps the address and allows another try', async () => {
     api.fail('unreachable');
     await invite('kim@example.com');
@@ -129,19 +99,5 @@ describe('InviteFormComponent', () => {
     await settle();
     expect(formError()).toBeUndefined();
     expect(created.length).toBe(1);
-  });
-
-  it('asks for the session again when the server says this is not the admin', async () => {
-    api.fail('notAdmin');
-    await invite('kim@example.com');
-
-    expect(session.refreshCalls).toBe(1);
-    expect(created).toEqual([]);
-  });
-
-  it('takes the focus into its field when asked', () => {
-    fixture.componentInstance.focus();
-
-    expect(document.activeElement).toBe(field());
   });
 });

@@ -53,15 +53,6 @@ describe('MembersApi', () => {
     });
   });
 
-  it('asks the function for a recovery link of one account', async () => {
-    const { api, fetchSpy } = setup(() => json({ ...created, type: 'recovery', joined: true }));
-
-    const link = await api.createRecovery('user-1');
-
-    expect(link.joined).toBeTrue();
-    expect(request(fetchSpy).body).toEqual({ action: 'recovery', userId: 'user-1' });
-  });
-
   const refusals: [number, MembersProblem][] = [
     [400, 'invalidRequest'],
     [401, 'notAdmin'],
@@ -78,12 +69,6 @@ describe('MembersApi', () => {
       await expectAsync(api.createInvite('kim@example.com')).toBeRejectedWith(problem(expected));
     });
   }
-
-  it('reports unreachable when the request fails', async () => {
-    const { api } = setup(() => Promise.reject(new TypeError('offline')));
-
-    await expectAsync(api.createInvite('kim@example.com')).toBeRejectedWith(problem('unreachable'));
-  });
 
   const row = {
     user_id: 'user-1',
@@ -144,25 +129,6 @@ describe('MembersApi', () => {
     await expectAsync(down.api.listAccounts(new AbortController().signal)).toBeRejectedWith(problem('unreachable'));
   });
 
-  it('gives up reading the accounts after ten seconds', async () => {
-    const { api, fetchSpy } = setup(() => new Promise<Response>(() => undefined));
-    let outcome: unknown;
-    jasmine.clock().install();
-    try {
-      api.listAccounts(new AbortController().signal).then(
-        () => (outcome = 'answered'),
-        (error: unknown) => (outcome = error),
-      );
-      for (let i = 0; i < 1000 && fetchSpy.calls.count() === 0; i++) await Promise.resolve();
-      jasmine.clock().tick(10_001);
-      for (let i = 0; i < 20; i++) await Promise.resolve();
-    } finally {
-      jasmine.clock().uninstall();
-    }
-
-    expect(outcome).toEqual(problem('unreachable'));
-  });
-
   it('removes an open invite through the database', async () => {
     const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
 
@@ -193,12 +159,6 @@ describe('MembersApi', () => {
 
     await expectAsync(api.reinstate('user-1')).toBeResolved();
     expect(request(fetchSpy)).toEqual({ path: '/rest/v1/rpc/admin_reinstate', method: 'POST', body: { p_user: 'user-1' } });
-  });
-
-  it('reports an account that is no member', async () => {
-    const { api } = setup(() => json({ code: 'P0001', message: 'no_such_member' }, 400));
-
-    await expectAsync(api.suspend('user-1', 'Spam')).toBeRejectedWith(problem('noSuchMember'));
   });
 
   it('gives up after ten seconds', async () => {

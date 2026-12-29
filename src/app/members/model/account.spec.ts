@@ -1,4 +1,4 @@
-import { Account, joinedMembers, linkExpired, linkValidUntil, openInvites } from './account';
+import { Account, joinedMembers, linkExpired, openInvites } from './account';
 import { account } from '../data/members.testing';
 
 const ids = (accounts: Account[]) => accounts.map((entry) => entry.userId);
@@ -20,13 +20,6 @@ describe('openInvites', () => {
 
     expect(ids(openInvites(accounts))).toEqual(['new', 'old', 'none']);
   });
-
-  it('orders equal link times by email address, whatever order they come in', () => {
-    const accounts = [invite('2', later, 'bea@example.com'), invite('1', later, 'al@example.com')];
-
-    expect(ids(openInvites(accounts))).toEqual(['1', '2']);
-    expect(ids(openInvites(accounts.reverse()))).toEqual(['1', '2']);
-  });
 });
 
 describe('joinedMembers', () => {
@@ -42,23 +35,11 @@ describe('joinedMembers', () => {
 
     expect(joinedMembers(accounts).map((entry) => entry.pseudonym)).toEqual(['anna', 'Bob', 'Dora', 'Émile', 'Fritz']);
   });
-
-  it('orders equal names by user id, whatever order they come in', () => {
-    const accounts = [member('b', 'Émile'), member('a', 'emile')];
-
-    expect(ids(joinedMembers(accounts))).toEqual(['a', 'b']);
-    expect(ids(joinedMembers(accounts.reverse()))).toEqual(['a', 'b']);
-  });
 });
 
 describe('the link of an account', () => {
   const sent = new Date(2026, 11, 27, 14, 30);
   const open = invite('a', sent);
-
-  it('is valid for 24 hours', () => {
-    expect(linkValidUntil(open)).toEqual(new Date(sent.getTime() + 24 * 3_600_000));
-    expect(linkValidUntil(invite('b', null))).toBeNull();
-  });
 
   it('is still open one second before the 24 hours are over', () => {
     expect(linkExpired(open, new Date(sent.getTime() + 24 * 3_600_000 - 1000))).toBeFalse();

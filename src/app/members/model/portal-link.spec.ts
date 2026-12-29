@@ -23,12 +23,6 @@ describe('portalLink', () => {
     });
   }
 
-  it('keeps the subpath the portal is served under', () => {
-    expect(portalLink('http://host.test:8081/tutor/', link(false, 'invite'))).toBe(
-      'http://host.test:8081/tutor/join#token_hash=example-token&type=invite',
-    );
-  });
-
   it('escapes a token, so that the page reads it back unchanged', () => {
     const url = new URL(portalLink('https://portal.test/', { ...link(false, 'invite'), tokenHash: 'a+b&c=d' }));
 

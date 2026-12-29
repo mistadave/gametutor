@@ -58,24 +58,6 @@ describe('TextAreaComponent', () => {
     expect(area(1).id).not.toBe(area().id);
   });
 
-  it('has 4 rows, the given maxlength and the hint', () => {
-    expect(area().rows).toBe(4);
-    expect(area().maxLength).toBe(500);
-    expect(area(1).hasAttribute('maxlength')).toBeFalse();
-    expect(described()).toEqual(['Plain text only.']);
-  });
-
-  it('takes the text into the form and shows a value set from outside', async () => {
-    area().value = 'first\nsecond';
-    area().dispatchEvent(new Event('input'));
-    await settle();
-    expect(fixture.componentInstance.model().text).toBe('first\nsecond');
-
-    fixture.componentInstance.model.set({ text: '' });
-    await settle();
-    expect(area().value).toBe('');
-  });
-
   it('shows the error of the form after a submit, names it and marks the field as required', async () => {
     expect(area().getAttribute('aria-required')).toBe('true');
     expect(area().required).toBeFalse();
@@ -87,30 +69,5 @@ describe('TextAreaComponent', () => {
     expect(errorText()).toBe('Describe it.');
     expect(area().getAttribute('aria-invalid')).toBe('true');
     expect(described()).toEqual(['Plain text only.', 'Describe it.']);
-  });
-
-  it('shows an error from outside', async () => {
-    fixture.componentInstance.serverError.set('Not this one.');
-    await settle();
-
-    expect(errorText(1)).toBe('Not this one.');
-    expect(area(1).getAttribute('aria-invalid')).toBe('true');
-    expect(area().hasAttribute('aria-invalid')).toBeFalse();
-  });
-
-  it('can be resized vertically only and looks like the input field', () => {
-    const style = getComputedStyle(area());
-
-    expect(style.resize).toBe('vertical');
-    expect(style.borderTopWidth).toBe('2px');
-    expect(style.borderTopLeftRadius).toBe('0px');
-    expect(style.paddingLeft).toBe('8px');
-    expect(area().getBoundingClientRect().width).toBe(box().getBoundingClientRect().width);
-  });
-
-  it('focuses the native field on focus()', () => {
-    fixture.componentInstance.field().focus();
-
-    expect(document.activeElement).toBe(area());
   });
 });

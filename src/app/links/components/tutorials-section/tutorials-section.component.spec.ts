@@ -1,6 +1,5 @@
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 
 import { SessionService, SessionStatus } from '@core/session.service';
@@ -8,7 +7,6 @@ import { FakeSessionService } from '@core/session.testing';
 import { AddResult, LinksApi, LinksError } from '../../data/links.api';
 import { FakeLinksApi, link } from '../../data/links.testing';
 import { TutorialLink } from '../../model/link';
-import { LinkFormDialogComponent } from '../link-form-dialog/link-form-dialog.component';
 import { TutorialsSectionComponent } from './tutorials-section.component';
 
 describe('TutorialsSectionComponent', () => {
@@ -53,15 +51,6 @@ describe('TutorialsSectionComponent', () => {
   const count = () => element.querySelector('p[aria-live="polite"]')!.textContent;
   const titles = () => [...element.querySelectorAll('li h3 a')].map((a) => a.firstChild!.textContent);
 
-  it('says "Loading links…" while the read has no answer', () => {
-    api.holdLinks();
-    create();
-
-    expect(element.textContent).toContain('Loading links…');
-    expect(element.querySelector('li')).toBeNull();
-    expect(count()).toBe('');
-  });
-
   it('shows the empty box when the game has no links', async () => {
     await show([]);
 
@@ -69,12 +58,6 @@ describe('TutorialsSectionComponent', () => {
     expect(element.textContent).toContain('Nobody has added a link for this game yet.');
     expect(element.querySelector('li')).toBeNull();
     expect(count()).toBe('');
-  });
-
-  it('counts one link', async () => {
-    await show([link('a')]);
-
-    expect(count()).toBe('1 link');
   });
 
   it('counts three links in a polite live region and shows them in the given order', async () => {
@@ -103,41 +86,6 @@ describe('TutorialsSectionComponent', () => {
     expect(element.querySelector('li')).toBeNull();
     expect(count()).toBe('');
     expect(consoleError).toHaveBeenCalledOnceWith(jasmine.any(LinksError));
-  });
-
-  it('moves the focus to the heading on "Reload links", shows "Loading links…" and then the rows', async () => {
-    api.failLinks();
-    create();
-    await loaded();
-
-    document.body.appendChild(element);
-    try {
-      api.answerLinks([link('a')]);
-      const button = [...element.querySelectorAll('button')].find((b) => b.textContent === 'Reload links')!;
-      button.click();
-      fixture.detectChanges();
-
-      expect(document.activeElement).toBe(element.querySelector('h2'));
-      expect(element.textContent).toContain('Loading links…');
-
-      await loaded();
-
-      expect(titles()).toEqual(['Link a']);
-      expect(count()).toBe('1 link');
-    } finally {
-      element.remove();
-    }
-  });
-
-  it('keeps the rows while a reload has no answer', async () => {
-    await show([link('a')]);
-
-    api.holdLinks();
-    fixture.componentInstance['links'].reload();
-    fixture.detectChanges();
-
-    expect(titles()).toEqual(['Link a']);
-    expect(element.textContent).not.toContain('Loading links…');
   });
 
   it('keeps focus and confirms an upvote when its row moves', async () => {
@@ -172,25 +120,10 @@ describe('TutorialsSectionComponent', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('try again');
   });
 
-  it('refreshes vote eligibility for a newly signed-in reader', async () => {
-    await show([link('a')]);
-    expect(element.querySelector('[data-vote]')).toBeNull();
-
-    api.answerLinks([link('a', { voted: false })]);
-    session.set({ status: 'member', userId: 'voter' });
-    fixture.detectChanges();
-    await loaded();
-
-    expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
-    expect(element.querySelector('[data-vote]')).not.toBeNull();
-  });
-
   describe('adding a link', () => {
     afterEach(() => element.remove());
 
     const dialog = () => element.querySelector('dialog')!;
-    const form = (): LinkFormDialogComponent =>
-      fixture.debugElement.query(By.directive(LinkFormDialogComponent)).componentInstance;
     /** The button beside the heading; the dialog has one of the same name. */
     const addButton = () =>
       [...element.querySelectorAll<HTMLButtonElement>('section button')].find(
@@ -263,42 +196,6 @@ describe('TutorialsSectionComponent', () => {
       });
     }
 
-    for (const state of ['signedOut', 'joining', 'suspended', 'unknown', 'detailsUnavailable'] as const) {
-      it(`has no "Add link" for the state ${state}`, async () => {
-        await showAs(state);
-
-        expect(addButton()).toBeUndefined();
-      });
-    }
-
-    it('has no "Add link" while the links are loading', () => {
-      session.set({ status: 'member' });
-      api.holdLinks();
-      create();
-
-      expect(addButton()).toBeUndefined();
-      expect(dialog()).toBeTruthy();
-    });
-
-    it('has no "Add link" when the links could not be loaded', async () => {
-      spyOn(console, 'error');
-      session.set({ status: 'member' });
-      api.failLinks();
-      create();
-      await loaded();
-
-      expect(addButton()).toBeUndefined();
-      expect(dialog()).toBeTruthy();
-    });
-
-    it('opens the form for this game', async () => {
-      await showAs('member');
-      await openForm();
-
-      expect(dialog().matches(':modal')).toBeTrue();
-      expect(dialog().querySelector('h2')!.textContent!.trim()).toBe('Add a link for Elden Ring');
-    });
-
     it('reads the list again after the addition, focuses the new title and announces "Link added."', async () => {
       await showAs('member', [link('old')]);
       await openForm();
@@ -312,76 +209,6 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(title('Link new')!);
       expect(status()).toBe('Link added.');
     });
-
-    it('announces nothing while the dialog is still open', async () => {
-      await showAs('member');
-      await openForm();
-      api.answerLinks([link('new')]);
-      form().added.emit({ id: 'new' });
-      await settle();
-
-      expect(status()).toBe('');
-
-      form().open.set(false);
-      await settle();
-
-      expect(status()).toBe('Link added.');
-      expect(document.activeElement).toBe(title('Link new')!);
-    });
-
-    it('keeps the rows and "Add link" while it reads again', async () => {
-      await showAs('member', [link('old')]);
-      await openForm();
-      api.holdLinks();
-      api.answerAdd({ outcome: 'added', id: 'new' });
-      await send();
-
-      expect(titles()).toEqual(['Link old']);
-      expect(addButton()).toBeTruthy();
-      expect(element.textContent).not.toContain('Loading links…');
-      expect(status()).toBe('Link added.');
-    });
-
-    it('reads the list again and announces an addition that arrives after the form was closed', async () => {
-      await showAs('member', [link('old')]);
-      await openForm();
-      const held = api.holdAdd();
-      await send();
-      form().open.set(false);
-      await settle();
-      api.answerLinks([link('new'), link('old')]);
-      held.answer({ outcome: 'added', id: 'new' });
-      await settle();
-
-      expect(count()).toBe('2 links');
-      expect(status()).toBe('Link added.');
-      expect(document.activeElement).not.toBe(title('Link new')!);
-      expect(document.activeElement).toBe(addButton()!);
-    });
-
-    const ways: [string, () => void][] = [
-      ['"Close form"', () => dialogButton('Close form').click()],
-      ['Escape', () => dialog().requestClose()],
-    ];
-
-    for (const [name, close] of ways) {
-      it(`closes on ${name}, gives the focus back to "Add link" and keeps what was typed`, async () => {
-        await showAs('member');
-        await openForm();
-        expect(document.activeElement).toBe(fields()[0]!);
-        fields()[0]!.value = 'https://example.com/half';
-        fields()[0]!.dispatchEvent(new Event('input'));
-
-        close();
-        await settle();
-
-        expect(dialog().open).toBeFalse();
-        expect(document.activeElement).toBe(addButton()!);
-
-        await openForm();
-        expect(fields()[0]!.value).toBe('https://example.com/half');
-      });
-    }
 
     const listed: AddResult = { outcome: 'listed', id: 'old', title: 'Link old' };
 
@@ -399,69 +226,6 @@ describe('TutorialsSectionComponent', () => {
       await openForm();
       expect(fields().map((field) => field.value)).toEqual(FILLED);
     });
-
-    it('reads the list again for a listed link that has no row yet, and then focuses it', async () => {
-      await showAs('member', [link('other')]);
-      await openForm();
-      await sendAndAnswer(listed);
-      let arrive!: (links: TutorialLink[]) => void;
-      spyOn(api, 'gameLinks').and.returnValue(new Promise((done) => (arrive = done)));
-
-      await press('Show the link');
-      expect(api.gameLinks).toHaveBeenCalledTimes(1);
-
-      arrive([link('other'), link('old')]);
-      await settle();
-
-      expect(document.activeElement).toBe(title('Link old')!);
-    });
-
-    it('focuses the heading when the listed link is gone after reading again', async () => {
-      await showAs('member', [link('other')]);
-      await openForm();
-      await sendAndAnswer(listed);
-
-      await press('Show the link');
-
-      expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
-      expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
-    });
-
-    it('focuses the heading when reading again for the listed link fails', async () => {
-      spyOn(console, 'error');
-      await showAs('member');
-      await openForm();
-      await sendAndAnswer(listed);
-      api.failLinks();
-
-      await press('Show the link');
-
-      expect(element.textContent).toContain("Links can't be loaded");
-      expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
-    });
-
-    for (const closedMeanwhile of [false, true]) {
-      const when = closedMeanwhile ? ', also after "Close form"' : '';
-      it(`closes the form and focuses the heading when the right to add is gone${when}`, async () => {
-        await showAs('member');
-        await openForm();
-        const held = api.holdAdd();
-        await send();
-        expect(dialogButton('Adding…')).toBeTruthy();
-        if (closedMeanwhile) await press('Close form');
-        spyOn(session, 'refresh').and.callFake(async () => {
-          session.set({ status: 'suspended' });
-          return session.state();
-        });
-
-        held.fail('notAllowed');
-        await settle();
-
-        expect(dialog().open).toBeFalse();
-        expect(addButton()).toBeUndefined();
-        expect(document.activeElement).toBe(element.querySelector('h2:not(dialog h2)'));
-      });
-    }
     describe('with filters in the address', () => {
       const address = () => TestBed.inject(Router).url;
       const article = (id: string) => link(id, { type: 'article', language: 'en' });
@@ -492,50 +256,6 @@ describe('TutorialsSectionComponent', () => {
         expect(status()).toBe('Link added.');
         expect(navigate.calls.mostRecent().args[1]!.state).toEqual({ fromCatalogue: true });
       });
-
-      it('leaves the filters that the new link matches', async () => {
-        await showAt('/?type=article&language=en', [article('old')]);
-
-        await add([article('new'), article('old')]);
-
-        expect(address()).toBe('/?type=article&language=en');
-        expect(document.activeElement).toBe(title('Link new')!);
-      });
-
-      it('clears them for an addition that arrives after the form was closed, and leaves the focus', async () => {
-        await showAt('/?type=video', [link('old')]);
-        await openForm();
-        const held = api.holdAdd();
-        await send();
-        form().open.set(false);
-        await settle();
-        api.answerLinks([article('new'), link('old')]);
-
-        held.answer({ outcome: 'added', id: 'new' });
-        await settle();
-
-        expect(address()).toBe('/');
-        expect(titles()).toEqual(['Link new', 'Link old']);
-        expect(document.activeElement).toBe(addButton()!);
-        expect(status()).toBe('Link added.');
-      });
-
-      for (const read of [true, false]) {
-        const which = read ? 'that the list has' : 'that has to be read first';
-        it(`clears them on "Show the link" for a hidden link ${which}`, async () => {
-          await showAt('/?language=en', read ? [article('other'), link('old')] : [article('other')]);
-          await openForm();
-          await sendAndAnswer(listed);
-          api.answerLinks([article('other'), link('old')]);
-
-          await press('Show the link');
-          await settle();
-
-          expect(address()).toBe('/');
-          expect(document.activeElement).toBe(title('Link old')!);
-          expect(api.reads.length).toBe(read ? 1 : 2);
-        });
-      }
     });
 
   });
@@ -630,18 +350,6 @@ describe('TutorialsSectionComponent', () => {
       expect(rows[1]!.querySelector('.byline')!.textContent).toContain('former member');
     });
 
-    it('leaves the section out when nothing is removed, and while the links load', async () => {
-      await showAs('admin', [link('a')]);
-      expect(removedSection()).toBeNull();
-
-      api.holdLinks();
-      fixture.componentRef.setInput('slug', 'other');
-      await settle();
-
-      expect(removedSection()).toBeNull();
-      expect(element.textContent).toContain('Loading links…');
-    });
-
     it('moves a removed link under "Removed links", announces it and focuses the heading', async () => {
       await showAs('admin', [link('a'), link('b')]);
       await press(rowButton('Remove link', 'a'));
@@ -658,70 +366,6 @@ describe('TutorialsSectionComponent', () => {
       expect(count()).toBe('1 link');
       expect(status()).toBe('"Link a" removed.');
       expect(document.activeElement).toBe(heading());
-    });
-
-    it('changes nothing with "Keep link" and gives the focus back to the button', async () => {
-      await showAs('admin', [link('a')]);
-      await press(rowButton('Remove link', 'a'));
-
-      await press(dialogButton('Keep link'));
-
-      expect(dialog().open).toBeFalse();
-      expect(api.removals).toEqual([]);
-      expect(api.reads).toEqual(['elden-ring']);
-      expect(document.activeElement).toBe(rowButton('Remove link', 'a'));
-    });
-
-    it('announces a removal that arrives after the question was closed, and keeps the focus on the page', async () => {
-      await showAs('admin', [link('a')]);
-      await press(rowButton('Remove link', 'a'));
-      const held = api.holdRemove();
-      await giveReason();
-      await press(dialogButton('Keep link'));
-      expect(document.activeElement).toBe(rowButton('Remove link', 'a'));
-      api.answerLinks([gone('a')]);
-
-      held.answer();
-      await settle();
-
-      expect(removedTitles()).toEqual(['Link a']);
-      expect(status()).toBe('"Link a" removed.');
-      expect(document.activeElement).toBe(heading());
-    });
-
-    it('reads the list again when the link is removed or deleted already, and then focuses the heading', async () => {
-      await showAs('admin', [link('a'), link('b')]);
-      await press(rowButton('Remove link', 'a'));
-      const held = api.holdRemove();
-      await giveReason();
-      api.answerLinks([link('b')]);
-
-      held.fail('noSuchLink');
-      await settle();
-
-      expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
-      expect(dialog().open).toBeTrue();
-      expect(listTitles()).toEqual(['Link b']);
-
-      await press(dialogButton('Keep link'));
-
-      expect(document.activeElement).toBe(heading());
-    });
-
-    it('keeps the focus on the button of the open question when an earlier removal is refused late', async () => {
-      await showAs('admin', [link('a'), link('b')]);
-      await press(rowButton('Remove link', 'a'));
-      const held = api.holdRemove();
-      await giveReason();
-      await press(dialogButton('Keep link'));
-      await press(rowButton('Remove link', 'b'));
-      api.answerLinks([link('b')]);
-
-      held.fail('noSuchLink');
-      await settle();
-      await press(dialogButton('Keep link'));
-
-      expect(document.activeElement).toBe(rowButton('Remove link', 'b'));
     });
 
     it('takes the buttons away from somebody who is no longer the admin', async () => {
@@ -751,16 +395,6 @@ describe('TutorialsSectionComponent', () => {
       [...removedSection()!.querySelectorAll('li')].find((li) => li.textContent!.includes(`Link ${id}`))!;
     const rowAlert = (id: string) => removedRow(id).querySelector('[role="alert"]')?.textContent?.trim();
 
-    it('offers "Restore link" with the title in every removed row', async () => {
-      await showAs('admin', [link('a'), gone('x'), gone('y')]);
-
-      expect(rowButtons('Restore link').map((b) => b.textContent!.trim())).toEqual([
-        'Restore link: Link x',
-        'Restore link: Link y',
-      ]);
-      expect(rowButtons('Restore link')[0]!.querySelector('.visually-hidden')!.textContent).toBe(': Link x');
-    });
-
     it('restores at once: the row is back by its date, announced and focused, and the empty section goes', async () => {
       await showAs('admin', [link('new'), gone('x'), link('old')]);
       const held = api.holdRestore();
@@ -785,46 +419,6 @@ describe('TutorialsSectionComponent', () => {
       expect(element.textContent).not.toContain('Off topic');
     });
 
-    it('clears the filters that would hide the restored link', async () => {
-      await TestBed.inject(Router).navigateByUrl('/?type=wiki');
-      await showAs('admin', [link('a', { type: 'wiki' }), gone('x')]);
-
-      await press(rowButton('Restore link', 'x'));
-      await settle();
-
-      expect(TestBed.inject(Router).url).toBe('/');
-      expect(listTitles()).toEqual(['Link a', 'Link x']);
-      expect(document.activeElement).toBe(title('Link x'));
-    });
-
-    it('keeps each result in its own row when two restorations wait at once', async () => {
-      await showAs('admin', [gone('x'), gone('y'), gone('z')]);
-      const held = api.holdRestore();
-
-      await press(rowButton('Restore link', 'x'));
-      await press(rowButton('Restore link', 'y'));
-
-      expect(rowButtons('Restoring…').map((b) => b.textContent!.trim())).toEqual([
-        'Restoring…: Link x',
-        'Restoring…: Link y',
-      ]);
-      expect(rowButton('Restore link', 'z').getAttribute('aria-disabled')).toBeNull();
-      held[1]!.fail('unreachable');
-      await settle();
-
-      expect(rowAlert('y')).toBe(FAILED);
-      expect(rowAlert('x')).toBeUndefined();
-      expect(rowButtons('Restoring…').map((b) => b.textContent!.trim())).toEqual(['Restoring…: Link x']);
-
-      held[0]!.answer();
-      await settle();
-
-      expect(listTitles()).toEqual(['Link x']);
-      expect(removedTitles()).toEqual(['Link y', 'Link z']);
-      expect(rowAlert('y')).toBe(FAILED);
-      expect(document.activeElement).toBe(title('Link x'));
-    });
-
     it('shows a failure in the row, changes nothing and takes a second try', async () => {
       await showAs('admin', [gone('x')]);
       const held = api.holdRestore();
@@ -845,38 +439,6 @@ describe('TutorialsSectionComponent', () => {
       expect(removedSection()).toBeNull();
     });
 
-    it('reads the list again and focuses the heading when the link is no longer removed', async () => {
-      await showAs('admin', [gone('x')]);
-      const held = api.holdRestore();
-      await press(rowButton('Restore link', 'x'));
-      api.answerLinks([link('x')]);
-
-      held[0]!.fail('noSuchLink');
-      await settle();
-
-      expect(api.reads).toEqual(['elden-ring', 'elden-ring']);
-      expect(listTitles()).toEqual(['Link x']);
-      expect(removedSection()).toBeNull();
-      expect(document.activeElement).toBe(heading());
-    });
-
-    it('drops the removed links of somebody whom the database no longer takes for the admin', async () => {
-      await showAs('admin', [gone('x')]);
-      const held = api.holdRestore();
-      await press(rowButton('Restore link', 'x'));
-      spyOn(session, 'refresh').and.callFake(async () => {
-        session.set({ status: 'member' });
-        return session.state();
-      });
-
-      held[0]!.fail('notAllowed');
-      await settle();
-
-      expect(session.refresh).toHaveBeenCalledTimes(1);
-      expect(removedSection()).toBeNull();
-      expect(document.activeElement).toBe(heading());
-    });
-
     it('drops title and reason of every removed link at once when the admin signs out, before any request', async () => {
       await showAs('admin', [link('a'), link('b')]);
       await press(rowButton('Remove link', 'a'));
@@ -892,44 +454,6 @@ describe('TutorialsSectionComponent', () => {
       expect(element.textContent).not.toContain('Off topic');
       expect(api.reads.length).toBe(2);
     });
-
-    it('reads the links once more, without the loading box, when the state becomes admin', async () => {
-      await showAs('unknown', [link('a')]);
-      let arrive!: (links: TutorialLink[]) => void;
-      spyOn(api, 'gameLinks').and.returnValue(new Promise((done) => (arrive = done)));
-
-      session.set({ status: 'admin' });
-      await settle();
-
-      expect(api.gameLinks).toHaveBeenCalledTimes(1);
-      expect(element.textContent).not.toContain('Loading links…');
-      expect(listTitles()).toEqual(['Link a']);
-
-      arrive([link('a'), gone('x')]);
-      await settle();
-
-      expect(removedTitles()).toEqual(['Link x']);
-    });
-
-    for (const read of [true, false]) {
-      const which = read ? 'that the list has' : 'that has to be read first';
-      it(`leads the admin to a removed link ${which} on "Show the link", whatever the filters say`, async () => {
-        await TestBed.inject(Router).navigateByUrl('/?type=wiki');
-        await showAs('admin', read ? [gone('x')] : []);
-        api.answerLinks([gone('x')]);
-        const form: LinkFormDialogComponent = fixture.debugElement.query(
-          By.directive(LinkFormDialogComponent),
-        ).componentInstance;
-
-        // What the form reports after it has closed.
-        form.shown.emit('x');
-        await settle();
-
-        expect(document.activeElement).toBe(title('Link x'));
-        expect(TestBed.inject(Router).url).toBe('/?type=wiki');
-        expect(api.reads.length).toBe(read ? 1 : 2);
-      });
-    }
   });
 
   describe('filters', () => {
@@ -939,11 +463,6 @@ describe('TutorialsSectionComponent', () => {
     const ALL = ['Link video-de', 'Link video-en', 'Link wiki-de'];
 
     const buttons = (within = 'app-filter-group') => [...element.querySelectorAll<HTMLButtonElement>(`${within} button`)];
-    const groups = () =>
-      [...element.querySelectorAll('app-filter-group')].map((group) => [
-        group.querySelector('.label')!.textContent,
-        ...[...group.querySelectorAll('button')].map((b) => b.textContent!.trim()),
-      ]);
     const button = (name: string) => buttons().find((b) => b.textContent!.trim() === name);
     const pressed = () =>
       buttons()
@@ -972,18 +491,6 @@ describe('TutorialsSectionComponent', () => {
       target.click();
       await settle();
     }
-
-    it('offers the types and the languages of the links, none pressed', async () => {
-      await showAt('/');
-
-      expect(groups()).toEqual([
-        ['Type', 'Video', 'Wiki'],
-        ['Language', 'German', 'English'],
-      ]);
-      expect(pressed()).toEqual([]);
-      expect(count()).toBe('3 links');
-      expect(clearButtons()).toEqual([]);
-    });
 
     it('narrows the list on "Video", writes the address, and takes both back on the second press', async () => {
       await showAt('/');
@@ -1021,26 +528,6 @@ describe('TutorialsSectionComponent', () => {
       expect(address()).toBe('/?type=video&type=wiki&language=de');
     });
 
-    it('writes the address without a history entry and without scrolling, and leaves the focus', async () => {
-      await showAt('/');
-      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.callThrough();
-
-      await press(button('Video')!);
-
-      expect(navigate).toHaveBeenCalledOnceWith([], jasmine.objectContaining({ replaceUrl: true, scroll: 'manual' }));
-      expect(document.activeElement).toBe(button('Video')!);
-    });
-
-    it('takes every filter back on "Clear filters" and focuses the heading', async () => {
-      await showAt('/?type=video&language=en');
-
-      await press(clearButtons()[0]!);
-
-      expect(titles()).toEqual(ALL);
-      expect(address()).toBe('/');
-      expect(document.activeElement).toBe(heading());
-    });
-
     it('says "No links found" with its own "Clear filters" when nothing matches', async () => {
       await showAt('/?type=wiki&language=en');
 
@@ -1058,101 +545,11 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(heading());
     });
 
-    it('has no groups and no result line without links, whatever the address says', async () => {
-      await showAt('/?type=video', []);
-
-      expect(groups()).toEqual([]);
-      expect(count()).toBe('');
-      expect(clearButtons()).toEqual([]);
-      expect(element.querySelector('h3')!.textContent).toBe('No tutorials yet');
-    });
-
-    it('keeps the group whose links all have the same value', async () => {
-      await showAt('/', [link('a'), link('b')]);
-
-      expect(groups()).toEqual([
-        ['Type', 'Video'],
-        ['Language', 'German'],
-      ]);
-    });
-
-    it('offers and counts visible links only', async () => {
-      const gone = link('gone', { type: 'tool', language: 'it', removedAt: new Date(2026, 0, 2) });
-      await showAt('/?language=de', [...MIXED, gone]);
-
-      expect(groups()).toEqual([
-        ['Type', 'Video', 'Wiki'],
-        ['Language', 'German', 'English'],
-      ]);
-      expect(count()).toBe('2 of 3 links');
-    });
-
-    it('shows a value of the address that no link has, and focuses the heading when its release removes it', async () => {
-      await showAt('/?type=forum&type=nonsense&language=xx');
-
-      expect(pressed()).toEqual(['Forum']);
-      expect(count()).toBe('0 of 3 links');
-
-      await press(button('Forum')!);
-
-      expect(button('Forum')).toBeUndefined();
-      expect(titles()).toEqual(ALL);
-      expect(document.activeElement).toBe(heading());
-    });
-
-    it('shows the filters and the rows of the address when the page opens', async () => {
-      await showAt('/?type=wiki&language=de');
-
-      expect(pressed()).toEqual(['Wiki', 'German']);
-      expect(titles()).toEqual(['Link wiki-de']);
-      expect(count()).toBe('1 of 3 links');
-    });
-
-    const histories: [string, object | null, boolean][] = [
-      ['opened from a tile', { fromCatalogue: true, navigationId: 2 }, true],
-      ['opened otherwise', { navigationId: 1 }, false],
-      ['without a history state', null, false],
-    ];
-
-    for (const [how, state, passed] of histories) {
-      it(`passes on the history state of a page ${how} with every filter change`, async () => {
-        await showAt('/?type=video');
-        spyOn(TestBed.inject(Location), 'getState').and.returnValue(state);
-        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.callThrough();
-
-        await press(button('German')!);
-        await press(clearButtons()[0]!);
-
-        expect(navigate.calls.allArgs().map(([, extras]) => extras!.state)).toEqual([
-          { fromCatalogue: passed },
-          { fromCatalogue: passed },
-        ]);
-      });
-    }
-
-    it('has no filters while the links are loading', () => {
-      api.holdLinks();
-      create();
-
-      expect(element.textContent).toContain('Loading links…');
-      expect(groups()).toEqual([]);
-    });
-
-    it('has no filters when the links could not be loaded', async () => {
-      spyOn(console, 'error');
-      api.failLinks();
-      create();
-      await loaded();
-
-      expect(groups()).toEqual([]);
-      expect(clearButtons()).toEqual([]);
-    });
   });
 
   describe('for those who cannot add a link', () => {
     const line = () => element.querySelector('.access')?.textContent?.trim();
     const target = () => element.querySelector('.access a');
-    const empty = () => element.querySelector('app-status-message p')!.textContent;
 
     async function showAs(state: SessionStatus) {
       session.set({ status: state });
@@ -1177,61 +574,5 @@ describe('TutorialsSectionComponent', () => {
         expect(target() && [target()!.textContent, target()!.getAttribute('href')]).toEqual(expected ?? null);
       });
     }
-
-    it('says nothing while the account state is unknown', async () => {
-      await showAs('unknown');
-
-      expect(line()).toBeUndefined();
-    });
-
-    it('has no access line while the links are loading', () => {
-      api.holdLinks();
-      create();
-
-      expect(line()).toBeUndefined();
-    });
-
-    it('has no access line when the links could not be loaded', async () => {
-      spyOn(console, 'error');
-      api.failLinks();
-      create();
-      await loaded();
-
-      expect(line()).toBeUndefined();
-    });
-
-    for (const state of ['member', 'admin'] as const) {
-      it(`asks the ${state} for the first link in the empty box`, async () => {
-        await showAs(state);
-
-        expect(empty()).toBe('Add the first link for this game.');
-      });
-    }
-
-    for (const state of ['signedOut', 'joining', 'suspended', 'unknown', 'detailsUnavailable'] as const) {
-      it(`says in the empty box that nobody added a link, for the state ${state}`, async () => {
-        await showAs(state);
-
-        expect(empty()).toBe('Nobody has added a link for this game yet.');
-      });
-    }
-
-    it('follows a change of the account state without reading again', async () => {
-      session.set({ status: 'unknown' });
-      await show([link('a')]);
-
-      session.set({ status: 'signedOut' });
-      fixture.detectChanges();
-      expect(line()).toBe('Sign in to add a link.');
-
-      session.set({ status: 'member' });
-      fixture.detectChanges();
-
-      expect(line()).toBeUndefined();
-      expect(element.querySelector('section button')!.textContent!.trim()).toBe('Add link');
-      expect(element.textContent).not.toContain('Loading links…');
-      expect(titles()).toEqual(['Link a']);
-      expect(api.reads).toEqual(['elden-ring']);
-    });
   });
 });

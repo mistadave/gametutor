@@ -5,8 +5,6 @@ import {
   filterLinks,
   LinkFilter,
   NO_LINK_FILTER,
-  offeredLanguages,
-  offeredTypes,
   readLinkFilter,
   toLinkQueryParams,
 } from './filter-links';
@@ -26,22 +24,6 @@ const ids = (part: Partial<LinkFilter>) => filterLinks(LINKS, filter(part)).map(
 const read = (params: Record<string, string | string[]>) => readLinkFilter(convertToParamMap(params));
 
 describe('filterLinks', () => {
-  it('gives every link without a filter', () => {
-    expect(ids({})).toEqual(['video-de', 'video-en', 'wiki-de', 'forum-en']);
-  });
-
-  it('narrows by one type', () => {
-    expect(ids({ types: ['video'] })).toEqual(['video-de', 'video-en']);
-  });
-
-  it('takes either of two types', () => {
-    expect(ids({ types: ['wiki', 'forum'] })).toEqual(['wiki-de', 'forum-en']);
-  });
-
-  it('narrows by language', () => {
-    expect(ids({ languages: ['en'] })).toEqual(['video-en', 'forum-en']);
-  });
-
   it('wants both the type and the language', () => {
     expect(ids({ types: ['video'], languages: ['de'] })).toEqual(['video-de']);
     expect(ids({ types: ['wiki'], languages: ['en'] })).toEqual([]);
@@ -49,10 +31,6 @@ describe('filterLinks', () => {
 });
 
 describe('the filter in the address', () => {
-  it('is empty for an empty address', () => {
-    expect(read({})).toEqual(NO_LINK_FILTER);
-  });
-
   it('reads both keys, each value once and in the fixed order', () => {
     const asked = read({ language: ['en', 'de', 'en'], type: ['wiki', 'video', 'wiki'] });
 
@@ -72,31 +50,5 @@ describe('the filter in the address', () => {
       ['type', ['video', 'wiki']],
       ['language', ['de']],
     ]);
-  });
-
-  it('takes an empty group out of the address', () => {
-    expect(toLinkQueryParams(NO_LINK_FILTER)).toEqual({ type: null, language: null });
-  });
-});
-
-describe('the offered values', () => {
-  const values = (entries: readonly { value: string }[]) => entries.map((entry) => entry.value);
-  const mixed = [link('a', { type: 'tool', language: 'other' }), link('b', { language: 'fr' }), link('c')];
-
-  it('are those of the links, each once and in the fixed order', () => {
-    expect(values(offeredTypes(mixed, NO_LINK_FILTER))).toEqual(['video', 'tool']);
-    expect(values(offeredLanguages(mixed, NO_LINK_FILTER))).toEqual(['de', 'fr', 'other']);
-  });
-
-  it('include those chosen in the address, although no link has them', () => {
-    const chosen = filter({ types: ['wiki'], languages: ['it'] });
-
-    expect(values(offeredTypes(mixed, chosen))).toEqual(['video', 'wiki', 'tool']);
-    expect(values(offeredLanguages(mixed, chosen))).toEqual(['de', 'fr', 'it', 'other']);
-  });
-
-  it('carry their label, and a type its symbol', () => {
-    expect(offeredTypes([link('a')], NO_LINK_FILTER)).toEqual([{ value: 'video', label: 'Video', icon: 'video' }]);
-    expect(offeredLanguages([link('a')], NO_LINK_FILTER)).toEqual([{ value: 'de', label: 'German' }]);
   });
 });

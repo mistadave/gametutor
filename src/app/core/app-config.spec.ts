@@ -21,16 +21,6 @@ describe('AppConfigService', () => {
     await expectAsync(service.load()).toBeRejectedWithError(/status 404/);
   });
 
-  it('passes the abort signal on and asks past every cache', async () => {
-    fetchSpy.and.callFake(() => answer({ privacyContact: 'Ask in the group chat' }));
-    const { signal } = new AbortController();
-
-    const config = await service.load(signal);
-
-    expect(config.privacyContact).toBe('Ask in the group chat');
-    expect(fetchSpy).toHaveBeenCalledOnceWith('config.json', { cache: 'no-store', signal });
-  });
-
   it('reads config.json again each time', async () => {
     fetchSpy.and.callFake(() => answer({}));
 

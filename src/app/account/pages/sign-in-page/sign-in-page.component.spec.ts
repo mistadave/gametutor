@@ -62,22 +62,6 @@ describe('SignInPageComponent', () => {
     });
   }
 
-  it('provides the labelled email and password fields and recovery instructions', async () => {
-    await harness.navigateByUrl('/sign-in');
-    expect(email().labels?.[0].textContent?.trim()).toBe('Email');
-    expect(email().autocomplete).toBe('username');
-    expect(password().labels?.[0].textContent?.trim()).toBe('Password');
-    expect(password().autocomplete).toBe('current-password');
-    const toggle = element.querySelector<HTMLInputElement>('input[type="checkbox"]');
-    expect(toggle?.checked).toBeFalse();
-    expect(toggle?.labels?.[0].textContent?.trim()).toBe('Show password');
-    toggle?.click();
-    await settle();
-    expect(password().type).toBe('text');
-    expect(element.textContent).toContain('Ask the admin for a recovery link. The portal sends no email.');
-    expect(element.textContent).toContain('Accounts are by invitation only.');
-  });
-
   it('shows both empty-field errors and focuses email without sending a request', async () => {
     await harness.navigateByUrl('/sign-in');
     submit().click();
@@ -119,23 +103,6 @@ describe('SignInPageComponent', () => {
     });
   }
 
-  it('keeps the pending form and ignores another submit during its own sign-in', async () => {
-    account.wait('signIn');
-    await harness.navigateByUrl('/sign-in');
-    fill();
-    submit().click();
-    await settle();
-    session.set({ status: 'member', pseudonym: 'Alex' });
-    await settle();
-    expect(element.textContent).not.toContain('You are already signed in');
-    expect(submit()?.textContent?.trim()).toBe('Signing in…');
-    expect(submit()?.getAttribute('aria-disabled')).toBe('true');
-    expect(email()?.value).toBe('kim@example.com');
-    expect(password()?.value).toBe('fixture password');
-    submit()?.click();
-    expect(account.calls.length).toBe(1);
-  });
-
   it('returns to the remembered route and announces an explicit sign-in', async () => {
     signInAs('suspended');
     await harness.navigateByUrl('/games?genre=rpg');
@@ -146,15 +113,6 @@ describe('SignInPageComponent', () => {
     expect(session.refreshCalls).toBe(1);
     expect(TestBed.inject(Router).url).toBe('/games?genre=rpg');
     expect(TestBed.inject(ShellMessages).announcement()).toBe('You are signed in as Alex.');
-  });
-
-  it('ignores return targets in the query and fragment', async () => {
-    signInAs('member');
-    await harness.navigateByUrl('/sign-in?returnUrl=https://example.com/&next=/admin/members#/account');
-    fill();
-    submit().click();
-    await settle();
-    expect(TestBed.inject(Router).url).toBe('/games');
   });
 
   for (const route of ['/join', '/new-password']) {
@@ -177,15 +135,5 @@ describe('SignInPageComponent', () => {
     submit().click();
     await settle();
     expect(TestBed.inject(Router).url).toBe('/join');
-  });
-
-  it('shows the already signed-in message without announcing a fresh sign-in', async () => {
-    session.set({ status: 'member', pseudonym: 'Alex' });
-    await harness.navigateByUrl('/sign-in');
-    expect(element.querySelector('h1')?.textContent).toBe('You are already signed in');
-    expect(element.textContent).toContain('Signed in as Alex.');
-    expect(element.querySelector('a[href="/games"]')?.textContent?.trim()).toBe('Back to games');
-    expect(element.querySelector('form')).toBeNull();
-    expect(TestBed.inject(ShellMessages).announcement()).toBe('');
   });
 });

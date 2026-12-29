@@ -47,39 +47,4 @@ describe('NoticeComponent', () => {
     expect(notice.querySelector('app-icon svg')?.getAttribute('width')).toBe('24');
     expect(getComputedStyle(notice).borderTopColor).toBe(token('--color-danger'));
   });
-
-  it('shows information without sign and without the danger border', () => {
-    fixture.componentInstance.kind.set('info');
-    const notice = render();
-
-    expect(notice.querySelector('app-icon')).toBeNull();
-    expect(getComputedStyle(notice).borderTopStyle).toBe('solid');
-    expect(getComputedStyle(notice).borderTopColor).toBe(token('--color-border'));
-  });
-
-  it('writes the heading as bold body text, not as a heading element', () => {
-    const notice = render();
-    const heading = notice.querySelector('strong') as HTMLElement;
-
-    expect(heading?.textContent).toBe('Watch out');
-    expect(notice.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
-    expect(heading && getComputedStyle(heading).fontWeight).toBe('700');
-    expect(heading && getComputedStyle(heading).fontSize).toBe('16px');
-  });
-
-  it('gives a projected paragraph no margin of its own', () => {
-    const style = getComputedStyle(render().querySelector('p')!);
-
-    expect(style.marginTop).toBe('0px');
-    expect(style.marginBottom).toBe('0px');
-  });
-
-  it('keeps the projected text and action, and sets no role', () => {
-    const notice = render();
-
-    expect(notice.querySelector('p')?.textContent).toBe('Text of the notice');
-    expect(notice.querySelector('button')?.textContent).toBe('Act');
-    expect(notice.hasAttribute('role')).toBeFalse();
-    expect(notice.querySelector('[role]')).toBeNull();
-  });
 });

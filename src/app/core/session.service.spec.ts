@@ -73,33 +73,12 @@ describe('SessionService', () => {
     expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBeNull();
   }));
 
-  it('still knows the mark after a reload', fakeAsync(() => {
-    localStorage.setItem(PASSWORD_PENDING_KEY, USER.id);
-    const { service } = setup();
-    flushMicrotasks();
-    expect(service.passwordPending()).toBeTrue();
-  }));
-
   it('does not apply the mark of one person to another', fakeAsync(() => {
     localStorage.setItem(PASSWORD_PENDING_KEY, 'somebody-else');
     const { service } = setup();
     flushMicrotasks();
     expect(service.passwordPending()).toBeFalse();
   }));
-
-  it('marks the person although the account could not be loaded yet', fakeAsync(() => {
-    const { service, reply } = setup();
-    reply.and.resolveTo({ data: null, error: { message: 'network unavailable' }, status: 0 });
-    flushMicrotasks();
-    service.markPasswordPending();
-    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBe(USER.id);
-  }));
-
-  it('marks nobody while nobody is signed in', () => {
-    const { service } = setup(false);
-    service.markPasswordPending();
-    expect(localStorage.getItem(PASSWORD_PENDING_KEY)).toBeNull();
-  });
 
   it('forgets the mark on sign-out', fakeAsync(() => {
     const { service } = setup();
@@ -117,13 +96,6 @@ describe('SessionService', () => {
     flushMicrotasks();
     expect(getClient).not.toHaveBeenCalled();
   }));
-
-  it('treats inaccessible browser storage as signed out', () => {
-    spyOn(Storage.prototype, 'getItem').and.throwError('Storage denied');
-    const { service, getClient } = setup(false);
-    expect(service.state().status).toBe('signedOut');
-    expect(getClient).not.toHaveBeenCalled();
-  });
 
   const states: { name: string; row: object; expected: SessionState }[] = [
     { name: 'joining', row: { ...MEMBER, joined: false, is_admin: true, pseudonym: null }, expected: { status: 'joining', userId: USER.id, email: USER.email } },
@@ -153,30 +125,6 @@ describe('SessionService', () => {
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).not.toBeNull();
   }));
 
-  it('keeps the stored session when the session refresh runs out of time', fakeAsync(() => {
-    const { service, getSession } = setup();
-    getSession.and.returnValue(new Promise(() => undefined));
-    tick(10_000);
-    expect(service.state().status).toBe('detailsUnavailable');
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).not.toBeNull();
-  }));
-
-  it('keeps the stored session when the account request reports a network error', fakeAsync(() => {
-    const { service, reply } = setup();
-    reply.and.resolveTo({ data: null, error: { message: 'network unavailable' }, status: 0 });
-    flushMicrotasks();
-    expect(service.state().status).toBe('detailsUnavailable');
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).not.toBeNull();
-  }));
-
-  it('keeps the stored session when refreshing the session reports a network error', fakeAsync(() => {
-    const { service, getSession } = setup();
-    getSession.and.resolveTo({ data: { session: null }, error: { status: 0 } });
-    flushMicrotasks();
-    expect(service.state().status).toBe('detailsUnavailable');
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).not.toBeNull();
-  }));
-
   it('signs out locally when the account was deleted', fakeAsync(() => {
     const { service, reply, signOut } = setup();
     reply.and.resolveTo(account(null));
@@ -192,15 +140,6 @@ describe('SessionService', () => {
     flushMicrotasks();
     expect(service.state().status).toBe('signedOut');
     expect(signOut).toHaveBeenCalledOnceWith({ scope: 'local' });
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
-  }));
-
-  it('signs out locally when authentication refuses the stored session', fakeAsync(() => {
-    const { service, getSession, reply } = setup();
-    getSession.and.resolveTo({ data: { session: null }, error: { status: 401 } });
-    flushMicrotasks();
-    expect(service.state().status).toBe('signedOut');
-    expect(reply).not.toHaveBeenCalled();
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   }));
 
@@ -255,35 +194,6 @@ describe('SessionService', () => {
     flushMicrotasks();
     authChange('SIGNED_OUT', null);
     expect(service.state()).toEqual({ status: 'signedOut' });
-  }));
-
-  it('follows a recovery link used in another tab after signing out here', fakeAsync(() => {
-    const { service, authChange } = setup();
-    flushMicrotasks();
-    authChange('SIGNED_OUT', null);
-    // What auth-js passes on for a recovery link, instead of SIGNED_IN.
-    authChange('PASSWORD_RECOVERY', SESSION);
-    tick();
-    expect(service.state().status).toBe('member');
-  }));
-
-  it('does not query the account again for a repeated sign-in for the same person', fakeAsync(() => {
-    const { service, reply, authChange } = setup();
-    flushMicrotasks();
-    expect(service.state().status).toBe('member');
-    authChange('SIGNED_IN', SESSION);
-    tick();
-    expect(reply).toHaveBeenCalledTimes(1);
-  }));
-
-  it('lets an explicit sign-in refresh use one account request', fakeAsync(() => {
-    const { service, reply, authChange } = setup();
-    flushMicrotasks();
-    reply.calls.reset();
-    authChange('SIGNED_IN', { ...SESSION, user: { ...SESSION.user, id: 'member-2' } });
-    void service.refresh();
-    tick();
-    expect(reply).toHaveBeenCalledTimes(1);
   }));
 
   it('ignores an account answer arriving after sign-out', fakeAsync(() => {

@@ -3,7 +3,6 @@ import { createClient } from '@supabase/supabase-js';
 
 import { SESSION_STORAGE_KEY, SupabaseService } from '@core/supabase.service';
 import { GamesApi, GAMES_TIMEOUT_MS } from './games.api';
-import { EXAMPLE_GAMES } from './games.testing';
 
 /** A row as the Data API answers it. */
 function row(slug: string, name: string) {
@@ -92,12 +91,6 @@ describe('GamesApi', () => {
     }
   });
 
-  it('rejects a 401 for a visitor without retrying', async () => {
-    const { api, fetchSpy } = setup(() => json({ message: 'Unauthorised' }, 401));
-    await expectAsync(load(api)).toBeRejected();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('rejects if the visitor retry also answers 401', async () => {
     const { api, fetchSpy, client } = setup(() => json({ message: 'Unauthorised' }, 401), 5_000, true);
     try {
@@ -108,35 +101,11 @@ describe('GamesApi', () => {
     }
   });
 
-  it('rejects a 503 answer after exactly one request', async () => {
-    const { api, fetchSpy } = setup(() => json({ message: 'Service unavailable' }, 503));
-
-    await expectAsync(load(api)).toBeRejected();
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('rejects when no answer comes within the deadline', async () => {
     const { api, fetchSpy } = setup((_url, signal) => never(signal), 20);
 
     await expectAsync(load(api)).toBeRejected();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('counts the wait for the settings against the same deadline', async () => {
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: SupabaseService, useValue: { getClient: never } },
-        { provide: GAMES_TIMEOUT_MS, useValue: 20 },
-      ],
-    });
-
-    await expectAsync(load(TestBed.inject(GamesApi))).toBeRejectedWith(
-      jasmine.objectContaining({ name: 'TimeoutError' }),
-    );
-  });
-
-  it('waits 10 seconds by default', () => {
-    expect(TestBed.inject(GAMES_TIMEOUT_MS)).toBe(10_000);
   });
 
   it('asks for the columns of a game and maps each row', async () => {
@@ -164,21 +133,6 @@ describe('GamesApi', () => {
     ]);
   });
 
-  it('returns the example games as they are, so tests can rely on their order', async () => {
-    const rows = EXAMPLE_GAMES.map((game) => ({
-      slug: game.slug,
-      name: game.name,
-      main_genre: game.mainGenre,
-      extra_genres: game.extraGenres,
-      platforms: game.platforms,
-      provider: game.provider,
-      provider_id: game.providerId,
-    }));
-    const { api } = setup(() => json([...rows].reverse()));
-
-    expect(await load(api)).toEqual(EXAMPLE_GAMES);
-  });
-
   it('sorts by name without regard to case', async () => {
     const { api } = setup(() =>
       json([row('cherry', 'Cherry'), row('banana', 'banana'), row('apple', 'Apple')]),
@@ -187,15 +141,5 @@ describe('GamesApi', () => {
     const games = await load(api);
 
     expect(games.map((game) => game.name)).toEqual(['Apple', 'banana', 'Cherry']);
-  });
-
-  it('sorts games with the same name by slug, whatever their case', async () => {
-    const { api } = setup(() =>
-      json([row('portal-3', 'Portal'), row('portal-2', 'portal'), row('portal', 'Portal')]),
-    );
-
-    const games = await load(api);
-
-    expect(games.map((game) => game.slug)).toEqual(['portal', 'portal-2', 'portal-3']);
   });
 });

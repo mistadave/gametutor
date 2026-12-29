@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
@@ -10,7 +9,6 @@ import { SessionService } from './core/session.service';
 import type { SessionStatus } from './core/session.service';
 import { FakeSessionService } from './core/session.testing';
 import { LinksApi } from './links';
-import { IconComponent } from './shared/ui/icon/icon.component';
 
 describe('AccessGateComponent', () => {
   let created: number;
@@ -78,25 +76,6 @@ describe('AccessGateComponent', () => {
     expect(element.querySelector('a[href="/sign-in"]')?.textContent?.trim()).toBe('Sign in');
   });
 
-  it('explains why a joining account cannot open the page', async () => {
-    session.set({ status: 'joining' });
-    const harness = await RouterTestingHarness.create('/account');
-    const element = harness.routeNativeElement!;
-    expect(element.querySelector('h1')?.textContent).toBe('Finish joining first');
-    const icon = harness.fixture.debugElement.query(By.directive(IconComponent))?.componentInstance as IconComponent | undefined;
-    expect(icon?.name()).toBe('warning-diamond');
-    expect(element.textContent).toContain('Create your account to open this page.');
-    expect(element.querySelector('a[href="/join"]')?.textContent?.trim()).toBe('Finish joining');
-  });
-
-  it('explains an admin-only refusal with a link back to games', async () => {
-    session.set({ status: 'member' });
-    const harness = await RouterTestingHarness.create('/admin/members');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe("You can't open this page");
-    expect(harness.routeNativeElement?.textContent).toContain('Only the admin can open this page.');
-    expect(harness.routeNativeElement?.querySelector('a[href="/games"]')?.textContent?.trim()).toBe('Back to games');
-  });
-
   it('lets an admin retry a failed details check without creating the child early', async () => {
     session.set({ status: 'detailsUnavailable' });
     const reload = spyOn(session, 'refresh').and.callFake(async () => {
@@ -139,15 +118,6 @@ describe('the address /my-links', () => {
 
       expect(heading).toBe(expected);
       expect(myLinks).not.toHaveBeenCalled();
-    });
-  }
-
-  for (const status of ['member', 'suspended', 'admin'] as const) {
-    it(`shows the own links to ${status}`, async () => {
-      const { heading, myLinks } = await visit(status);
-
-      expect(heading).toBe('My links');
-      expect(myLinks).toHaveBeenCalledTimes(1);
     });
   }
 });

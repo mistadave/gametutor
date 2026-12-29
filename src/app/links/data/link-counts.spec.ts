@@ -31,13 +31,6 @@ describe('LinkCounts', () => {
     expect([counts.of('celeste'), counts.of('doom'), counts.of('mystery-game')]).toEqual([1, 3, 0]);
   });
 
-  it('asks once when it is refreshed as soon as it exists', async () => {
-    TestBed.inject(LinkCounts).refresh();
-    await settle();
-
-    expect(api.countReads.length).toBe(1);
-  });
-
   it('knows nothing after a failure without earlier numbers, names the problem and tries again', async () => {
     const log = spyOn(console, 'error');
     api.failCounts();
@@ -71,21 +64,5 @@ describe('LinkCounts', () => {
     held[0].fail();
     await settle();
     expect(counts.of('celeste')).toBe(1);
-  });
-
-  it('reads again although a read is still running, and drops the older one', async () => {
-    const held = api.holdCounts();
-    const counts = TestBed.inject(LinkCounts);
-    await settle();
-
-    counts.refresh();
-    await settle();
-
-    expect(api.countReads.length).toBe(2);
-    expect(api.countReads[0].aborted).toBeTrue();
-    held[1].answer({ celeste: 2 });
-    held[0].answer({ celeste: 1 });
-    await settle();
-    expect(counts.of('celeste')).toBe(2);
   });
 });

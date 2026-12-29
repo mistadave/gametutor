@@ -28,9 +28,9 @@ describe('addressProblem', () => {
     ['a port', 'http://localhost:8080/guide', null],
   ];
 
-  for (const [name, address, message] of table) {
-    it(`${message ? 'refuses' : 'takes'} ${name}`, () => {
-      expect(addressProblem(address)).toBe(message);
-    });
-  }
+  it('takes web addresses of at most 2000 characters and refuses everything else', () => {
+    for (const [name, address, message] of table) {
+      expect(addressProblem(address)).withContext(name).toBe(message);
+    }
+  });
 });

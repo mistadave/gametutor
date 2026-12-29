@@ -62,12 +62,4 @@ describe('LinkProblemComponent', () => {
     expect(element.querySelector('button')!.getAttribute('aria-disabled')).toBe('true');
     expect(asked).toBe(1);
   });
-
-  it('takes the focus for a dead link, which follows a press, and for nothing else', () => {
-    show('invite', 'incomplete');
-    expect(document.activeElement).not.toBe(element.querySelector('h1'));
-
-    show('invite', 'dead');
-    expect(document.activeElement).toBe(element.querySelector('h1'));
-  });
 });

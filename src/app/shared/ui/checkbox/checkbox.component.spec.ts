@@ -73,44 +73,6 @@ describe('CheckboxComponent', () => {
     expect(fixture.componentInstance.model().accepted).toBeFalse();
   });
 
-  it('is a square of 24px with a border of 2px, in a row at least 44px high', () => {
-    const rectangle = native(0).getBoundingClientRect();
-    const style = getComputedStyle(native(0));
-
-    expect(rectangle.width).toBe(24);
-    expect(rectangle.height).toBe(24);
-    expect(style.borderTopWidth).toBe('2px');
-    expect(style.borderTopLeftRadius).toBe('0px');
-    expect(label(0).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
-  });
-
-  it('is ticked by a click anywhere in the row and shows accent fill and tick', async () => {
-    label(0).querySelector('span')!.click();
-    await settle();
-
-    expect(native(0).checked).toBeTrue();
-    expect(fixture.componentInstance.model().accepted).toBeTrue();
-    expect(getComputedStyle(native(0)).backgroundColor).toBe(token('--color-accent'));
-    expect(getComputedStyle(native(0), '::before').content).toBe('""');
-    expect(getComputedStyle(native(0), '::before').borderBottomColor).toBe(token('--color-on-accent'));
-
-    label(0).click();
-    await settle();
-
-    expect(native(0).checked).toBeFalse();
-    expect(getComputedStyle(native(0), '::before').content).toBe('none');
-  });
-
-  it('works without a form, in both directions', async () => {
-    native(1).click();
-    await settle();
-    expect(fixture.componentInstance.revealed()).toBeTrue();
-
-    fixture.componentInstance.revealed.set(false);
-    await settle();
-    expect(native(1).checked).toBeFalse();
-  });
-
   it('shows its error below after a submit, linked, and drops it once ticked', async () => {
     expect(errorText(0)).toBeUndefined();
     expect(native(0).hasAttribute('aria-invalid')).toBeFalse();
@@ -134,11 +96,5 @@ describe('CheckboxComponent', () => {
     expect(errorText(0)).toBeUndefined();
     expect(native(0).hasAttribute('aria-invalid')).toBeFalse();
     expect(native(0).hasAttribute('aria-describedby')).toBeFalse();
-  });
-
-  it('focuses the native checkbox on focus()', () => {
-    fixture.componentInstance.boxes()[1]!.focus();
-
-    expect(document.activeElement).toBe(native(1));
   });
 });

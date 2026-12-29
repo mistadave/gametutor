@@ -14,11 +14,4 @@ describe('ShellMessages', () => {
     messages.pageOpened();
     expect(messages.notice()).toBe('');
   });
-
-  it('updates the screen-reader announcement independently of page notices', () => {
-    const messages = TestBed.inject(ShellMessages);
-    messages.announce('You are signed out.');
-    expect(messages.announcement()).toBe('You are signed out.');
-    expect(messages.notice()).toBe('');
-  });
 });

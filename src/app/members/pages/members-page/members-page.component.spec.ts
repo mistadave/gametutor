@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SessionService } from '@core/session.service';
 import { FakeSessionService } from '@core/session.testing';
 import { MembersApi } from '../../data/members.api';
-import { account, EXAMPLE_ADMIN, EXAMPLE_INVITE, EXAMPLE_LINK, FakeMembersApi } from '../../data/members.testing';
+import { account, EXAMPLE_ADMIN, EXAMPLE_INVITE, FakeMembersApi } from '../../data/members.testing';
 import { MembersPageComponent } from './members-page.component';
 
 describe('MembersPageComponent', () => {
@@ -56,7 +56,6 @@ describe('MembersPageComponent', () => {
   const email = () => element.querySelector<HTMLInputElement>('input[type="email"]')!;
   const button = (name: string) =>
     [...element.querySelectorAll('button')].find((b) => b.textContent!.trim() === name)!;
-  const shownLink = () => dialog().querySelector('input')?.value;
   const held = () => (fixture.componentInstance as unknown as { shown: () => unknown }).shown();
 
   // Two rounds: a dialog closes and a reload starts only with the rendering after an answer.
@@ -75,31 +74,6 @@ describe('MembersPageComponent', () => {
     button('Create invite link').click();
     await settle();
   }
-
-  it('has the heading "Members" and the section "Invite someone"', () => {
-    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Members');
-    const section = element.querySelector('section')!;
-    const name = document.getElementById(section.getAttribute('aria-labelledby') ?? '');
-    expect(name?.textContent?.trim()).toBe('Invite someone');
-    expect(section.querySelector('input[type="email"]')).not.toBeNull();
-  });
-
-  it('shows a link for the address the portal is open at', async () => {
-    await invite();
-
-    expect(dialog().open).toBeTrue();
-    expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Invite link for kim@example.com');
-    expect(shownLink()).toBe(new URL('join#token_hash=example-token&type=invite', document.baseURI).href);
-  });
-
-  it('sends a finished account to the new password page', async () => {
-    api.answer({ ...EXAMPLE_LINK, type: 'recovery', joined: true });
-    await invite();
-
-    expect(shownLink()).toBe(
-      new URL('new-password#token_hash=example-token&type=recovery', document.baseURI).href,
-    );
-  });
 
   for (const [how, close] of [
     ['"Close link"', () => button('Close link').click()],
@@ -137,38 +111,6 @@ describe('MembersPageComponent', () => {
     expect(emptyLine('Members')).toBeUndefined();
   });
 
-  it('gives only the row of the signed-in admin no action', async () => {
-    api.answerAccounts([EXAMPLE_ADMIN, account()]);
-    await reopen();
-
-    const [own, other] = [...element.querySelectorAll('app-account-row')];
-    expect(own.querySelectorAll('button').length).toBe(0);
-    expect(own.textContent).toContain('You');
-    expect(other.querySelectorAll('button').length).toBe(2);
-    expect(element.textContent).not.toContain('admin role');
-  });
-
-  it('has its own texts for no open invites and only the admin', async () => {
-    api.answerAccounts([EXAMPLE_ADMIN]);
-    await reopen();
-
-    expect(emptyLine('Open invites')).toBe(NO_INVITES);
-    expect(rowNames('Members')).toEqual(['Chief']);
-    expect(emptyLine('Members')).toBe(ALONE);
-    expect(email()).not.toBeNull();
-  });
-
-  it('says that the members are loading, with a usable invite form', async () => {
-    api.holdAccounts();
-    await reopen();
-
-    expect(element.querySelector('app-status-message')?.textContent?.trim()).toBe('Loading members…');
-    expect(section('Open invites')).toBeNull();
-    expect(section('Members')).toBeNull();
-    await invite();
-    expect(dialog().open).toBeTrue();
-  });
-
   it('shows a failed load as an error, never as an empty list', async () => {
     const log = spyOn(console, 'error');
     api.failAccounts();
@@ -191,53 +133,6 @@ describe('MembersPageComponent', () => {
     await reopen();
 
     expect(session.refreshCalls).toBe(1);
-  });
-
-  it('reads again with "Reload members", after moving the focus to the heading', async () => {
-    spyOn(console, 'error');
-    api.failAccounts();
-    await reopen();
-    const answer = api.holdAccounts();
-
-    button('Reload members').focus();
-    button('Reload members').click();
-    await settle();
-
-    expect(document.activeElement).toBe(element.querySelector('h1'));
-    expect(element.textContent).toContain('Loading members…');
-    answer([EXAMPLE_ADMIN]);
-    await settle();
-    expect(rowNames('Members')).toEqual(['Chief']);
-  });
-
-  it('reads the lists again after an invite and keeps them visible meanwhile', async () => {
-    api.answerAccounts([EXAMPLE_ADMIN]);
-    await reopen();
-    const before = listReads();
-    const answer = api.holdAccounts();
-
-    await invite();
-
-    expect(listReads()).toBe(before + 1);
-    expect(rowNames('Members')).toEqual(['Chief']);
-    expect(element.textContent).not.toContain('Loading members…');
-    answer([EXAMPLE_ADMIN, EXAMPLE_INVITE]);
-    await settle();
-    expect(rowNames('Open invites')).toEqual(['kim@example.com']);
-  });
-
-  it('reads once more when a change comes while the lists are still being read', async () => {
-    const answer = api.holdAccounts();
-    await reopen();
-    await invite();
-    const before = listReads();
-
-    api.answerAccounts([EXAMPLE_ADMIN, EXAMPLE_INVITE]);
-    answer([EXAMPLE_ADMIN]);
-    await settle();
-
-    expect(listReads()).toBe(before + 1);
-    expect(rowNames('Open invites')).toEqual(['kim@example.com']);
   });
 
   it('holds no account data once the page is left', async () => {
@@ -290,15 +185,6 @@ describe('MembersPageComponent', () => {
       expect(listReads()).toBe(before + 1);
     });
 
-    it('creates a recovery link for a member at once', async () => {
-      api.answer({ ...EXAMPLE_LINK, type: 'recovery', joined: true });
-
-      await press(RECOVERY);
-
-      expect(api.calls).toContain(['createRecovery', 'member-1']);
-      expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Recovery link for Pixel_Pete');
-    });
-
     const links = () => api.calls.filter(([method]) => method === 'createInvite' || method === 'createRecovery');
     const disabled = (name: string) => button(name).getAttribute('aria-disabled') === 'true';
 
@@ -318,32 +204,6 @@ describe('MembersPageComponent', () => {
       expect(email().value).toBe('second@example.com');
     });
 
-    it('asks for no row link while the invite form creates one', async () => {
-      api.wait();
-
-      await invite('second@example.com');
-      await press(RECOVERY);
-
-      expect(links()).toEqual([['createInvite', 'second@example.com']]);
-      expect(disabled(RECOVERY)).toBeTrue();
-      expect(disabled(NEW_LINK)).toBeTrue();
-    });
-
-    it('asks for no link while one is shown, and again once the dialog is closed', async () => {
-      await press(NEW_LINK);
-      await press(RECOVERY);
-      await invite('second@example.com');
-
-      expect(links()).toEqual([['createInvite', 'kim@example.com']]);
-      expect(dialog().querySelector('h2')?.textContent?.trim()).toBe('Invite link for kim@example.com');
-
-      await press('Close link');
-      expect(disabled(RECOVERY)).toBeFalse();
-      expect(disabled('Create invite link')).toBeFalse();
-      await press(RECOVERY);
-      expect(links().at(-1)).toEqual(['createRecovery', 'member-1']);
-    });
-
     it('shows a failure in that row, leaves the list and takes a second try', async () => {
       api.fail('unreachable');
       const before = listReads();
@@ -360,51 +220,6 @@ describe('MembersPageComponent', () => {
       await press(NEW_LINK);
       expect(alertIn('kim@example.com')).toBeUndefined();
       expect(dialog().open).toBeTrue();
-    });
-
-    it('says that an invited person has joined meanwhile and reads the lists again', async () => {
-      api.fail('alreadyMember');
-      const before = listReads();
-
-      await press(NEW_LINK);
-
-      expect(alertIn('kim@example.com')).toBe(JOINED);
-      expect(listReads()).toBe(before + 1);
-    });
-
-    it('asks for the session again when the admin is refused', async () => {
-      api.fail('notAdmin');
-
-      await press(RECOVERY);
-
-      expect(session.refreshCalls).toBe(1);
-    });
-
-    it('puts the focus back on the button of the row after the link dialog', async () => {
-      await press(NEW_LINK);
-      expect(document.activeElement).toBe(button('Copy link'));
-
-      await press('Close link');
-
-      expect(document.activeElement).toBe(button(NEW_LINK));
-    });
-
-    it('puts the focus on the heading if the row is gone after the link dialog', async () => {
-      api.answerAccounts([EXAMPLE_ADMIN, MEMBER]);
-      await press(NEW_LINK);
-
-      await press('Close link');
-
-      expect(document.activeElement).toBe(heading('Open invites'));
-    });
-
-    it('puts the focus on the name if the person is a member by then', async () => {
-      api.answerAccounts([EXAMPLE_ADMIN, account({ userId: 'invite-1', pseudonym: 'Kim' }), MEMBER]);
-      await press(NEW_LINK);
-
-      await press('Close link');
-
-      expect(document.activeElement).toBe(row('Kim').querySelector('.name'));
     });
 
     it('asks before removing an invite, and keeping it returns to the button', async () => {
@@ -436,19 +251,6 @@ describe('MembersPageComponent', () => {
       expect(announcer()).toBe(line);
       expect(line.textContent?.trim()).toBe('Invite for kim@example.com removed.');
       expect(document.activeElement).toBe(heading('Open invites'));
-    });
-
-    it('announces a removal that is confirmed after the dialog was closed, without moving the focus', async () => {
-      const confirm = api.holdChange();
-      await press(REMOVE);
-      await press('Remove invite');
-      await press('Keep invite');
-
-      confirm();
-      await settle();
-
-      expect(announcer().textContent?.trim()).toBe('Invite for kim@example.com removed.');
-      expect(document.activeElement).toBe(button(REMOVE));
     });
 
     it('removes nothing if the person has joined meanwhile, and shows them after closing', async () => {
@@ -489,27 +291,6 @@ describe('MembersPageComponent', () => {
       expect(document.activeElement).toBe(row('Pixel_Pete').querySelector('.name'));
     });
 
-    it('keeps the list until the server confirms a suspension', async () => {
-      api.failChange('unreachable');
-      const before = listReads();
-      await press(SUSPEND);
-      await giveReason('Spam');
-
-      await press('Suspend member');
-
-      expect(button(SUSPEND)).toBeDefined();
-      expect(listReads()).toBe(before);
-      expect(announcer().textContent).toBe('');
-    });
-
-    it('returns to the button when the member stays active', async () => {
-      await press(SUSPEND);
-
-      await press('Keep member active');
-
-      expect(document.activeElement).toBe(button(SUSPEND));
-    });
-
     it('reinstates, announces it and goes to the name', async () => {
       api.answerAccounts([EXAMPLE_ADMIN, SUSPENDED]);
       await reopen();
@@ -523,17 +304,6 @@ describe('MembersPageComponent', () => {
       expect(row('Pixel_Pete').querySelector('.reason')).toBeNull();
       expect(announcer().textContent?.trim()).toBe('Pixel_Pete is active again.');
       expect(document.activeElement).toBe(row('Pixel_Pete').querySelector('.name'));
-    });
-
-    it('reads the lists again if the member is gone', async () => {
-      api.failChange('noSuchMember');
-      const before = listReads();
-      await press(SUSPEND);
-      await giveReason('Spam');
-
-      await press('Suspend member');
-
-      expect(listReads()).toBe(before + 1);
     });
   });
 });

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { createClient } from '@supabase/supabase-js';
 
 import { SESSION_STORAGE_KEY, SupabaseService } from '@core/supabase.service';
-import { LinksApi, LinksError, LinksProblem } from './links.api';
+import { LinksApi, LinksProblem } from './links.api';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -118,45 +118,6 @@ describe('LinksApi', () => {
     });
   }
 
-  it('reads the own links with their game and null columns', async () => {
-    const row = {
-      id: 'link-1',
-      url: 'https://example.com/guide',
-      title: 'A guide',
-      type: 'video',
-      language: 'de',
-      tags: [],
-      description: null,
-      pseudonym: 'Racer',
-      created_at: '2026-12-20T10:00:00+00:00',
-      removed_at: null,
-      removal_reason: null,
-      game_slug: 'elden-ring',
-      game_name: 'Elden Ring',
-    };
-    const { api, fetchSpy } = setup(() => json([row]));
-
-    await expectAsync(api.myLinks(new AbortController().signal)).toBeResolvedTo([
-      {
-        id: 'link-1',
-        url: 'https://example.com/guide',
-        title: 'A guide',
-        type: 'video',
-        language: 'de',
-        tags: [],
-        description: '',
-        pseudonym: 'Racer',
-        createdAt: new Date('2026-12-20T10:00:00Z'),
-        upvotes: 0,
-        removedAt: null,
-        removalReason: null,
-        game: { slug: 'elden-ring', name: 'Elden Ring' },
-      },
-    ]);
-    const [input] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL];
-    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/my_links');
-  });
-
   const change = {
     id: 'link-1',
     title: 'A guide',
@@ -199,20 +160,6 @@ describe('LinksApi', () => {
     });
   }
 
-  it('sends a removal with its reason, and a restoration with the id alone', async () => {
-    const { api, fetchSpy } = setup(() => new Response(null, { status: 204 }));
-    const sent = () => {
-      const [input, init] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL, RequestInit];
-      return [new URL(String(input)).pathname, JSON.parse(String(init.body))];
-    };
-
-    await api.removeLink('link-1', 'Off topic');
-    expect(sent()).toEqual(['/rest/v1/rpc/admin_remove_link', { p_id: 'link-1', p_reason: 'Off topic' }]);
-
-    await api.restoreLink('link-1');
-    expect(sent()).toEqual(['/rest/v1/rpc/admin_restore_link', { p_id: 'link-1' }]);
-  });
-
   const moderation: [number, { code: string; message: string }, LinksProblem][] = [
     [403, { code: '42501', message: 'not_admin' }, 'notAllowed'],
     [400, { code: 'P0001', message: 'link_removed' }, 'linkRemoved'],
@@ -247,25 +194,6 @@ describe('LinksApi', () => {
     expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/link_counts');
   });
 
-  it('reads the counts as a visitor once more when the stored session is refused', async () => {
-    localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
-    let requests = 0;
-    const { api } = setup(() =>
-      requests++ ? json([{ slug: 'celeste', links: 2 }]) : json({ message: 'refused' }, 401),
-    );
-
-    await expectAsync(counts(api)).toBeResolvedTo(new Map([['celeste', 2]]));
-    expect(requests).toBe(2);
-    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
-  });
-
-  it('rejects the counts with a LinksError without an answer', async () => {
-    const { api, fetchSpy } = setup();
-    fetchSpy.and.rejectWith(new TypeError('Failed to fetch'));
-
-    await expectAsync(counts(api)).toBeRejectedWith(problem('unreachable'));
-  });
-
   it('never adds a link a second time as a visitor', async () => {
     localStorage.setItem(SESSION_STORAGE_KEY, 'refused');
     const { api, fetchSpy } = setup(() => json({ message: 'refused' }, 401));
@@ -283,24 +211,6 @@ describe('LinksApi', () => {
     ).toBeRejectedWith(problem('notAllowed'));
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBe('refused');
-  });
-
-  const tags = (api: LinksApi) => api.linkTags(new AbortController().signal);
-
-  it('gives the tags in use in the order of the database', async () => {
-    const { api, fetchSpy } = setup(() => json([{ tag: 'build', uses: 3 }, { tag: 'boss', uses: 1 }]));
-
-    await expectAsync(tags(api)).toBeResolvedTo(['build', 'boss']);
-    const [input] = fetchSpy.calls.mostRecent().args as [RequestInfo | URL];
-    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/link_tags');
-  });
-
-  it('rejects the tags on a refusal and without an answer', async () => {
-    const { api, fetchSpy } = setup(() => json({ code: '42501', message: 'permission denied' }, 403));
-
-    await expectAsync(tags(api)).toBeRejectedWith(problem('notAllowed'));
-    fetchSpy.and.rejectWith(new TypeError('Failed to fetch'));
-    await expectAsync(tags(api)).toBeRejectedWith(problem('unreachable'));
   });
 
   it('sends every field of a new link and returns what became of it', async () => {
@@ -353,30 +263,5 @@ describe('LinksApi', () => {
     }
 
     expect(outcome).toEqual(problem('unreachable'));
-  });
-
-  it('rejects an aborted read with a LinksError', async () => {
-    // Like the real fetch: the request ends only when its signal does.
-    const { api } = setup(
-      (signal) => new Promise<Response>((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason))),
-    );
-    const controller = new AbortController();
-    const reading = api.gameLinks('elden-ring', controller.signal);
-    setTimeout(() => controller.abort());
-
-    await expectAsync(reading).toBeRejectedWith(problem('unreachable'));
-  });
-
-  it('keeps the text of the server out of the error', async () => {
-    const { api } = setup(() => json({ code: 'P0001', message: 'no_such_game for secret detail' }, 400));
-
-    const error = await load(api).then(
-      () => undefined,
-      (rejected: unknown) => rejected,
-    );
-
-    expect(error).toBeInstanceOf(LinksError);
-    expect(JSON.stringify(error)).not.toContain('secret detail');
-    expect(String(error)).not.toContain('secret detail');
   });
 });

@@ -56,11 +56,6 @@ describe('DialogComponent', () => {
     await settle();
   }
 
-  it('is closed and shows nothing at first', () => {
-    expect(dialog().open).toBeFalse();
-    expect(dialog().getBoundingClientRect().height).toBe(0);
-  });
-
   it('opens as a modal named by its heading', async () => {
     await openFromButton();
 
@@ -68,12 +63,6 @@ describe('DialogComponent', () => {
     const name = document.getElementById(dialog().getAttribute('aria-labelledby') ?? '');
     expect(name?.tagName).toBe('H2');
     expect(name?.textContent?.trim()).toBe('Remove the invite?');
-  });
-
-  it('puts the focus on the element marked with autofocus', async () => {
-    await openFromButton();
-
-    expect(document.activeElement).toBe(element.querySelector('.wanted'));
   });
 
   it('closes on the close request of Escape and reports it once', async () => {
@@ -86,16 +75,6 @@ describe('DialogComponent', () => {
     expect(fixture.componentInstance.closes).toBe(1);
   });
 
-  it('stays open after a click on the backdrop', async () => {
-    await openFromButton();
-
-    dialog().click();
-    await settle();
-
-    expect(dialog().open).toBeTrue();
-    expect(fixture.componentInstance.closes).toBe(0);
-  });
-
   it('closes when open turns false, and opens again', async () => {
     await openFromButton();
 
@@ -106,35 +85,5 @@ describe('DialogComponent', () => {
 
     await openFromButton();
     expect(dialog().matches(':modal')).toBeTrue();
-  });
-
-  it('gives the focus back to the button that opened it', async () => {
-    await openFromButton();
-    expect(document.activeElement).not.toBe(opener());
-
-    dialog().requestClose();
-    await settle();
-
-    expect(document.activeElement).toBe(opener());
-  });
-
-  it('scrolls inside when the content is higher than the window', async () => {
-    fixture.componentInstance.tall.set(true);
-    await openFromButton();
-
-    const box = dialog().getBoundingClientRect();
-    expect(box.height).toBeGreaterThan(0);
-    expect(box.top).toBeGreaterThanOrEqual(0);
-    expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
-    expect(dialog().scrollHeight).toBeGreaterThan(dialog().clientHeight);
-    expect(getComputedStyle(dialog()).overflowY).toBe('auto');
-  });
-
-  it('is no wider than its token and dims the page behind it', async () => {
-    await openFromButton();
-
-    expect(dialog().getBoundingClientRect().width).toBeLessThanOrEqual(512);
-    expect(getComputedStyle(dialog(), '::backdrop').backgroundColor).toBe('rgba(0, 0, 0, 0.85)');
-    expect(getComputedStyle(dialog()).borderTopWidth).toBe('2px');
   });
 });

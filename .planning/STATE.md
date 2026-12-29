@@ -189,6 +189,12 @@ None yet.
 - [Phase 7]: The user must create the Supabase project (region is hard to change later)
 - [Phase 5]: The MVP uses standalone video games. Explicit DLC, expansion, compilation, bundle and mod classifications are excluded.
 
+### Quick Tasks Completed
+
+| # | Description | Date | Directory |
+|---|-------------|------|-----------|
+| 261230-tst | Reduce the unit tests from 1026 to 433 | 2026-12-30 | [261230-tst-reduce-unit-tests](./quick/261230-tst-reduce-unit-tests/) |
+
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close, most recent first:

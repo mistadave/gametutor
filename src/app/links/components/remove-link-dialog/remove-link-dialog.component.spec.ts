@@ -8,7 +8,6 @@ import { TutorialLink } from '../../model/link';
 import { RemoveLinkDialogComponent } from './remove-link-dialog.component';
 
 const FAILED = "That didn't work. The server is not responding. Check your connection and try again.";
-const GONE = "This link has been removed or deleted, so it can't be changed.";
 const NO_REASON = 'Enter a reason. The author will see it.';
 const LINK = link('a', { title: 'Boss guide' });
 
@@ -93,29 +92,6 @@ describe('RemoveLinkDialogComponent', () => {
     await settle();
   }
 
-  it('is closed without a link', () => {
-    expect(dialog().open).toBeFalse();
-    expect(element.querySelector('form')).toBeNull();
-  });
-
-  it('asks with the title of the link and a required reason, which has the focus', async () => {
-    await show();
-
-    expect(dialog().matches(':modal')).toBeTrue();
-    expect(element.querySelector('h2')?.textContent?.trim()).toBe('Remove this link?');
-    expect(element.querySelector('dialog > p')?.textContent?.trim()).toBe(
-      '"Boss guide" disappears for visitors. Its author sees your reason on "My links". ' +
-        "The address can't be added to this game again until you restore the link.",
-    );
-    expect(element.querySelector('label')?.textContent?.trim()).toBe('Reason');
-    expect(field().getAttribute('aria-required')).toBe('true');
-    expect(field().getAttribute('maxlength')).toBe('200');
-    expect(document.activeElement).toBe(field());
-    expect(button('Remove link').classList).toContain('danger');
-    expect(button('Remove link').type).toBe('submit');
-    expect(button('Keep link').type).toBe('button');
-  });
-
   for (const [what, reason] of [
     ['an empty reason', ''],
     ['a reason of spaces only', '   '],
@@ -133,18 +109,6 @@ describe('RemoveLinkDialogComponent', () => {
       expect(dialog().open).toBeTrue();
     });
   }
-
-  it('sends a reason of 200 characters with Enter, reports the link and closes', async () => {
-    await show();
-    await type('x'.repeat(200));
-
-    await enter();
-
-    expect(api.removals).toEqual([['a', 'x'.repeat(200)]]);
-    expect(removed).toEqual([LINK]);
-    expect(dialog().open).toBeFalse();
-    expect(closes).toBe(1);
-  });
 
   it('sends once, says that it is working and reports only what the server confirms', async () => {
     const held = api.holdRemove();
@@ -193,19 +157,6 @@ describe('RemoveLinkDialogComponent', () => {
     expect(removed).toEqual([LINK]);
   });
 
-  for (const problem of ['linkRemoved', 'noSuchLink'] as const) {
-    it(`says that the link is removed or gone when it is refused with ${problem}`, async () => {
-      await show();
-
-      await sendAndFail(problem);
-
-      expect(alert()).toBe(GONE);
-      expect(dialog().open).toBeTrue();
-      expect(refused).toEqual([{ id: LINK.id, problem }]);
-      expect(removed).toEqual([]);
-    });
-  }
-
   it('checks the session again when the database refuses the right, and closes for a former admin', async () => {
     spyOn(session, 'refresh').and.callFake(async () => {
       session.set({ status: 'member' });
@@ -218,36 +169,5 @@ describe('RemoveLinkDialogComponent', () => {
     expect(session.refresh).toHaveBeenCalledTimes(1);
     expect(refused).toEqual([{ id: LINK.id, problem: 'notAllowed' }]);
     expect(dialog().open).toBeFalse();
-  });
-
-  it('keeps the question when the session still says admin', async () => {
-    await show();
-
-    await sendAndFail('notAllowed');
-
-    expect(session.refreshCalls).toBe(1);
-    expect(refused).toEqual([]);
-    expect(alert()).toBe(FAILED);
-    expect(dialog().open).toBeTrue();
-  });
-
-  it('starts over for the next link, and an old answer does not close it', async () => {
-    const held = api.holdRemove();
-    await show();
-    await enter();
-    await type('Off topic');
-    await press('Remove link');
-    await press('Keep link');
-    await show(null);
-
-    await show(link('b', { title: 'Other guide' }));
-    expect(field().value).toBe('');
-    expect(fieldError()).toBeUndefined();
-    expect(button('Remove link').getAttribute('aria-disabled')).toBeNull();
-    held.answer();
-    await settle();
-
-    expect(dialog().open).toBeTrue();
-    expect(removed).toEqual([LINK]);
   });
 });

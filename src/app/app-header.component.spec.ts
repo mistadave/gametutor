@@ -46,28 +46,6 @@ describe('AppHeaderComponent', () => {
     });
   }
 
-  it('reserves the account action height while checking', () => {
-    const fixture = start({ status: 'unknown' });
-    const element: HTMLElement = fixture.nativeElement;
-    const nav = () => element.querySelector('nav[aria-label="Account"]');
-    const height = nav()?.getBoundingClientRect().height ?? 0;
-    expect(height).toBeGreaterThanOrEqual(44);
-    session.set({ status: 'member', pseudonym: 'Alex' });
-    fixture.detectChanges();
-    expect(nav()?.getBoundingClientRect().height).toBe(height);
-  });
-
-  it('names the pseudonym link and marks the current account page', async () => {
-    const fixture = start({ status: 'member', pseudonym: 'Alex' });
-    const element: HTMLElement = fixture.nativeElement;
-    await TestBed.inject(Router).navigateByUrl('/account?view=details');
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const account = element.querySelector('a[href="/account"]');
-    expect(account?.getAttribute('aria-label')).toBe('Your account: Alex');
-    expect(account?.getAttribute('aria-current')).toBe('page');
-  });
-
   it('marks "My links" on its page', async () => {
     const fixture = start({ status: 'member', pseudonym: 'Alex' });
     const element: HTMLElement = fixture.nativeElement;

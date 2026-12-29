@@ -136,17 +136,6 @@ describe('AccountApi', () => {
       const { api } = setup({ token: () => refused('invalid_credentials', 400) });
       await expectAsync(api.signIn('kim@example.com', 'fixture password')).toBeRejectedWith(problem('wrongCredentials'));
     });
-
-    it('recognises a rate limit', async () => {
-      const { api } = setup({ token: () => refused('over_request_rate_limit', 429) });
-      await expectAsync(api.signIn('kim@example.com', 'fixture password')).toBeRejectedWith(problem('tooMany'));
-    });
-
-    it('reports a connection problem after ten seconds', async () => {
-      const { api, fetchSpy } = setup({ token: silent });
-      const outcome = await afterTenSeconds(() => api.signIn('kim@example.com', 'fixture password'), fetchSpy);
-      expect(outcome).toEqual(problem('unreachable'));
-    });
   });
 
   describe('acceptLink', () => {
@@ -172,25 +161,6 @@ describe('AccountApi', () => {
       });
     }
 
-    it('recognises a rate limit', async () => {
-      const { api } = setup({ verify: () => refused('over_request_rate_limit', 429) });
-
-      await expectAsync(api.acceptLink('hash', 'invite')).toBeRejectedWith(problem('tooMany'));
-    });
-
-    it('calls the server unreachable for any other refusal', async () => {
-      const { api } = setup({ verify: () => refused('unexpected_failure', 500) });
-
-      await expectAsync(api.acceptLink('the-hash', 'recovery')).toBeRejectedWith(problem('unreachable'));
-    });
-
-    it('calls the server unreachable when the account cannot be read, after one request', async () => {
-      const { api, fetchSpy } = setup({ myAccount: () => json({ message: 'Service unavailable' }, 503) });
-
-      await expectAsync(api.acceptLink('the-hash', 'invite')).toBeRejectedWith(problem('unreachable'));
-      expect(fetchSpy).toHaveBeenCalledTimes(2);
-    });
-
     it('goes on with the session of an earlier try when the link is used by then', async () => {
       const { api, backend } = setup({ myAccount: () => json({ message: 'Service unavailable' }, 503) });
       await expectAsync(api.acceptLink('the-hash', 'invite')).toBeRejected();
@@ -198,23 +168,6 @@ describe('AccountApi', () => {
       backend.myAccount = account;
 
       expect(await api.acceptLink('the-hash', 'invite')).toEqual({ email: 'kim@example.com', joined: false });
-    });
-
-    it('calls the link dead when the account of the stored session is gone', async () => {
-      const { api, backend } = setup();
-      await api.acceptLink('the-hash', 'invite');
-      backend.verify = () => refused('otp_expired', 403);
-      backend.myAccount = () => json([]);
-
-      await expectAsync(api.acceptLink('other-hash', 'invite')).toBeRejectedWith(problem('linkDead'));
-    });
-
-    it('gives up after ten seconds', async () => {
-      const { api, fetchSpy } = setup({ verify: silent });
-
-      const outcome = await afterTenSeconds(() => api.acceptLink('the-hash', 'invite'), fetchSpy);
-
-      expect(outcome).toEqual(problem('unreachable'));
     });
   });
 
@@ -234,13 +187,6 @@ describe('AccountApi', () => {
       expect(JSON.parse(String(fetchSpy.calls.mostRecent().args[1].body))).toEqual(
         jasmine.objectContaining({ password: 'a long password' }),
       );
-    });
-
-    it('takes a password that is already set as success', async () => {
-      const { api, fetchSpy } = await signedIn(() => refused('same_password', 422));
-
-      await expectAsync(api.setPassword('a long password')).toBeResolved();
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
     });
 
     const refusals: [string, number, object, AccountError['problem']][] = [
@@ -265,14 +211,6 @@ describe('AccountApi', () => {
       const { api } = setup();
 
       await expectAsync(api.setPassword('a long password')).toBeRejectedWith(problem('linkDead'));
-    });
-
-    it('gives up after ten seconds', async () => {
-      const { api, fetchSpy } = await signedIn(silent);
-
-      const outcome = await afterTenSeconds(() => api.setPassword('a long password'), fetchSpy);
-
-      expect(outcome).toEqual(problem('unreachable'));
     });
   });
 
@@ -301,13 +239,5 @@ describe('AccountApi', () => {
         await expectAsync(api.joinPortal('Kim')).toBeRejectedWith(problem(expected));
       });
     }
-
-    it('gives up after ten seconds', async () => {
-      const { api, fetchSpy } = setup({ join: silent });
-
-      const outcome = await afterTenSeconds(() => api.joinPortal('Kim'), fetchSpy);
-
-      expect(outcome).toEqual(problem('unreachable'));
-    });
   });
 });

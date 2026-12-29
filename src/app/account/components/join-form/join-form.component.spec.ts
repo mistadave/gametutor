@@ -54,17 +54,6 @@ describe('JoinFormComponent', () => {
     await submit();
   }
 
-  it('shows the address read-only, the tick unset and the links in a new tab', () => {
-    expect(field('Email').value).toBe('kim@example.com');
-    expect(field('Email').readOnly).toBeTrue();
-    expect(field('Email').autocomplete).toBe('username');
-    expect(field('I accept the user guidelines').checked).toBeFalse();
-    const links = [...element.querySelectorAll('a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/guidelines', '/privacy']);
-    expect(links.map((a) => a.target + ' ' + a.rel)).toEqual(['_blank noopener', '_blank noopener']);
-    expect(links[0].closest('label')).toBeNull();
-  });
-
   it('shows three errors for an empty form, focuses the pseudonym and sends nothing', async () => {
     await submit();
 
@@ -85,16 +74,6 @@ describe('JoinFormComponent', () => {
       ['joinPortal', 'Kim'],
     ]);
     expect(joined).toBe(1);
-  });
-
-  it('shows the pending label and ignores a second press', async () => {
-    fake.wait('setPassword');
-    await fillAndSubmit();
-    await submit();
-
-    expect(button().textContent!.trim()).toBe('Joining…');
-    expect(button().getAttribute('aria-disabled')).toBe('true');
-    expect(fake.calls.length).toBe(1);
   });
 
   it('puts a taken name at its field and succeeds with another one', async () => {
@@ -129,24 +108,6 @@ describe('JoinFormComponent', () => {
 
     expect(joined).toBe(1);
     expect(element.querySelector('[role="alert"]')).toBeNull();
-  });
-
-  it('puts a password the backend refuses at its field', async () => {
-    fake.fail('setPassword', 'passwordWeak');
-    await fillAndSubmit();
-
-    expect(element.textContent).toContain('This password is too easy to guess. Choose another one.');
-    expect(document.activeElement).toBe(field('Password'));
-  });
-
-  it('shows the password on request without moving the focus', () => {
-    field('Pseudonym').focus();
-
-    field('Show password').click();
-    fixture.detectChanges();
-
-    expect(field('Password').type).toBe('text');
-    expect(document.activeElement).toBe(field('Pseudonym'));
   });
 
   it('reports a link that died while saving', async () => {

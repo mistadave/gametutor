@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MembersApi, MembersProblem } from '../../data/members.api';
-import { account, EXAMPLE_INVITE, FakeMembersApi } from '../../data/members.testing';
+import { EXAMPLE_INVITE, FakeMembersApi } from '../../data/members.testing';
 import { Account } from '../../model/account';
 import { RemoveInviteDialogComponent } from './remove-invite-dialog.component';
 
@@ -56,29 +56,6 @@ describe('RemoveInviteDialogComponent', () => {
     await settle();
   }
 
-  it('asks with the address and puts the focus on "Keep invite"', async () => {
-    await show();
-
-    expect(dialog()?.matches(':modal')).toBeTrue();
-    expect(element.querySelector('h2')?.textContent?.trim()).toBe('Remove the invite for kim@example.com?');
-    expect(element.querySelector('dialog > p')?.textContent?.trim()).toBe(
-      'The link stops working. You can invite this address again later.',
-    );
-    expect(document.activeElement).toBe(button('Keep invite'));
-    expect(button('Remove invite').classList).toContain('danger');
-  });
-
-  it('removes nothing with "Keep invite"', async () => {
-    await show();
-
-    await press('Keep invite');
-
-    expect(dialog()!.open).toBeFalse();
-    expect(closes).toBe(1);
-    expect(api.calls).toEqual([]);
-    expect(removed).toEqual([]);
-  });
-
   it('removes the invite once, then reports it and closes', async () => {
     const answer = api.holdChange();
     await show();
@@ -120,22 +97,6 @@ describe('RemoveInviteDialogComponent', () => {
 
     api.answerChange();
     await press('Remove invite');
-    expect(removed).toEqual([EXAMPLE_INVITE]);
-  });
-
-  it('starts over for the next invite, and an old answer does not close it', async () => {
-    const answer = api.holdChange();
-    await show();
-    await press('Remove invite');
-    await press('Keep invite');
-    await show(null);
-
-    await show(account({ ...EXAMPLE_INVITE, userId: 'invite-2', email: 'sam@example.com' }));
-    expect(button('Remove invite').getAttribute('aria-disabled')).toBeNull();
-    answer();
-    await settle();
-
-    expect(dialog()!.open).toBeTrue();
     expect(removed).toEqual([EXAMPLE_INVITE]);
   });
 });

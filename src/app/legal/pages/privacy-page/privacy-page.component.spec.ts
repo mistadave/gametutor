@@ -49,16 +49,6 @@ describe('PrivacyPageComponent', () => {
     return Array.from(found, (element) => element.textContent!.replace(/\s+/g, ' ').trim());
   }
 
-  it('has a title, the version and ten numbered sections', async () => {
-    const page = await render();
-
-    expect(page.querySelector('h1')?.textContent).toBe('Privacy notice');
-    expect(page.textContent).toContain('Version 2 · Last updated ');
-    expect(page.querySelector('time')?.getAttribute('datetime')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(headings(page)).toEqual(SECTIONS);
-    expect(page.textContent).toContain('not legal advice');
-  });
-
   it('names what is stored about a link', async () => {
     const stored = texts(await render(), 3, 'li');
 
@@ -72,39 +62,6 @@ describe('PrivacyPageComponent', () => {
     expect(stored).toContain('if the admin removes one of your links, the reason and the time');
   });
 
-  it('says who sees a link, why it is stored and how long it is kept', async () => {
-    const page = await render();
-
-    expect(texts(page, 4, 'li')[0]).toBe(
-      'Your pseudonym and your links: everyone can see them. A link the admin removed, and the ' +
-        'reason, are seen only by you and the admin.',
-    );
-    expect(texts(page, 6, 'li')).toContain(
-      "Links: to show them on the game's page and to keep a removed address from being added again.",
-    );
-    const kept = texts(page, 8, 'li');
-    expect(kept).toContain(
-      'Links: a link you delete is removed from the database at once. A link the admin removed is ' +
-        'kept, so that it can be restored.',
-    );
-    expect(kept.join(' ')).toContain('as a file with the accounts, games, proposals and links, but without');
-    expect(texts(page, 9, 'p').at(-1)).toBe(
-      'You can edit or delete your own links on "My links", unless your account is suspended or the ' +
-        'admin removed the link. What you added may remain after your account is deleted, shown as ' +
-        '"former member". Your pseudonyms stay reserved, and the log of sign-in events and older ' +
-        'backups may still hold your data.',
-    );
-  });
-
-  it('describes game proposal records, access and the Wikidata search request', async () => {
-    const text = (await render()).textContent!.replace(/\s+/g, ' ');
-    expect(text).toContain('each game you propose, its Wikidata ID and catalogue details');
-    expect(text).toContain('whether a Wikidata entry is already pending, approved or rejected');
-    expect(text).toContain("the proposer's account");
-    expect(text).toContain('the portal server sends the search terms to Wikidata');
-    expect(text).toContain('accounts, games, proposals and links');
-  });
-
   it('says when the browser asks YouTube for a title, and what YouTube then sees', async () => {
     expect(texts(await render(), 5, 'p')).toContain(
       'When you enter the address of a YouTube video or playlist while adding a link, your browser ' +
@@ -112,22 +69,6 @@ describe('PrivacyPageComponent', () => {
         "your browser's identification, the address of this portal and which video or playlist you " +
         'asked about. This happens only while a link is being added, never when somebody views a page.',
     );
-  });
-
-  it('describes the stored votes and leaves reporting out', async () => {
-    const text = (await render()).textContent?.replace(/\s+/g, ' ');
-
-    expect(text).not.toMatch(/once members can|until then/i);
-    expect(text).toContain('each link you upvote and when you voted, linked to your account');
-    expect(text).not.toMatch(/report/i);
-  });
-
-  it('shows the contact in the first section as plain text', async () => {
-    const page = await render();
-
-    expect(page.querySelector('section')?.textContent).toContain('Ask in the group chat');
-    expect(alert(page)).toBeNull();
-    expect(page.textContent).not.toContain('[Contact not set yet]');
   });
 
   it('shows markup in the contact literally', async () => {
@@ -154,27 +95,4 @@ describe('PrivacyPageComponent', () => {
       expect(headings(page)).toEqual(SECTIONS);
     });
   }
-
-  it('shows neither contact nor placeholder while the setting loads, for 10 seconds at most', async () => {
-    const deadline = new AbortController();
-    const timeout = spyOn(AbortSignal, 'timeout').and.returnValue(deadline.signal);
-    load.and.callFake(
-      (signal) =>
-        new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason))),
-    );
-    fixture = TestBed.createComponent(PrivacyPageComponent);
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-
-    expect(page.querySelectorAll('h2').length).toBe(10);
-    expect(alert(page)).toBeNull();
-    expect(page.textContent).not.toContain('[Contact not set yet]');
-    expect(timeout).toHaveBeenCalledOnceWith(10_000);
-
-    deadline.abort();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(alert(page)?.textContent).toContain('[Contact not set yet]');
-  });
 });

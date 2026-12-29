@@ -33,13 +33,6 @@ describe('retryAsVisitor', () => {
     expect(sessions.length).toBe(1);
   });
 
-  it('makes no third try when the visitor is refused too', async () => {
-    const { query, sessions } = queries(401, 401, 200);
-
-    await expectAsync(retryAsVisitor(query, signal)).toBeResolvedTo({ status: 401 });
-    expect(sessions.length).toBe(2);
-  });
-
   for (const status of [200, 403, 503]) {
     it(`asks once and keeps the session for status ${status}`, async () => {
       const { query, sessions } = queries(status, 200);

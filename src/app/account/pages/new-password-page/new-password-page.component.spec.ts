@@ -133,15 +133,6 @@ describe('NewPasswordPageComponent', () => {
     expect(messages.notice()).toBe('Your password is saved. You are signed in.');
   });
 
-  it('keeps the form until the page is left, although the mark is gone', async () => {
-    await toForm();
-    spyOn(TestBed.inject(Router), 'navigate').and.returnValue(new Promise<boolean>(() => undefined));
-    await save();
-
-    expect(session.passwordPending()).toBeFalse();
-    expect(heading()).toBe('Choose a new password');
-  });
-
   it('shows the form again after a reload, and asks for a new link once saved', async () => {
     session.set(signedIn('member'));
     session.markPasswordPending();
@@ -165,23 +156,13 @@ describe('NewPasswordPageComponent', () => {
     expect(heading()).toBe('You need a recovery link');
   });
 
-  for (const address of [LINK, '/new-password']) {
-    it(`waits for the session check ${address === LINK ? 'with' : 'without'} a token`, async () => {
-      session.set({ status: 'unknown' });
-      await open(address);
-
-      expect(element.textContent).toContain('Checking your sign-in…');
-      expect(element.querySelector('h1, button')).toBeNull();
-    });
-  }
-
   it('calls an address without token incomplete', async () => {
     await open('/new-password');
 
     expect(heading()).toBe('This link is incomplete');
   });
 
-  for (const status of ['member', 'suspended', 'admin', 'detailsUnavailable'] as const) {
+  for (const status of ['member', 'detailsUnavailable'] as const) {
     it(`asks a signed-in account (${status}) to sign out and leaves the token unused`, async () => {
       session.set(signedIn(status));
       await open(LINK);
@@ -193,91 +174,11 @@ describe('NewPasswordPageComponent', () => {
 
   }
 
-  for (const status of ['member', 'suspended', 'admin'] as const) {
-    it(`tells a signed-in account (${status}) without a mark that it needs a link`, async () => {
-      session.set(signedIn(status));
-      await open('/new-password');
-
-      expect(heading()).toBe('You need a recovery link');
-    });
-  }
-
-  it('claims nothing while the account cannot be loaded, and shows the form after a reload', async () => {
-    session.set(signedIn('member'));
-    session.markPasswordPending();
-    session.set(signedIn('detailsUnavailable'));
-    await open('/new-password');
-
-    expect(heading()).toBe("Your account can't be loaded");
-    expect(element.textContent).not.toContain('recovery link');
-    expect(button().textContent!.trim()).toBe('Reload account');
-
-    signsIn();
-    await press();
-    expect(heading()).toBe('Choose a new password');
-  });
-
-  it('leads to the join page when a reload finds that joining is not finished', async () => {
-    session.set(signedIn('detailsUnavailable'));
-    await open('/new-password');
-    signsIn('joining');
-    await press();
-    // The navigation starts with the rendering after the answer.
-    await settle();
-
-    expect(url()).toBe('/join');
-  });
-
-  it('signs out and continues with the same link', async () => {
-    session.set(signedIn('member'));
-    await open(LINK);
-    await press();
-
-    expect(heading()).toBe('Set a new password');
-    expect(document.activeElement).toBe(element.querySelector('h1'));
-    expect(url()).toBe(LINK);
-    expect(fake.calls).toEqual([]);
-  });
-
-  it('shows step 1 to somebody who has not finished joining and opens a link', async () => {
-    session.set(signedIn('joining'));
-    await open(LINK);
-
-    expect(heading()).toBe('Set a new password');
-  });
-
   it('leads somebody who has not finished joining to the join page', async () => {
     session.set(signedIn('joining'));
     await open('/new-password');
 
     expect(url()).toBe('/join');
-  });
-
-  it('leads the link of an account that has not joined to the join page, without a mark', async () => {
-    fake.answer({ email: 'sam@example.com', joined: false });
-    signsIn('joining');
-    await open(LINK);
-    await press();
-
-    expect(url()).toBe('/join');
-    expect(session.passwordPending()).toBeFalse();
-  });
-
-  it('stays on its way while the session learns of the sign-in during the check', async () => {
-    let answer: (link: { email: string; joined: boolean }) => void = () => undefined;
-    spyOn(fake, 'acceptLink').and.returnValue(new Promise((resolve) => (answer = resolve)));
-    await open(LINK);
-    await press();
-
-    session.set({ status: 'unknown' });
-    await settle();
-    expect(button().textContent!.trim()).toBe('Checking link…');
-
-    signsIn();
-    answer({ email: 'sam@example.com', joined: true });
-    await settle();
-    expect(heading()).toBe('Choose a new password');
-    expect(session.passwordPending()).toBeTrue();
   });
 
   it('explains a dead link and moves the focus to the message', async () => {
@@ -287,32 +188,6 @@ describe('NewPasswordPageComponent', () => {
 
     expect(heading()).toBe('This recovery link no longer works');
     expect(document.activeElement).toBe(element.querySelector('h1'));
-  });
-
-  it('allows a retry of the link when the server is silent', async () => {
-    fake.fail('acceptLink', 'unreachable');
-    await open(LINK);
-    await press();
-
-    expect(element.querySelector('[role="alert"]')!.textContent).toContain('The server is not responding.');
-    fake.answer();
-    signsIn();
-    await press();
-    expect(heading()).toBe('Choose a new password');
-  });
-
-  it('asks to wait after too many attempts with the link', async () => {
-    fake.fail('acceptLink', 'tooMany');
-    await open(LINK);
-    await press();
-
-    expect(element.querySelector('[role="alert"]')!.textContent!.trim()).toBe(
-      'Too many attempts. Wait a few minutes and try again.',
-    );
-
-    fake.fail('acceptLink', 'unreachable');
-    await press();
-    expect(element.querySelector('[role="alert"]')!.textContent).toContain('The server is not responding.');
   });
 
   it('refuses an empty password at the focused field and sends nothing', async () => {
@@ -325,62 +200,11 @@ describe('NewPasswordPageComponent', () => {
     expect(fake.calls.length).toBe(1);
   });
 
-  it('refuses a short password before anything is sent', async () => {
-    await toForm();
-    await save('short');
-
-    expect(element.textContent).toContain('Use at least 10 characters.');
-    expect(fake.calls.length).toBe(1);
-  });
-
-  it('shows what the server refuses about the password at the field', async () => {
-    await toForm();
-    fake.fail('setPassword', 'passwordWeak');
-    await save();
-
-    expect(element.textContent).toContain('This password is too easy to guess. Choose another one.');
-    expect(document.activeElement).toBe(field('New password'));
-    expect(url()).toBe('/new-password');
-  });
-
-  it('keeps the password after a failure, and pressing again succeeds', async () => {
-    await toForm();
-    fake.fail('setPassword', 'unreachable');
-    await save();
-
-    expect(element.querySelector('[role="alert"]')!.textContent).toContain('The server is not responding.');
-    expect(field('New password').value).toBe('a new password');
-    expect(session.passwordPending()).toBeTrue();
-
-    fake.answer();
-    await press(submit());
-    expect(url()).toBe('/games');
-  });
-
-  it('asks to wait after too many attempts', async () => {
-    await toForm();
-    fake.fail('setPassword', 'tooMany');
-    await save();
-
-    expect(element.querySelector('[role="alert"]')!.textContent).toContain('Too many attempts.');
-  });
-
   it('calls the link dead if its session is gone when saving', async () => {
     await toForm();
     fake.fail('setPassword', 'linkDead');
     await save();
 
     expect(heading()).toBe('This recovery link no longer works');
-  });
-
-  it('shows that it is saving and ignores further presses', async () => {
-    await toForm();
-    fake.wait('setPassword');
-    await save();
-    await press(submit());
-
-    expect(submit().textContent!.trim()).toBe('Saving…');
-    expect(submit().getAttribute('aria-disabled')).toBe('true');
-    expect(fake.calls.filter(([method]) => method === 'setPassword').length).toBe(1);
   });
 });

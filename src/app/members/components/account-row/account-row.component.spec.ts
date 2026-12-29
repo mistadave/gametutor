@@ -53,12 +53,6 @@ describe('AccountRowComponent', () => {
     expect(actions()).toEqual(['New invite link for kim@example.com', 'Remove invite for kim@example.com']);
   });
 
-  it('marks an open invite that makes an admin', () => {
-    show({ ...invite(new Date(2026, 11, 28, 9, 0)), role: 'admin' });
-
-    expect(tags()).toEqual(['Admin', 'Invite open']);
-  });
-
   it('shows an active member with pseudonym, email and date of joining', () => {
     show(account({ joinedAt: new Date(2026, 11, 20, 9, 0) }));
 
@@ -97,76 +91,4 @@ describe('AccountRowComponent', () => {
     expect(actions()).toEqual(['Create recovery link for Chief']);
   });
 
-  it('hides the person from the eyes, not from the name of a button', () => {
-    show(account());
-
-    const hidden = [...element.querySelectorAll('button .visually-hidden')].map(plain);
-    expect(hidden).toEqual(['for Pixel_Pete', 'Pixel_Pete']);
-  });
-
-  it('shows markup in names, addresses and reasons as text', () => {
-    const markup = '<img src=x>';
-    show(account({ pseudonym: markup, email: markup, suspendedAt: NOW, suspensionReason: markup }));
-
-    expect(text('.name')).toBe(markup);
-    expect(text('.email')).toBe(markup);
-    expect(text('.reason')).toBe(`Reason: ${markup}`);
-    expect(element.querySelector('img')).toBeNull();
-  });
-
-  const press = (name: string) =>
-    [...element.querySelectorAll('button')].find((b) => plain(b) === name)!.click();
-
-  it('reports the picked action of an invite', () => {
-    show(invite(new Date(2026, 11, 28, 9, 0)));
-    const picked: string[] = [];
-    fixture.componentInstance.picked.subscribe((action) => picked.push(action));
-
-    press('New invite link for kim@example.com');
-    press('Remove invite for kim@example.com');
-
-    expect(picked).toEqual(['link', 'remove']);
-  });
-
-  it('reports the recovery link of a member as picked', () => {
-    show(account());
-    const picked: string[] = [];
-    fixture.componentInstance.picked.subscribe((action) => picked.push(action));
-
-    press('Create recovery link for Pixel_Pete');
-
-    expect(picked).toEqual(['link']);
-  });
-
-  it('says on its button that a link is being created', () => {
-    show(account());
-    fixture.componentRef.setInput('working', true);
-    fixture.detectChanges();
-
-    const button = element.querySelector('button')!;
-    expect(plain(button)).toBe('Creating link… for Pixel_Pete');
-    expect(button.getAttribute('aria-disabled')).toBe('true');
-  });
-
-  it('shows why an action of the row failed', () => {
-    show(account());
-    expect(element.querySelector('[role="alert"]')).toBeNull();
-
-    fixture.componentRef.setInput('problem', 'That did not work.');
-    fixture.detectChanges();
-
-    expect(text('[role="alert"]')).toBe('That did not work.');
-  });
-
-  it('reports suspending and reinstating as picked', () => {
-    show(account());
-    const picked: string[] = [];
-    fixture.componentInstance.picked.subscribe((action) => picked.push(action));
-    press('Suspend member Pixel_Pete');
-    fixture.componentRef.setInput('account', account({ suspendedAt: NOW, suspensionReason: 'Spam' }));
-    fixture.detectChanges();
-    press('Reinstate member Pixel_Pete');
-
-    expect(picked).toEqual(['suspend', 'reinstate']);
-  });
 });

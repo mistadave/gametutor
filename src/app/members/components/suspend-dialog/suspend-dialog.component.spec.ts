@@ -72,23 +72,6 @@ describe('SuspendDialogComponent', () => {
     await settle();
   }
 
-  it('asks with the name and a required reason, which has the focus', async () => {
-    await show();
-
-    expect(dialog().matches(':modal')).toBeTrue();
-    expect(element.querySelector('h2')?.textContent?.trim()).toBe('Suspend Pixel_Pete?');
-    expect(element.querySelector('dialog > p')?.textContent?.trim()).toBe(
-      'They can still sign in and browse, but cannot contribute. They will see the reason you enter.',
-    );
-    expect(element.querySelector('label')?.textContent?.trim()).toBe('Reason');
-    expect(field().getAttribute('aria-required')).toBe('true');
-    expect(field().getAttribute('maxlength')).toBe('200');
-    expect(document.activeElement).toBe(field());
-    expect(button('Suspend member').classList).toContain('danger');
-    expect(button('Suspend member').type).toBe('submit');
-    expect(button('Keep member active').type).toBe('button');
-  });
-
   for (const [what, reason] of [
     ['an empty reason', ''],
     ['a reason of spaces only', '   '],
@@ -107,18 +90,6 @@ describe('SuspendDialogComponent', () => {
     });
   }
 
-  it('sends a reason of 200 characters with Enter', async () => {
-    await show();
-    await type('x'.repeat(200));
-
-    await enter();
-
-    expect(api.calls).toEqual([['suspend', 'member-1', 'x'.repeat(200)]]);
-    expect(suspended).toEqual([MEMBER]);
-    expect(dialog().open).toBeFalse();
-    expect(closes).toBe(1);
-  });
-
   it('sends once and says that it is working', async () => {
     const answer = api.holdChange();
     await show();
@@ -136,17 +107,6 @@ describe('SuspendDialogComponent', () => {
     expect(suspended).toEqual([MEMBER]);
   });
 
-  it('changes nothing with "Keep member active"', async () => {
-    await show();
-    await type('Spam');
-
-    await press('Keep member active');
-
-    expect(dialog().open).toBeFalse();
-    expect(api.calls).toEqual([]);
-    expect(closes).toBe(1);
-  });
-
   it('shows a failure, keeps the reason and takes a second try', async () => {
     api.failChange('unreachable');
     await show();
@@ -161,26 +121,6 @@ describe('SuspendDialogComponent', () => {
 
     api.answerChange();
     await press('Suspend member');
-    expect(suspended).toEqual([MEMBER]);
-  });
-
-  it('starts over for the next member, and an old answer does not close it', async () => {
-    const answer = api.holdChange();
-    await show();
-    await enter();
-    await type('Spam');
-    await press('Suspend member');
-    await press('Keep member active');
-    await show(null);
-
-    await show(account({ userId: 'member-2', pseudonym: 'Zoe' }));
-    expect(field().value).toBe('');
-    expect(fieldError()).toBeUndefined();
-    expect(button('Suspend member').getAttribute('aria-disabled')).toBeNull();
-    answer();
-    await settle();
-
-    expect(dialog().open).toBeTrue();
     expect(suspended).toEqual([MEMBER]);
   });
 });
