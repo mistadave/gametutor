@@ -99,8 +99,9 @@
   },
   "mode": "yolo",
   "granularity": "standard",
-  "model_overrides": {
-    "gsd-executor": "sonnet",
-    "gsd-code-fixer": "sonnet"
+  "model_profile_overrides": {
+    "codex": {
+      "sonnet": "gpt-6-luna"
+    }
   }
 }

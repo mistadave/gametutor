@@ -49,3 +49,4 @@ supabase/.temp/
 
 # Backups hold email addresses and password hashes
 backups/
+.claude/agent_harness/server-schluessel.txt
