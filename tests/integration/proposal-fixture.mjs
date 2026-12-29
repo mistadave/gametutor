@@ -17,6 +17,7 @@ export async function proposalFixture() {
     const id = randomInt(10 ** 11, 10 ** 12);
     return { id: `Q${id}`, title: `Proposal fixture ${label} ${id}` };
   });
+  const redirect = `Q${randomInt(10 ** 12, 10 ** 13)}`;
   const source = wikidata(async (input) => {
     const params = new URL(String(input)).searchParams;
     if (params.get('action') === 'wbsearchentities') {
@@ -24,9 +25,9 @@ export async function proposalFixture() {
         .map(({ id, title }) => ({ id, label: title })) });
     }
     const entities = Object.fromEntries((params.get('ids') ?? '').split('|').map((id) => {
-      const fixture = fixtures.find((item) => item.id === id);
+      const fixture = id === redirect ? fixtures[0] : fixtures.find((item) => item.id === id);
       return [id, fixture ? {
-        id,
+        id: fixture.id,
         labels: { en: { value: fixture.title } },
         claims: { P31: [claim('Q7889')], P136: [claim('Q54767')], P400: [claim('Q1406')] },
       } : { id, missing: '' }];
@@ -66,6 +67,7 @@ export async function proposalFixture() {
   return {
     endpoint: `http://127.0.0.1:${server.address().port}/game-proposals`,
     fixtures,
+    redirect,
     close() {
       server.close();
       server.closeAllConnections();

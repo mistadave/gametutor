@@ -1,5 +1,4 @@
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SessionService } from '@core/session.service';
@@ -25,7 +24,6 @@ describe('My proposals', () => {
     submit = jasmine.createSpy('submit').and.resolveTo({ qid: 'Q123', status: 'proposed', submitted: true });
     await TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
         { provide: SessionService, useValue: { state: account, refresh: async () => undefined } },
         { provide: ProposalsApi, useValue: { search, submit, history } },
       ],

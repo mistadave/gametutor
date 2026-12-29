@@ -7,7 +7,7 @@ import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
-import { genreLabels, platformInfos } from '../../../catalogue';
+import { GameStore, genreLabels, platformInfos } from '../../../catalogue';
 import { type PendingProposal, ProposalError, ProposalsApi } from '../../data/proposals.api';
 import { PROPOSAL_STATUS_LABEL } from '../../model/proposal';
 
@@ -19,6 +19,7 @@ import { PROPOSAL_STATUS_LABEL } from '../../model/proposal';
   styleUrl: './review-proposals-page.component.scss',
 })
 export class ReviewProposalsPageComponent {
+  private readonly games = inject(GameStore);
   private readonly api = inject(ProposalsApi);
   private readonly session = inject(SessionService);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
@@ -93,6 +94,7 @@ export class ReviewProposalsPageComponent {
     try {
       const status = await this.api.review(game.id, reason, request.signal);
       if (request.signal.aborted) return;
+      if (status === 'approved') this.games.refresh();
       this.removeFromQueue(game, `${game.name}: ${PROPOSAL_STATUS_LABEL[status]}.`);
     } catch (error) {
       if (request.signal.aborted) return;

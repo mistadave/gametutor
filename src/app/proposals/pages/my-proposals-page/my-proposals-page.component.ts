@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, resource, signal, viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
@@ -17,7 +16,7 @@ type SearchState = 'initial' | 'waiting' | 'results' | 'unavailable';
 @Component({
   selector: 'app-my-proposals-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, IconComponent, InputFieldComponent, RouterLink, StatusMessageComponent],
+  imports: [ButtonComponent, IconComponent, InputFieldComponent, StatusMessageComponent],
   templateUrl: './my-proposals-page.component.html',
   styleUrl: './my-proposals-page.component.scss',
 })

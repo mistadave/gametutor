@@ -10,3 +10,4 @@ export const CATALOGUE_ROUTES: Routes = [
 
 export { genreLabels } from './model/genres';
 export { platformInfos } from './model/platforms';
+export { GameStore } from './data/game.store';

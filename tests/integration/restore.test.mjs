@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -73,7 +73,8 @@ const rows = () =>
       'claims', (select json_agg(c order by c.key) from private.pseudonym_claims c),
       'games', (select json_agg(g order by g.id) from public.games g),
       'links', (select json_agg(l order by l.id) from private.links l),
-      'votes', (select json_agg(v order by v.link_id, v.voter_id) from private.link_votes v))`),
+      'votes', (select json_agg(v order by v.link_id, v.voter_id) from private.link_votes v),
+      'proposals', (select json_agg(p order by p.game_id) from private.game_proposals p))`),
   );
 
 const sessions = () => Number(sql('select (select count(*) from auth.sessions) + (select count(*) from auth.refresh_tokens)'));
@@ -143,7 +144,7 @@ const addLink = async (person, url, tags = []) =>
 const LISTED = 'https://example.com/restore-test/listed';
 const REMOVED = 'https://example.com/restore-test/removed';
 
-let admin, member, suspended, later, openLink, openRecovery, remembered, changed, backup;
+let admin, member, suspended, later, openLink, openRecovery, remembered, changed, backup, beforeProposals;
 
 test('a portal with an admin, a member, a suspended member, tutorial links and open links is saved', async () => {
   admin = await newMember();
@@ -160,7 +161,28 @@ test('a portal with an admin, a member, a suspended member, tutorial links and o
   openRecovery = ok(await owner.auth.admin.generateLink({ type: 'recovery', email: member.email })).properties.hashed_token;
   // It is in the database now, so its absence from the file means something.
   assert.equal(sql(`select count(*) from auth.users where recovery_token = '${openRecovery}'`), '1');
+  const earlier = npm('backup');
+  assert.equal(earlier.status, 0, earlier.output);
+  const backups = join(workdir, 'backups');
+  const [firstDump] = readdirSync(backups);
+  const earlyDump = join(workdir, 'before-proposals-source.sql');
+  renameSync(join(backups, firstDump), earlyDump);
+  beforeProposals = rows();
+
+  const [proposal] = ok(await owner.rpc('submit_game_proposal', {
+    p_actor: member.userId,
+    p_qid: 'Q9926122901',
+    p_name: 'Backup proposal fixture',
+    p_main_genre: 'other',
+    p_extra_genres: [],
+    p_platforms: [],
+  }));
+  assert.equal(proposal.submitted, true);
+  ok(await admin.client.rpc('admin_review_game_proposal', {
+    p_id: proposal.game_id, p_approve: false, p_reason: 'Restore this decision',
+  }));
   remembered = rows();
+  assert.equal(remembered.proposals[0].rejection_reason, 'Restore this decision');
   assert.equal(remembered.votes.length, 1);
   assert.deepEqual(
     remembered.links.map((l) => [l.url, l.tags, l.removal_reason, l.url_key.length]).sort(),
@@ -236,11 +258,11 @@ test('a database without the tables of this version is refused before anything c
 test('the good file brings back every row and no session', () => {
   const run = npm('restore', [backup], 'restore\n');
   assert.equal(run.status, 0, run.output);
-  assert.match(run.output, /4 accounts, 15 games and 2 links\./);
+  assert.match(run.output, /4 accounts, 16 games and 2 links\./);
 
   const restored = rows();
   assert.deepEqual(restored, remembered);
-  assert.equal(restored.games.length, 15);
+  assert.equal(restored.games.length, 16);
   assert.ok(!restored.users.some(({ id }) => id === later.userId), 'the later member is still there');
   assert.equal(sessions(), 0);
 });
@@ -283,4 +305,21 @@ test('a backup from before voting restores links without votes', () => {
   const restored = rows();
   assert.deepEqual(restored.links, remembered.links);
   assert.equal(restored.votes, null);
+});
+
+test('a pre-proposal backup restores the earlier catalogue and starts with an empty proposal table', () => {
+  const older = join(workdir, 'before-proposals.sql');
+  const text = readFileSync(join(workdir, 'before-proposals-source.sql'), 'utf8').replace(
+    /\n-- Data for Name: game_proposals; [\s\S]*?(?=\n--\n-- |\nRESET ALL;)/,
+    '',
+  );
+  assert.doesNotMatch(text, /Data for Name: game_proposals;/);
+  writeFileSync(older, text);
+  const run = npm('restore', [older], 'restore\n');
+  assert.equal(run.status, 0, run.output);
+  const restored = rows();
+  assert.deepEqual(restored.games, beforeProposals.games);
+  assert.deepEqual(restored.links, beforeProposals.links);
+  assert.deepEqual(restored.votes, beforeProposals.votes);
+  assert.equal(restored.proposals, null);
 });

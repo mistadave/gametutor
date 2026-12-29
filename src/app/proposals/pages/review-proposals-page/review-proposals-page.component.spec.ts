@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SessionService } from '@core/session.service';
+import { GameStore } from '../../../catalogue';
 import { type PendingProposal, ProposalError, ProposalsApi } from '../../data/proposals.api';
 import { ReviewProposalsPageComponent } from './review-proposals-page.component';
 
@@ -12,13 +13,16 @@ describe('Game proposals review', () => {
   let fixture: ComponentFixture<ReviewProposalsPageComponent>;
   let page: HTMLElement;
   let pending: jasmine.Spy;
+  let refreshGames: jasmine.Spy;
   let review: jasmine.Spy;
 
   beforeEach(async () => {
     pending = jasmine.createSpy('pending').and.resolveTo([game]);
+    refreshGames = jasmine.createSpy('refreshGames');
     review = jasmine.createSpy('review');
     await TestBed.configureTestingModule({
       providers: [
+        { provide: GameStore, useValue: { refresh: refreshGames } },
         { provide: ProposalsApi, useValue: { pending, review } },
         { provide: SessionService, useValue: { state: signal({ status: 'admin' }) } },
       ],
@@ -40,6 +44,7 @@ describe('Game proposals review', () => {
     approve.click();
     approve.click();
     await render();
+    expect(refreshGames).toHaveBeenCalledTimes(1);
     expect(review).toHaveBeenCalledOnceWith('1', null, jasmine.any(AbortSignal));
     expect(page.textContent).toContain('Fixture game: Approved.');
     expect(page.textContent).toContain('There are no pending proposals.');

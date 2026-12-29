@@ -71,7 +71,7 @@
           <li>
             <h3>
               @if (proposal.status === 'approved') {
-                <a [routerLink]="['/games', proposal.slug]">{{ proposal.name }}</a>
+                <a [href]="'/games/' + proposal.slug">{{ proposal.name }}</a>
               } @else {
                 {{ proposal.name }}
               }
