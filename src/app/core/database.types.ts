@@ -132,6 +132,11 @@ export type Database = {
               "upvotes": number,"voted": boolean
             }[]
                            },
+"submit_game_proposal":
+{ Args: { "p_actor": string,"p_extra_genres": (Database["public"]['Enums']["genre"])[],"p_main_genre": Database["public"]['Enums']["genre"],"p_name": string,"p_platforms": (Database["public"]['Enums']["platform"])[],"p_qid": string }; Returns: {
+              "game_id": string,"status": Database["public"]['Enums']["game_status"],"submitted": boolean
+            }[]
+                           },
 "update_link":
 { Args: { "p_description": string,"p_id": string,"p_language": Database["public"]['Enums']["link_language"],"p_tags": (string)[],"p_title": string,"p_type": Database["public"]['Enums']["link_type"] }; Returns: undefined
                            }
