@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Game Proposals
-status: executing
-stopped_at: Completed 05-05-PLAN.md
-last_updated: "2026-12-29T22:47:54.350Z"
+status: verifying
+stopped_at: Phase 05 automated checks passed; awaiting user acceptance
+last_updated: "2026-12-29T22:57:20.722Z"
 last_activity: 2026-12-29
-last_activity_desc: Phase 04 complete, transitioned to Phase 5
-state_head: 47230780e72af52577655a460f075f0de4df99c6
+last_activity_desc: Phase 05 automated checks passed
+state_head: ad33e29ed3bb10db3aa530ddb2cdeea186a7d075
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 49
-  completed_plans: 47
+  completed_plans: 48
   percent: 57
 ---
 
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-12-28)
 
 ## Current Position
 
-Phase: 05 (Game Proposals) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-29 — Phase 04 complete, transitioned to Phase 5
+Phase: 05 (Game Proposals) — awaiting manual acceptance
+Plan: 6 of 6 executed
+Status: Verifying
+Last activity: 2026-12-29 — Phase 05 automated checks passed
 
 Progress: [██████░░░░] 57%
 
@@ -186,7 +186,7 @@ None yet.
 - [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
 - [Phase 7]: 07-01-PLAN.md was written before Phase 2 and must take over the README checklist "Settings of the hosted project" (email hook, password-guessing limits); backup and restore must reach the hosted database, and risk T-02-18 is judged again then
 - [Phase 7]: The user must create the Supabase project (region is hard to change later)
-- [Phase 5]: Which Wikidata entries may be proposed (DLC, editions, bundles) is undecided
+- [Phase 5]: The MVP uses standalone video games. Explicit DLC, expansion, compilation, bundle and mod classifications are excluded.
 
 ## Deferred Items
 
@@ -198,6 +198,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-29T22:47:53.905Z
-Stopped at: Completed 05-05-PLAN.md
-Resume file: .planning/phases/05-game-proposals/05-06-PLAN.md
+Last session: 2026-12-29T22:57:20.315Z
+Stopped at: Phase 05 automated checks passed; awaiting user acceptance
+Resume file: .planning/phases/05-game-proposals/05-UAT.md

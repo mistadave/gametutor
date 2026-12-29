@@ -197,7 +197,7 @@ Plans:
   2. Member sees in the search results when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
   3. Admin can approve a proposal, and only then does the game appear in the public catalogue, or reject it, which requires a reason
   4. Member can see the status of each of their proposals, including the reason for a rejection
-**Plans:** 5/6 plans executed
+**Plans:** 6/6 plans executed
 **Wave 1**
 - [x] 05-01-PLAN.md · Store a pending proposal and reserve its Wikidata ID
 
@@ -214,7 +214,7 @@ Plans:
 - [x] 05-05-PLAN.md · Show proposal history and give admins a review screen
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 05-06-PLAN.md · Verify the proposal lifecycle and local backups
+- [x] 05-06-PLAN.md · Verify the proposal lifecycle and local backups
 **UI hint**: yes
 
 ### Phase 6: Reports and Admin Queue
@@ -256,6 +256,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
 | 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
-| 5. Game Proposals | 5/6 | In Progress | - |
+| 5. Game Proposals | 6/6 | In Progress | - |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |
 | 7. Public Release | 0/1 | Not started | - |
