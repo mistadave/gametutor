@@ -197,7 +197,24 @@ Plans:
   2. Member sees in the search results when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
   3. Admin can approve a proposal, and only then does the game appear in the public catalogue, or reject it, which requires a reason
   4. Member can see the status of each of their proposals, including the reason for a rejection
-**Plans**: TBD
+**Plans:** 0/6 plans complete
+**Wave 1**
+- [ ] 05-01-PLAN.md · Store a pending proposal and reserve its Wikidata ID
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 05-02-PLAN.md · Search Wikidata and submit trusted metadata
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 05-03-PLAN.md · Let a member find a game and submit it from the portal
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 05-04-PLAN.md · Decide proposals and expose member history in the database
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 05-05-PLAN.md · Show proposal history and give admins a review screen
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 05-06-PLAN.md · Verify the proposal lifecycle and local backups
 **UI hint**: yes
 
 ### Phase 6: Reports and Admin Queue
@@ -239,6 +256,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
 | 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
-| 5. Game Proposals | 0/TBD | Not started | - |
+| 5. Game Proposals | 0/6 | Planned | - |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |
 | 7. Public Release | 0/1 | Not started | - |
