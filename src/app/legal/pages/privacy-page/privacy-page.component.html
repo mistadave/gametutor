@@ -58,6 +58,10 @@
     <li>the times of your recent successful submissions, to enforce the hourly limit for members</li>
     <li>each link you upvote and when you voted, linked to your account</li>
     <li>
+      each game you propose, its Wikidata ID and catalogue details, your account, when you
+      submitted it and its status. A decision adds the reviewing admin, the time and any rejection reason.
+    </li>
+    <li>
       in the private moderation log: the game, link title and identifier, whether the link was
       removed or restored, when, by which admin, and the reason for a removal
     </li>
@@ -83,6 +87,11 @@
     </li>
     <li>Your email address: you and the admin.</li>
     <li>The reason for a suspension: you and the admin.</li>
+    <li>
+      Everyone can see approved games in the catalogue. Members who can propose games can see whether a
+      Wikidata entry is already pending, approved or rejected. The proposal history and any rejection
+      reason appear in the proposer's account. The admin can see pending proposals in the review queue.
+    </li>
     <li>Everyone can see the number of upvotes on a visible link. The portal keeps individual votes private.</li>
   </ul>
   <p>
@@ -126,6 +135,7 @@
     <li>Accepted guidelines: to know what you agreed to.</li>
     <li>Suspension: to apply it and to tell you why.</li>
     <li>Links: to show them on the game's page and to keep a removed address from being added again.</li>
+    <li>Game proposals: to review suggested games, show you the decision and prevent duplicate proposals.</li>
     <li>Upvotes and their dates: to rank tutorial links and games.</li>
     <li>Moderation log: to trace who removed or restored a link and when.</li>
     <li>Sign-in records and server logs: to keep the portal safe and to find faults.</li>
@@ -138,6 +148,11 @@
   <p>
     A hosting provider serves the pages, and a database provider runs the database and the sign-in.
     Neither is chosen yet. Both will be named here before the portal is released to the public.
+  </p>
+  <p>
+    When you search for a game to propose, the portal server sends the search terms to Wikidata.
+    It also sends Wikidata the entry IDs it looks up or checks at submission. These requests come
+    from the portal server and do not include your account details or the review record.
   </p>
 </section>
 
@@ -163,6 +178,10 @@
       Submission times count for one hour. Expired entries are cleared when you next successfully add
       a link, and any remaining entries are removed if your account is deleted.
     </li>
+    <li>
+      Game proposals and decisions are kept so the same game cannot be proposed again. Deleting an
+      account removes its association with the proposal or decision.
+    </li>
     <li>Upvotes: until you withdraw the vote, your account is deleted or the link is deleted.</li>
     <li>
       Moderation log: the database keeps it after a link or account is deleted. The log has no
@@ -170,7 +189,7 @@
     </li>
     <li>Server logs: as long as the hosting provider or web server keeps them.</li>
     <li>
-      Backups: the admin makes them by hand, as a file with the accounts, games and links, but
+      Backups: the admin makes them by hand, as a file with the accounts, games, proposals and links, but
       without sign-in records and without the log of sign-in events. A backup is kept until the admin
       deletes it, so it can still hold data that was deleted later.
     </li>

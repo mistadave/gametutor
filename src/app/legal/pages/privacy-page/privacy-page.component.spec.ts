@@ -87,13 +87,22 @@ describe('PrivacyPageComponent', () => {
       'Links: a link you delete is removed from the database at once. A link the admin removed is ' +
         'kept, so that it can be restored.',
     );
-    expect(kept.join(' ')).toContain('as a file with the accounts, games and links, but without');
+    expect(kept.join(' ')).toContain('as a file with the accounts, games, proposals and links, but without');
     expect(texts(page, 9, 'p').at(-1)).toBe(
       'You can edit or delete your own links on "My links", unless your account is suspended or the ' +
         'admin removed the link. What you added may remain after your account is deleted, shown as ' +
         '"former member". Your pseudonyms stay reserved, and the log of sign-in events and older ' +
         'backups may still hold your data.',
     );
+  });
+
+  it('describes game proposal records, access and the Wikidata search request', async () => {
+    const text = (await render()).textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain('each game you propose, its Wikidata ID and catalogue details');
+    expect(text).toContain('whether a Wikidata entry is already pending, approved or rejected');
+    expect(text).toContain("the proposer's account");
+    expect(text).toContain('the portal server sends the search terms to Wikidata');
+    expect(text).toContain('accounts, games, proposals and links');
   });
 
   it('says when the browser asks YouTube for a title, and what YouTube then sees', async () => {
