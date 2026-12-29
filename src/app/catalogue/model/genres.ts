@@ -42,7 +42,7 @@ const OTHER = describe('other');
 export const genreInfo = (value: string): GenreInfo => BY_VALUE.get(value) ?? OTHER;
 
 /** The main genre, then the extra genres in the fixed order, for example 'RPG, Strategy'. */
-export const genreLabels = (game: Game): string => {
+export const genreLabels = (game: Pick<Game, 'mainGenre' | 'extraGenres'>): string => {
   const main = genreInfo(game.mainGenre);
   const extras = new Set(game.extraGenres.map((value) => genreInfo(value).value));
   extras.delete(main.value);

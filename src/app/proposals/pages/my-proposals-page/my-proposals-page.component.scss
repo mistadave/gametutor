@@ -1,0 +1,48 @@
+:host,
+section,
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+form,
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+app-input-field {
+  width: min(100%, var(--search-width));
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  gap: var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  padding: var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  align-items: center;
+}
+
+[role='status']:empty {
+  position: absolute;
+}

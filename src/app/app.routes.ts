@@ -32,6 +32,16 @@ export const routes: Routes = [
     }],
   },
   {
+    path: 'my-proposals',
+    loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
+    data: { access: 'signedIn' },
+    children: [{
+      path: '',
+      title: 'My proposals',
+      loadComponent: () => import('./proposals').then((m) => m.MyProposalsPageComponent),
+    }],
+  },
+  {
     path: 'admin/members',
     loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
     data: { access: 'admin' },

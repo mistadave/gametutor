@@ -23,5 +23,5 @@ export const PLATFORMS: readonly PlatformInfo[] = Constants.public.Enums.platfor
 }));
 
 /** The platforms of a game, in the fixed order. Values the app does not know are left out. */
-export const platformInfos = (game: Game): PlatformInfo[] =>
+export const platformInfos = (game: Pick<Game, 'platforms'>): PlatformInfo[] =>
   PLATFORMS.filter((platform) => game.platforms.includes(platform.value));
