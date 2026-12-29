@@ -1,0 +1,44 @@
+@let account = session();
+<header>
+  <a
+    class="wordmark"
+    routerLink="/games"
+    routerLinkActive
+    [routerLinkActiveOptions]="pageMatch"
+    ariaCurrentWhenActive="page"
+  >
+    <app-icon name="gamepad" />
+    <span>Gametutor</span>
+  </a>
+  <nav aria-label="Account" [attr.aria-busy]="account.status === 'unknown' || null"
+    [class.full-row]="account.status !== 'signedOut'">
+    @if (account.status === 'signedOut') {
+      <a appButton routerLink="/sign-in" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+        ariaCurrentWhenActive="page">Sign in</a>
+    } @else if (account.status !== 'unknown') {
+      @if (account.status === 'admin') {
+        <a appButton routerLink="/admin/members" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">Members</a>
+        <a appButton routerLink="/admin/game-proposals" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">Game proposals</a>
+      }
+      <!-- Named one by one: without the account details nobody is known to have joined. -->
+      @if (account.status === 'member' || account.status === 'suspended' || account.status === 'admin') {
+        <a appButton routerLink="/my-links" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">My links</a>
+        <a appButton routerLink="/my-proposals" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">My proposals</a>
+      }
+      @if (account.status === 'joining') {
+        <a appButton routerLink="/join" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page">Finish joining</a>
+      } @else {
+        <a appButton routerLink="/account" routerLinkActive [routerLinkActiveOptions]="pageMatch"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="account.pseudonym ? 'Your account: ' + account.pseudonym : null"
+        >{{ account.pseudonym || 'Account' }}</a>
+      }
+      <button appButton type="button" (click)="signedOut.emit()">Sign out</button>
+    }
+  </nav>
+</header>

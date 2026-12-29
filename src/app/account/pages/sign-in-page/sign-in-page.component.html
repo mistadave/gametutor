@@ -1,0 +1,25 @@
+@let current = state();
+@if (!signInForm().submitting() && current.status === 'unknown') {
+  <app-status-message kind="loading" text="Checking your sign-in…" />
+} @else if (!signInForm().submitting() && current.status !== 'signedOut') {
+  <app-status-message kind="empty" heading="You are already signed in" [headingLevel]="1"
+    [text]="current.pseudonym ? 'Signed in as ' + current.pseudonym + '.' : ''">
+    <a appButton variant="primary" routerLink="/games">Back to games</a>
+  </app-status-message>
+} @else {
+  <h1>Sign in</h1>
+  <form class="form" [formRoot]="signInForm">
+    @if (problem()) {
+      <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
+    }
+    <app-input-field label="Email" type="email" autocomplete="username" [plain]="true" [formField]="signInForm.email" />
+    <app-input-field label="Password" autocomplete="current-password" [formField]="signInForm.password"
+      [type]="showPassword() ? 'text' : 'password'" [plain]="true" />
+    <app-checkbox label="Show password" [checked]="showPassword()" (checkedChange)="showPassword.set($event)" />
+    <button appButton variant="primary" type="submit" [attr.aria-disabled]="signInForm().submitting() || null">
+      {{ signInForm().submitting() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+  <p class="help">Forgot your password? Ask the admin for a recovery link. The portal sends no email.</p>
+  <p class="help">Accounts are by invitation only.</p>
+}

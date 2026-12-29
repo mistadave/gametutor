@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. It is built for friends and a small group: anyone can browse, but accounts are by invitation only.
+A community-driven game tutorial portal. Games are shown as tiles; clicking a game shows links to useful material about it, such as YouTube videos and blog posts. Members add and upvote these links under their pseudonym. They can propose missing games from Wikidata, and an admin reviews those proposals. It is built for friends and a small group: anyone can browse, but accounts are by invitation only.
 
 ## Core Value
 
@@ -12,31 +12,33 @@ For any game in the catalogue, a visitor quickly finds the tutorial links the gr
 
 ### Validated
 
-Inferred from the existing code (runs on mock data only):
-
-- ✓ Games are listed on a home page — existing
-- ✓ Games can be filtered by name — existing
-- ✓ A game has a detail page showing platform and genre — existing
-- ✓ Unknown routes show a not-found page — existing
+- ✓ The whole interface has a gaming-inspired visual design — Phase 1
+- ✓ Games are displayed as designed tiles with name, genre and platforms — Phase 1
+- ✓ Anyone can browse games without an account — Phase 1 (links follow in Phase 3)
+- ✓ Games can be filtered by name, platform and genre, and the filtered view can be shared as a link — Phase 1
+- ✓ A game has its own page with platforms, genre and a link to Wikidata — Phase 1
+- ✓ Unknown addresses show a not-found page — Phase 1
+- ✓ Accounts are available only through a personal invite link created by the admin — Phase 2
+- ✓ Members sign in under a unique pseudonym, which they can change — Phase 2
+- ✓ User guidelines and a privacy notice are published, and every member accepts the guidelines — Phase 2
+- ✓ The admin can suspend and reinstate members and create recovery links — Phase 2
+- ✓ Games and accounts can be backed up and restored on the local stack — Phase 2
+- ✓ Members propose missing games using Wikidata and can see their proposal status and rejection reasons — Phase 5
+- ✓ The admin approves a game into the public catalogue or rejects it with a reason — Phase 5
 
 ### Active
 
-- [ ] The whole interface has a gaming-inspired visual design
-- [ ] Games are displayed as designed tiles with name, genre and platforms
 - [ ] A game's page lists its real tutorial links, best-voted first
-- [ ] Anyone can browse games and links without an account
-- [ ] Accounts are available only through a personal invite link created by the admin
-- [ ] Members act under a pseudonym; anonymous posting is impossible
+- [ ] The portal is reachable at a public web address (Phase 7, at a time the user picks)
+- [ ] Anyone can browse links without an account
+- [ ] Everything a member adds shows their pseudonym; anonymous posting is impossible
 - [ ] Members can add a link with URL, title, type, tags, short description and language
 - [ ] Links can be filtered by type and language
-- [ ] Games can be filtered by platform and genre, and sorted by popular and trending
+- [ ] Games can be sorted by popular and trending
 - [ ] Members can edit and delete their own links
 - [ ] Members can upvote links
 - [ ] Members can report broken or unsuitable links to the admin
-- [ ] Members can propose missing games by searching Wikidata, which supplies name, genre and platform
-- [ ] Admin approves or rejects proposed games
 - [ ] Admin can delete posts and links that violate the user guidelines
-- [ ] User guidelines are published in the app, as the basis for moderation, and accepted by each member
 - [ ] Admin is notified in a chat channel of new reports and proposals
 
 Full list with IDs: `.planning/REQUIREMENTS.md`
@@ -85,21 +87,24 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - **Security**: Member and admin permissions are enforced in the database, not only in the UI — the frontend talks to Supabase directly
 - **Modularity**: Features are self-contained modules and the interface is built from reusable components — applies to every phase; rules are D-15 to D-20 in `.planning/phases/01-public-game-catalogue/01-CONTEXT.md`
 - **Game data**: Wikidata, with the provider stored per game — IGDB may be added later; its terms and server-side credentials apply only then
+- **Simplicity (KISS)**: Build the simplest thing that meets the requirement. No abstraction, option, dependency or test tool without a present need. Not a reason to cut database access rules, protection of accounts and links, or tested backups — requested by the user; applies to all phases
+- **Versioning**: Every finished phase and every fix outside a phase updates the version by Semantic Versioning, in `package.json` and `package-lock.json` (`npm version <major|minor|patch> --no-git-tag-version`), and adds an entry to `CHANGELOG.md` in the same commit. Until the public release the version stays at 0.x: MINOR for a finished phase, new features or breaking changes, PATCH for fixes only (Phase 1 is 0.1.0, Phase 2 is 0.2.0). The public release (Phase 7) is 1.0.0; from then on MAJOR is for a change that breaks an existing installation or needs manual steps on update. Check that the README still fits — requested by the user; applies to all phases
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Build for friends / a small group | Reliable for real use, without the abuse handling a public site needs | — Pending |
-| Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | — Pending |
+| Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | ✓ Good (Phase 2) |
 | Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
-| Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | — Pending |
-| Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | — Pending |
-| Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | — Pending |
+| Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | ✓ Good (Phase 5) |
+| Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | ✓ Good (Phase 1) |
+| Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | ✓ Good (Phase 1) |
 | Accept pauses of the free Supabase project | No cost or extra job; the portal shows a clear message | — Pending |
-| Supabase as backend | Database, login and access rules as a ready service | — Pending |
-| Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | — Pending |
-| Modular app with reusable UI components | Requested by the user; later phases build on the same parts instead of repeating them | — Pending |
+| Supabase as backend | Database, login and access rules as a ready service | ✓ Good locally (Phase 2), hosted untried |
+| Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | ✓ Good (Phase 1) |
+| Modular app with reusable UI components | Requested by the user; later phases build on the same parts instead of repeating them | ✓ Good (Phase 1) |
+| Public release as its own Phase 7 | The user tests locally for now and publishes at a time of their choice; invites to real friends need it | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
 | Vertical MVP phases | Each phase delivers something usable | — Pending |
 | Comments deferred to v2 | Finish the core loop first | — Pending |
@@ -122,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-27 after adding the modularity constraint*
+*Last updated: 2026-12-30 after Phase 5*

@@ -10,7 +10,13 @@ export interface GameFilter {
   q: string;
   genres: Genre[];
   platforms: Platform[];
+  sort?: GameSort;
 }
+
+export type GameSort = 'popular' | 'trending';
+
+export const readSort = (value: string | null): GameSort | undefined =>
+  value === 'popular' || value === 'trending' ? value : undefined;
 
 /** A text as search compares it: without case, accents, apostrophes and surrounding spaces. */
 export const normalise = (text: string): string =>
@@ -53,17 +59,22 @@ export const offeredPlatforms = (games: Game[], filter: GameFilter): PlatformInf
 // Only readFilter and toQueryParams know the names of the parameters.
 
 /** Anyone can write an address, so only values of the database enums pass, in their order. */
-export const readFilter = (params: ParamMap): GameFilter => ({
-  q: params.get('q') ?? '',
-  genres: Constants.public.Enums.genre.filter((genre) => params.getAll('genre').includes(genre)),
-  platforms: Constants.public.Enums.platform.filter((platform) =>
-    params.getAll('platform').includes(platform),
-  ),
-});
+export const readFilter = (params: ParamMap): GameFilter => {
+  const sort = readSort(params.get('sort'));
+  return {
+    q: params.get('q') ?? '',
+    genres: Constants.public.Enums.genre.filter((genre) => params.getAll('genre').includes(genre)),
+    platforms: Constants.public.Enums.platform.filter((platform) =>
+      params.getAll('platform').includes(platform),
+    ),
+    ...(sort ? { sort } : {}),
+  };
+};
 
 /** The keys are in the order of the address. `null` takes a parameter out of it. */
-export const toQueryParams = ({ q, genres, platforms }: GameFilter): Params => ({
+export const toQueryParams = ({ q, genres, platforms, sort }: GameFilter): Params => ({
   q: q || null,
   genre: genres.length ? genres : null,
   platform: platforms.length ? platforms : null,
+  ...(sort ? { sort } : {}),
 });

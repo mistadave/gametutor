@@ -1,0 +1,26 @@
+@let current = view();
+@if (current.step === 'unknown') {
+  <app-status-message kind="loading" text="Checking your sign-in…" />
+} @else if (current.step === 'ready' || current.step === 'checking' || current.step === 'unreachable') {
+  <app-link-step
+    heading="You're invited"
+    text="Accept the invitation to create your account. An invite link works once and is valid for 24 hours."
+    action="Accept invitation"
+    [pending]="current.step === 'checking'"
+    [failed]="current.step === 'unreachable'"
+    [tooMany]="current.step === 'unreachable' && current.tooMany === true"
+    (accepted)="accept()"
+  />
+} @else if (current.step === 'accepted') {
+  <h1 #heading tabindex="-1">Create your account</h1>
+  <app-join-form [email]="current.email" (joined)="finish($event, current.email)" (linkDead)="showDeadLink()" />
+} @else {
+  <app-link-problem
+    kind="invite"
+    [problem]="current.step"
+    [pseudonym]="state().pseudonym"
+    [pending]="signingOut()"
+    (signOut)="signOutAndContinue()"
+    (reload)="reload()"
+  />
+}

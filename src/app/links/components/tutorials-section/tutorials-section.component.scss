@@ -1,0 +1,63 @@
+@use 'mixins' as *;
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-2xl);
+}
+
+// The button moves below the heading when there is no room beside it.
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+.access {
+  color: var(--color-text-muted);
+}
+
+// Side by side where there is room, so that the list starts high up.
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  @include wide {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+
+  p {
+    color: var(--color-text-muted);
+  }
+}
+
+// As high as its button, so that nothing below jumps when the button appears.
+.counting {
+  min-height: var(--control-height);
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

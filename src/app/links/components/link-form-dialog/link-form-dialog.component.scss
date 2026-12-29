@@ -1,0 +1,44 @@
+// Label, address and line, spaced like a field.
+.address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  overflow-wrap: anywhere;
+}
+
+.address-label,
+.address-hint {
+  font-size: var(--font-size-label);
+}
+
+.address-label {
+  font-weight: 700;
+}
+
+.address-hint,
+.title-line {
+  color: var(--color-text-muted);
+}
+
+.title-line {
+  font-size: var(--font-size-label);
+  overflow-wrap: anywhere;
+}
+
+// Only with a text, so that the empty line adds no space below the field.
+.title-line:not(:empty) {
+  padding-top: var(--space-xs);
+}
+
+.tags-in-use {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--font-size-label);
+
+  // A tag of 30 characters without a space must fit on a narrow screen.
+  button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

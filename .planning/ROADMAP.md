@@ -16,11 +16,11 @@ The app is modular in every phase. Phase 1 creates the shared UI components and 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design
-- [ ] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym
-- [ ] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them
-- [ ] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first
-- [ ] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides
+- [x] **Phase 1: Public Game Catalogue** - Anyone can browse, search and filter real games, in the new gaming design (completed 2026-12-27)
+- [x] **Phase 2: Members by Invitation** - Friends join through a personal invite and sign in under a pseudonym (completed 2026-12-28)
+- [x] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them (completed 2026-12-29)
+- [x] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first (completed 2026-12-29)
+- [x] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides (completed 2026-12-30)
 - [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
 - [ ] **Phase 7: Public Release** - The portal opens at a public address; the user picks the time, any time after Phase 1
 
@@ -38,7 +38,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Every page, including the not-found page, has the same gaming-inspired look, matching the design the user approved for this phase
   5. Visitor sees Wikidata credited as the data source and can follow a link from a game's page to that game on Wikidata
   6. Buttons, filter buttons, tiles, tags, input fields and loading, empty and error messages each exist once as a shared component, and every page uses these instead of its own copy
-**Plans:** 11/11 plans executed
+**Plans:** 11/11 plans complete
 
 Plans:
 **Wave 1**
@@ -73,7 +73,45 @@ Plans:
   3. Visitor can read the user guidelines and the privacy notice without an account, and a new member is asked to accept the guidelines before contributing
   4. Admin can see the member list and suspend or reinstate a member; a suspended member can still browse and sees that they cannot contribute
   5. Admin can restore a backup and find the games and member accounts as they were, with members able to sign in
-**Plans**: TBD
+**Plans:** 14/14 plans complete
+
+Plans:
+**Wave 1**
+- [x] 02-01-PLAN.md — Tracer: a command creates the admin's link and the join page accepts it
+
+**Wave 2** *(after Wave 1)*
+- [x] 02-02-PLAN.md — Access rules, pseudonyms and links tested against strangers; check for secret keys
+
+**Wave 3** *(after Wave 2)*
+- [x] 02-03-PLAN.md — User guidelines and privacy notice for everyone, with a contact setting
+
+**Wave 4** *(after Wave 3, two plans without shared files)*
+- [x] 02-04-PLAN.md — Backup and restore commands, proven up to a member signing in again
+- [x] 02-05-PLAN.md — Shared form parts: text field, checkbox, button states, messages, time limit
+
+**Wave 5** *(after Wave 4, two plans without shared files)*
+- [x] 02-06-PLAN.md — The invitee joins with password, pseudonym and accepted guidelines
+- [x] 02-07-PLAN.md — The portal knows who is signed in; a rejected sign-in never hides the games
+
+**Wave 6** *(after Wave 5)*
+- [x] 02-08-PLAN.md — Sign-in, staying signed in, sign-out; header and suspended notice
+
+**Wave 7** *(after Wave 6, two plans without shared files)*
+- [x] 02-09-PLAN.md — Account page with pseudonym change; protected addresses explain themselves
+- [x] 02-10-PLAN.md — Links, member list, suspension and removal for the admin only, in database and Edge Function
+
+**Wave 8** *(after Wave 7)*
+- [x] 02-11-PLAN.md — Interrupted joining, and a new password through a recovery link
+
+**Wave 9** *(after Waves 7 and 8)*
+- [x] 02-12-PLAN.md — The admin invites a friend in the app and copies the link
+
+**Wave 10** *(after Wave 9)*
+- [x] 02-13-PLAN.md — Member list: renew, recover, remove invites, suspend and reinstate
+
+**Wave 11** *(after Waves 4 and 10)*
+- [x] 02-14-PLAN.md — Automatic checks, instructions for the admin, full run in both hosting variants
+
 **UI hint**: yes
 
 ### Phase 3: Tutorial Links
@@ -87,7 +125,45 @@ Plans:
   3. Visitor can filter a game's links by type and by language
   4. Member can see all their own links on "My links", edit everything except the URL, and delete them; they cannot change anyone else's links
   5. Admin can remove any link with a reason and restore it; a removed link disappears for visitors, and its author sees the reason on "My links"
-**Plans**: TBD
+**Plans:** 14/14 plans complete
+
+Plans:
+**Wave 1**
+- [x] 03-01-PLAN.md — Tracer, first half: links in the database; the rules, tested against strangers
+
+**Wave 2** *(after Wave 1)*
+- [x] 03-02-PLAN.md — Tracer, second half: a member's link stands on the game's page for every visitor
+
+**Wave 3** *(after Wave 2, two plans without shared files)*
+- [x] 03-03-PLAN.md — A member adds a link in a dialog; everybody else reads why they cannot
+- [x] 03-04-PLAN.md — The complete link row; a stale sign-in never hides the links
+
+**Wave 4** *(after Wave 3)*
+- [x] 03-05-PLAN.md — The complete form: tags, description, clear errors, and the way to a link that is already listed
+
+**Wave 5** *(after Wave 4)*
+- [x] 03-06-PLAN.md — YouTube titles of videos and playlists fill themselves in; tags in use are suggested
+
+**Wave 6** *(after Wave 5, two plans without shared files)*
+- [x] 03-07-PLAN.md — Filters by type and language, kept in the address
+- [x] 03-08-PLAN.md — "My links": all own links on one page; only the author can change them
+
+**Wave 7** *(after Wave 6)*
+- [x] 03-09-PLAN.md — "My links" names game and removal reason, and is one click away in the header
+
+**Wave 8** *(after Wave 7)*
+- [x] 03-10-PLAN.md — Edit and delete own links
+
+**Wave 9** *(after Wave 8)*
+- [x] 03-11-PLAN.md — The admin removes links with a reason and restores them
+
+**Wave 10** *(after Wave 9, two plans without shared files)*
+- [x] 03-12-PLAN.md — Link count on every tile
+- [x] 03-13-PLAN.md — Guidelines and privacy notice in version 2
+
+**Wave 11** *(after Wave 10)*
+- [x] 03-14-PLAN.md — Links in demo data, backup and restore; version 0.3.0, full run in both hosting variants
+
 **UI hint**: yes
 
 ### Phase 4: Upvotes and Ranking
@@ -100,7 +176,15 @@ Plans:
   2. Visitor sees a game's links sorted by upvotes, with the newest first on ties
   3. Visitor can sort games by popular (total upvotes on their links) and by trending (recent upvotes and new links)
   4. After a member's account is deleted, their links are still listed as posted by "former member", and their upvotes no longer count
-**Plans**: TBD
+**Plans:** 3/3 plans complete
+**Wave 1**
+- [x] 04-01-PLAN.md · Cast and withdraw a vote from a game page
+
+**Wave 2**
+- [x] 04-02-PLAN.md · Sort the catalogue by Popular and Trending
+
+**Wave 3**
+- [x] 04-03-PLAN.md · Verify lifecycle, backup and browser behavior
 **UI hint**: yes
 
 ### Phase 5: Game Proposals
@@ -113,7 +197,24 @@ Plans:
   2. Member sees in the search results when a game is already in the catalogue, already proposed or previously rejected, and cannot propose it again
   3. Admin can approve a proposal, and only then does the game appear in the public catalogue, or reject it, which requires a reason
   4. Member can see the status of each of their proposals, including the reason for a rejection
-**Plans**: TBD
+**Plans:** 6/6 plans complete
+**Wave 1**
+- [x] 05-01-PLAN.md · Store a pending proposal and reserve its Wikidata ID
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 05-02-PLAN.md · Search Wikidata and submit trusted metadata
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 05-03-PLAN.md · Let a member find a game and submit it from the portal
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 05-04-PLAN.md · Decide proposals and expose member history in the database
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 05-05-PLAN.md · Show proposal history and give admins a review screen
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [x] 05-06-PLAN.md · Verify the proposal lifecycle and local backups
 **UI hint**: yes
 
 ### Phase 6: Reports and Admin Queue
@@ -151,10 +252,10 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Public Game Catalogue | 11/11 | In Progress | - |
-| 2. Members by Invitation | 0/TBD | Not started | - |
-| 3. Tutorial Links | 0/TBD | Not started | - |
-| 4. Upvotes and Ranking | 0/TBD | Not started | - |
-| 5. Game Proposals | 0/TBD | Not started | - |
+| 1. Public Game Catalogue | 11/11 | Complete    | 2026-12-27 |
+| 2. Members by Invitation | 14/14 | Complete    | 2026-12-28 |
+| 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
+| 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
+| 5. Game Proposals | 6/6 | Complete    | 2026-12-30 |
 | 6. Reports and Admin Queue | 0/TBD | Not started | - |
 | 7. Public Release | 0/1 | Not started | - |

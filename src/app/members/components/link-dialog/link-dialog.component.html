@@ -1,0 +1,19 @@
+<app-dialog [heading]="heading()" [open]="open()" (closed)="closed.emit()">
+  @if (link(); as shown) {
+    <p>Copy it now. It is shown only once. It works once and {{ shown.joined ? 'expires within 24 hours' : 'is valid for 24 hours' }}.</p>
+    <p>Send it only to this person: anyone who has it can use it.</p>
+    @if (shown.earlier) {
+      <p>Use the newest link. An earlier one may no longer work.</p>
+    }
+    <app-input-field #field label="Link" [value]="shown.url" [readonly]="true"
+      (focusin)="selectAll($event)" (click)="selectAll($event)" />
+    @if (failed()) {
+      <app-notice kind="alert" role="alert"><p>Copying didn't work. Select the link and copy it by hand.</p></app-notice>
+    }
+    <p role="status">{{ copied() ? 'Link copied.' : '' }}</p>
+    <div class="actions">
+      <button appButton variant="primary" type="button" autofocus (click)="copy(shown.url)">Copy link</button>
+      <button appButton type="button" (click)="open.set(false)">Close link</button>
+    </div>
+  }
+</app-dialog>

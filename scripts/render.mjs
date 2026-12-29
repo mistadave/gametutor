@@ -8,26 +8,13 @@
 // /config.json, so that failures can be tested without stopping the backend.
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
-const BUILD = resolve(fileURLToPath(new URL('../dist/gametutor', import.meta.url)));
+import { serveBuild } from './serve-build.mjs';
+
 const LIMIT_MS = 30_000;
-const TYPES = {
-  '.css': 'text/css; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.ico': 'image/x-icon',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.txt': 'text/plain; charset=utf-8',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-};
-
 const [target, expected] = process.argv.slice(2);
 
 try {
@@ -51,7 +38,7 @@ async function check() {
   const server = remote ? undefined : await serveBuild();
   const temp = mkdtempSync(join(tmpdir(), 'render-'));
   try {
-    const page = new URL(target, server && `http://127.0.0.1:${server.address().port}`);
+    const page = new URL(target, server?.base);
     const allowed = [page.host, await backendHost(page)];
     const netLog = join(temp, 'net-log.json');
     const dom = await dumpDom(chrome, page.href, netLog);
@@ -67,43 +54,8 @@ async function check() {
     return `found "${expected}", ${requests.length} requests from the page, none to a foreign host`;
   } finally {
     server?.close();
-    server?.closeAllConnections();
     rmSync(temp, { recursive: true, force: true });
   }
-}
-
-/** Serves the build the way a web host does: unknown paths are the app, unknown files are missing. */
-async function serveBuild() {
-  const index = join(BUILD, 'index.html');
-  if (!existsSync(index)) {
-    throw new Error(`no build in ${BUILD}, run "npm run build" first`);
-  }
-  const server = createServer((request, response) => {
-    const send = (status, type, body) => {
-      response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
-      response.end(body);
-    };
-    let path;
-    try {
-      path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    } catch {
-      return send(400, TYPES['.txt'], 'bad request');
-    }
-    if (path === '/config.json' && process.env.SUPABASE_URL) {
-      const config = JSON.parse(readFileSync(join(BUILD, 'config.json'), 'utf8'));
-      return send(200, TYPES['.json'], JSON.stringify({ ...config, supabaseUrl: process.env.SUPABASE_URL }));
-    }
-    const file = join(BUILD, path);
-    if (file.startsWith(BUILD + sep) && existsSync(file) && statSync(file).isFile()) {
-      return send(200, TYPES[extname(file)] ?? 'application/octet-stream', readFileSync(file));
-    }
-    if (extname(path)) {
-      return send(404, TYPES['.txt'], 'not found');
-    }
-    return send(200, TYPES['.html'], readFileSync(index));
-  });
-  await new Promise((done, failed) => server.once('error', failed).listen(0, '127.0.0.1', done));
-  return server;
 }
 
 /** The host of the backend, as the app itself learns it. */

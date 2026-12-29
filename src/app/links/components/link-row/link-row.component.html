@@ -1,0 +1,37 @@
+<div class="title">
+  @if (headingLevel() === 2) {
+    <h2 #title tabindex="-1"><ng-container [ngTemplateOutlet]="material" /></h2>
+  } @else {
+    <h3 #title tabindex="-1"><ng-container [ngTemplateOutlet]="material" /></h3>
+  }
+  @if (removedDay()) {
+    <app-tag>Removed</app-tag>
+  }
+</div>
+<ng-template #material>
+  <a [href]="link().url" target="_blank" rel="noopener noreferrer"><span [attr.lang]="lang()">{{ link().title }}</span><app-icon name="external-link" /><span class="visually-hidden"> (opens in new tab)</span></a>
+</ng-template>
+@if (game(); as own) {
+  <p class="game">Game: <a [routerLink]="['/games', own.slug]">{{ own.name }}</a></p>
+}
+<p class="meta"><app-icon [name]="type().icon" />{{ type().label }} · {{ language() }} · {{ domain() }}</p>
+@if (link().description) {
+  <p #description class="description" [class.clamped]="!expanded()" [attr.lang]="lang()">{{ link().description }}</p>
+  @if (cut() || expanded()) {
+    <button appButton type="button" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">{{ expanded() ? 'Show less' : 'Show more' }}<span class="visually-hidden"> of the description of {{ link().title }}</span></button>
+  }
+}
+@if (link().tags.length > 0) {
+  <ul aria-label="Tags">
+    @for (tag of link().tags; track tag) {
+      <li><app-tag>{{ tag }}</app-tag></li>
+    }
+  </ul>
+}
+<p class="byline">Added {{ game() ? '' : 'by ' + (link().pseudonym ?? 'former member') + ' ' }}on {{ day() }} · {{ upvotes() }}</p>
+@if (removedDay(); as removed) {
+  <app-notice kind="alert">
+    <p>Removed {{ game() ? 'by the admin ' : '' }}on {{ removed }}. Reason: {{ link().removalReason }}</p>
+  </app-notice>
+}
+<ng-content />

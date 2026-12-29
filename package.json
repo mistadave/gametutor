@@ -1,13 +1,18 @@
 {
   "name": "gametutor",
-  "version": "1.0.0",
+  "version": "0.3.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng serve --watch --configuration development",
+    "admin": "node scripts/admin.mjs",
+    "demo": "node scripts/demo.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --no-progress --browsers=ChromeHeadlessNoSandbox"
+    "test:ci": "ng test --watch=false --no-progress --browsers=ChromeHeadlessNoSandbox",
+    "test:stack": "node --test --test-concurrency=1 'tests/**/*.test.mjs'"
   },
   "private": true,
   "dependencies": {

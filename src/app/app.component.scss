@@ -8,33 +8,19 @@
   min-height: 100vh;
 }
 
-header {
-  display: flex;
-  align-items: center;
-  height: var(--header-height);
-  padding: 0 var(--space-md);
-  background: var(--color-surface);
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--font-size-heading);
-  line-height: 1.125;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
 main {
   flex: 1 0 auto;
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space-xl) var(--space-md) var(--space-3xl);
+}
+
+.shell-notice {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: var(--space-md) auto 0;
+  padding-inline: var(--space-md);
 }
 
 // Inside the edge: on a narrow screen an outline around the whole width would not be seen.
@@ -51,8 +37,21 @@ footer {
   text-align: center;
 }
 
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-lg);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+  }
+}
+
 @include wide {
-  header,
+  .shell-notice,
   main {
     padding-right: var(--space-xl);
     padding-left: var(--space-xl);

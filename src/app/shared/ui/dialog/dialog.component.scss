@@ -1,0 +1,33 @@
+@use 'mixins' as *;
+
+// No box of its own: a closed dialog must not take a gap in the page around it.
+:host {
+  display: contents;
+}
+
+dialog {
+  @include hard-edge;
+
+  width: min(var(--dialog-width), 100% - var(--space-xl));
+  max-width: none;
+  max-height: calc(100% - var(--space-xl));
+  padding: var(--space-lg);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+h2 {
+  margin: 0;
+}

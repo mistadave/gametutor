@@ -1,4 +1,4 @@
-import { inject, Injectable, resource } from '@angular/core';
+import { inject, Injectable, resource, signal } from '@angular/core';
 
 import { GamesApi } from './games.api';
 
@@ -7,7 +7,14 @@ import { GamesApi } from './games.api';
 export class GameStore {
   private readonly api = inject(GamesApi);
 
+  private readonly version = signal(0);
+
   readonly games = resource({
+    params: () => this.version(),
     loader: ({ abortSignal }) => this.api.listGames(abortSignal),
   });
+
+  refresh(): void {
+    this.version.update((version) => version + 1);
+  }
 }

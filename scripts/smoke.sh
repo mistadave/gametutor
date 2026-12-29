@@ -4,7 +4,8 @@
 #   bash scripts/smoke.sh <base address>
 #
 # Prints one PASS or FAIL line per check and exits 1 if any check failed.
-# Needs curl, Node 22 and CHROME_BIN (for the rendered page, see render.mjs).
+# Needs curl, Node 22 and CHROME_BIN (for the rendered page, see render.mjs), and for the check for
+# secret keys a build in dist/gametutor ("npm run build", see check-secrets.sh).
 # Nothing is stored: the only write it tries has a slug the database never accepts.
 
 set -u
@@ -80,13 +81,14 @@ url=''
 key=''
 request "$base/config.json"
 if [ "$status" = 200 ] && json "$body" '[d.supabaseUrl, d.supabasePublishableKey].every((v) => typeof v === "string" && /^\S+$/.test(v))
-    && /^https?:\/\//.test(d.supabaseUrl) && d.supabasePublishableKey.startsWith("sb_publishable_")'; then
+    && /^https?:\/\//.test(d.supabaseUrl) && d.supabasePublishableKey.startsWith("sb_publishable_")
+    && typeof d.privacyContact === "string"'; then
   url=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).supabaseUrl' "$body")
   url=${url%/}
   key=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).supabasePublishableKey' "$body")
-  pass "/config.json names the backend and a publishable key"
+  pass "/config.json names the backend, a publishable key and the privacy contact"
 else
-  fail "/config.json lacks a backend address or a publishable key (status $status)"
+  fail "/config.json lacks a backend address, a publishable key or privacyContact (status $status)"
 fi
 
 # A visitor on another machine cannot reach a loopback address of this one.
@@ -148,8 +150,18 @@ fi
 # Every page of the app, rendered in a real browser: also proves that nothing comes from a foreign host.
 render() { node "$(dirname "$0")/render.mjs" "$base$1" "$2" || failed=1; }
 render /games 'Elden Ring'
+# Text of the page itself: the footer repeats both titles on every page.
+render /guidelines 'What Gametutor is for'
+render /privacy 'Who is responsible'
 render /games/elden-ring 'Elden Ring'
 render /games/no-such-game 'Game not found'
 render /no-such-page 'Page not found'
+# The account pages, as a visitor without an account or a link sees them.
+render /sign-in 'Accounts are by invitation only.'
+render /join 'This link is incomplete'
+render /admin/members 'You need to be signed in to see this page.'
+render /my-links 'You need to be signed in to see this page.'
+
+bash "$(dirname "$0")/check-secrets.sh" || failed=1
 
 exit "$failed"

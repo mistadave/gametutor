@@ -3,12 +3,19 @@
 [![CI](https://github.com/mistadave/gametutor/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mistadave/gametutor/actions/workflows/ci.yml)
 
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+A game tutorial portal for a small group of friends. Games are shown as tiles, and every game has its
+own page with links to tutorials. Members add the links under their pseudonym; anyone can browse them
+and filter them by type and language. Accounts are by invitation only. There is no upvoting yet. What
+changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
+The frontend is Angular 22. Supabase holds the database, the accounts and the access rules. There is
+no hosted version yet: everything below runs on your own machine.
 
-## Run the whole portal locally
+## Try it locally in Docker
 
-You need Docker and Node 22. The smoke test also needs Chrome or Chromium, named by `CHROME_BIN`.
+You need Docker and Node 22 or newer.
+
+1. Get the packages, start the backend, then the portal:
 
 ```bash
 npm ci
@@ -16,25 +23,162 @@ npx supabase start
 docker compose up --build --detach --wait
 ```
 
-The portal is at http://localhost:8080. The first start downloads the images and takes a while.
+The first start downloads the images and takes a while. The portal is then at http://localhost:8080,
+with 15 games, no accounts and no links.
 
-Check it from end to end:
+2. Create accounts to try it with:
 
 ```bash
-bash scripts/smoke.sh http://localhost:8080
+npm run demo
 ```
 
-Stop both:
+This makes an admin, a member, a suspended member and an open invite, all at `example.com`, and prints
+their addresses, one password for all and the invite link. The password is new with every run.
+
+It also adds a few example links to Elden Ring and Hollow Knight, of several types and languages.
+One of them the admin has removed with a reason, and one belongs to the suspended member. They lead to
+`example.com`, so there is no real tutorial behind them.
+
+3. Sign in at http://localhost:8080/sign-in.
+   - As the member, open a game, add a link and filter the links. Under "My links" you find your own
+     ones, where you can change and delete them, and read why one was removed.
+   - As the admin, remove a link on the page of its game with a reason, and restore it under "Removed
+     links" further down. Open "Members" to invite, suspend and reinstate. No email is ever sent, so
+     you can invite made-up addresses too. Open an invite link in a private window, otherwise you are
+     still signed in as the admin.
+
+For your own account instead of the demo ones, see [Create the admin](#create-the-admin).
+
+Stop both. The games, links and accounts are kept for the next start:
 
 ```bash
 docker compose down
 npx supabase stop
 ```
 
+### If something does not work
+
+| What you see | What helps |
+|--------------|------------|
+| Creating a link says that the server is not responding, often after a restart of the computer | `npx supabase stop`, then `npx supabase start` |
+| The portal shows an old version | `docker compose up --build --detach --wait` again |
+| "Games can't be loaded" | `npx supabase status` shows whether the backend runs |
+| A port is in use | The portal needs 8080 and Supabase 54321 to 54329 |
+| You want to start over | `npx supabase db reset` deletes **all** local data, also every account. Run `npm run backup` first to keep it |
+
+### From another device
+
 The browser talks to the backend itself, so the backend address must be one the browser can reach. The default, `http://127.0.0.1:54321`, only works on this machine. The portal itself also answers on this machine only. To open it from another device, publish it with `PORTAL_BIND=0.0.0.0`, give this machine's LAN address and open the portal under the same address:
 
 ```bash
 PORTAL_BIND=0.0.0.0 SUPABASE_URL=http://<LAN address>:54321 docker compose up --build --detach --wait
+```
+
+## Develop
+
+The backend stays in Docker, and the frontend runs with a server that reloads the page after every
+change:
+
+```bash
+npx supabase start
+npm start
+```
+
+Open http://localhost:4200. It uses the same database as the portal on port 8080, so the demo accounts
+work here too. Printed links begin with `http://localhost:8080`: replace that with
+`http://localhost:4200`.
+
+| You changed | Then |
+|-------------|------|
+| `src/` | Nothing, the page reloads |
+| `supabase/functions/` | `docker restart supabase_edge_runtime_gametutor` |
+| `supabase/config.jsonc`, or added a function | `npx supabase stop`, then `npx supabase start` (keeps the data) |
+| The database | See below |
+
+A change to the database is a new file in `supabase/migrations/`; files that are already there stay
+as they are. This keeps the data:
+
+```bash
+npx supabase migration new <name>
+# write the SQL into the new file, then apply it
+npx supabase db push
+npx supabase test db
+npx supabase gen types --lang=typescript > src/app/core/database.types.ts
+```
+
+The code is split into features (`src/app/catalogue`, `links`, `account`, `members`, `legal`), shared
+interface parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
+
+```bash
+node scripts/check-architecture.mjs
+```
+
+### Versions
+
+The version follows [Semantic Versioning](https://semver.org) and is `0.x` until the public release,
+which will be 1.0.0. New features raise the middle number, fixes alone the last one. Every version has
+an entry in [CHANGELOG.md](CHANGELOG.md), committed together with the new number:
+
+```bash
+npm version minor --no-git-tag-version   # or patch
+```
+
+## Create the admin
+
+Accounts are by invitation, and only the admin invites. There is one admin: you. No screen makes
+one, a command does. It works on the local stack only.
+
+1. Start the portal as described in [Try it locally in Docker](#try-it-locally-in-docker).
+
+2. Make your link, with your own address:
+
+```bash
+npm run admin -- you@example.com
+```
+
+3. Open the printed link, accept the invitation, choose a password and a pseudonym and accept the
+   user guidelines. You are signed in, and "Members" in the header is where you invite others.
+
+The link works once and for 24 hours. No email is sent. It opens the portal on port 8080; for
+`ng serve` replace its beginning with `http://localhost:4200`.
+
+- **Forgotten password:** run the same command again. It prints a link that sets a new password.
+- **Mistyped address:** that made an admin invite for the wrong address, marked "Admin" under
+  "Members" → "Open invites". Run the command again with the right one, join, then remove the wrong
+  entry there.
+- **An existing member:** for an address whose account is not an admin, the command stops and changes
+  nothing. To make that person a second admin on purpose, add `--promote`:
+  `npm run admin -- friend@example.com --promote`. No command or screen takes the role away again.
+
+## Tests
+
+```bash
+# pages and logic of the portal, in headless Chrome
+npm run test:ci
+
+# what the invite function accepts
+node --test supabase/functions/invite-member/logic.test.ts
+
+# access rules, pseudonyms and the starting games, in the database
+npx supabase test db
+
+# tutorial links, invite links, the invite function, the admin and demo accounts, backup and restore,
+# and in a real browser: joining, signing in, inviting and handling tutorial links
+npm run build
+npm run test:stack
+```
+
+- The unit tests and the tests of `test:stack` in a browser need Chrome or Chromium (`CHROME_BIN`).
+- `test db` needs the local stack running (`npx supabase start`).
+- `test:stack` needs the running stack, Docker and a build. It adds accounts at `example.com` to your
+  local database and deletes them again. Its restore test starts a second, temporary stack on the
+  ports 55320 to 55329 and 8084, and leaves your data alone.
+
+The end-to-end check of the running portal (the check for secret keys reads the build in `dist/`):
+
+```bash
+npm run build
+bash scripts/smoke.sh http://localhost:8080
 ```
 
 ## Put the portal on a web server
@@ -46,7 +190,7 @@ The portal is static files plus the Supabase project that holds the games. Eithe
 For an ordinary web host with Apache. The portal must be at the root of a domain with HTTPS (not in a subfolder), and the host must allow rewrite rules in `.htaccess` files.
 
 1. Build: `npm ci && npm run build`
-2. In `dist/gametutor/config.json`, replace the two values with your own. Every build writes the local ones back.
+2. In `dist/gametutor/config.json`, replace the three values with your own: the two of the backend, and `privacyContact`, the contact shown in the privacy notice (no quotes, no backslashes, no `$`). Until it is set, the notice shows a placeholder. Every build writes the local values and an empty contact back.
 3. Upload everything in `dist/gametutor/`, including `.htaccess`. Its name starts with a dot, so many file programs hide it. Without it, links such as `/games/elden-ring` do not open.
 
 To try the Apache rules on your own machine, with the local stack running:
@@ -60,7 +204,7 @@ docker compose --profile webhost rm --stop --force webhost
 
 ### Docker server
 
-The server needs Docker and a copy of this repository. `compose.yaml` takes two variables, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; without them it points at a local stack. They can also go into a `.env` file next to it, which Git ignores.
+The server needs Docker and a copy of this repository. `compose.yaml` takes three variables. `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` name the backend; without them it points at a local stack. `PRIVACY_CONTACT` is the contact shown in the privacy notice (no quotes, no backslashes, no `$`); until it is set, the notice shows a placeholder. All three can go into a `.env` file next to `compose.yaml`. Git ignores that file, so it is the place for the contact.
 
 ```bash
 SUPABASE_URL=https://<project>.supabase.co \
@@ -78,48 +222,81 @@ From any machine with a copy of this repository, Node 22 and Chrome or Chromium 
 bash scripts/smoke.sh https://<your domain>
 ```
 
-Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, and that sign-up is closed.
+Every line must say `PASS`. It checks direct links, response headers, the backend address, that visitors can read but not add games, that sign-up is closed, and that the pages for the games, the guidelines, the privacy notice, signing in, joining, members and "My links" show what a visitor should see. Before the check for secret keys it needs a build (`npm ci && npm run build`).
 
-## Database
+## Settings of the hosted project
+
+**Not tried yet:** no hosted project exists. This list comes from the documentation and from the
+local settings in `supabase/config.jsonc`, which do not reach a hosted project by themselves. Do all
+of it before the first real invite.
+
+- [ ] 1. Sign-up off, anonymous sign-ins off.
+- [ ] 2. Expiry of the email one-time code: 86400 seconds (24 hours).
+- [ ] 3. Minimum password length 10; "Secure password change" off.
+- [ ] 4. "Send Email" hook on, as the Postgres function `private.refuse_email`. Without it anybody can
+      break an open invite or recovery link.
+- [ ] 5. Asymmetric signing keys for the tokens (the invite function needs them).
+- [ ] 6. Deploy the function `invite-member`.
+- [ ] 7. Check two things there again:
+      - A request for a password reset of a known address is refused, and a link that was open for
+        this address still works afterwards. Use a test address. The request:
+        ```bash
+        curl -i "https://<project>.supabase.co/auth/v1/recover" \
+          -H "apikey: <publishable key>" -H 'Content-Type: application/json' \
+          --data '{"email":"<test address>"}'
+        ```
+        The answer must say "This portal sends no email".
+      - Visitors can call two functions only, which read the links and count them. This query, in the
+        SQL editor, must return exactly `public` `game_links` and `public` `link_counts`:
+        ```sql
+        select n.nspname, p.proname
+        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute')
+        order by 1, 2;
+        ```
+- [ ] 8. Limits per IP address for sign-in, link and code requests are on. The local server enforces none.
+- [ ] 9. The commands `admin`, `backup` and `restore` know only the local stack. They have to be
+      extended before the release (Phase 7).
+
+## Back up and restore
 
 With the local stack running:
 
 ```bash
-# rebuild the local database from the migrations (deletes local data)
-npx supabase db reset
+# save games, links and accounts to backups/<date and time>.sql
+npm run backup
 
-# check the access rules and the starting games
-npx supabase test db
+# replace games, links and accounts with those of a file
+npm run restore -- backups/<date and time>.sql
+```
 
-# regenerate the TypeScript types after a migration changed
-npx supabase gen types --lang=typescript > src/app/core/database.types.ts
+A backup holds the games, the tutorial links and the accounts: email addresses, password hashes,
+pseudonyms, the admin role and suspensions with their reasons. The links are saved with their authors,
+removed ones too, with the reasons of their removal. Sessions and invite or recovery links are not in
+it, and neither is the database structure, which comes from `supabase/migrations/`. So restore with
+the same or a newer version of this repository. A backup of an older version has no links, so the
+portal has none after restoring it.
+
+The file is not encrypted. It can be read only by your own user and is ignored by Git and Docker.
+Copy it to a private place outside this computer, and never send it by chat or email.
+
+A restore **replaces** all games, links and accounts: what was added after the backup is gone. It asks
+you to type `restore` first. Afterwards everybody signs in again with the password of that time, and
+open invite and recovery links no longer work. A file that is cut off or not a backup changes nothing.
+
+Both commands work on the local stack only. Backing up a hosted database comes with the release.
+
+To check that a backup really restores, on a second, temporary stack that leaves your data alone
+(needs the ports 55320 to 55329 and 8084):
+
+```bash
+node --test tests/integration/restore.test.mjs
 ```
 
 ## Angular Tutorial
 
 * [Best Practice Organize](https://medium.com/dev-jam/5-tips-best-practices-to-organize-your-angular-project-e900db08702e)
 * [Managing Local Storage](https://blog.briebug.com/blog/managing-local-storage-in-angular)
-
-## Development server
-
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
-
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
-
 
 ## Upgrade npm packages
 

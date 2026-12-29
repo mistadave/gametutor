@@ -52,7 +52,8 @@
     "security_enforcement": true,
     "security_asvs_level": 1,
     "security_block_on": "high",
-    "test_command": "npm run test:ci"
+    "test_command": "npm run test:ci",
+    "use_worktrees": false
   },
   "ship": {
     "pr_body_sections": [
@@ -86,7 +87,11 @@
   },
   "project_code": null,
   "phase_naming": "sequential",
-  "agent_skills": {},
+  "agent_skills": {
+    "gsd-executor": [
+      ".claude/agent_harness"
+    ]
+  },
   "claude_md_path": "./.claude/CLAUDE.md",
   "plan_review": {
     "source_grounding": true,
@@ -94,8 +99,9 @@
   },
   "mode": "yolo",
   "granularity": "standard",
-  "model_overrides": {
-    "gsd-executor": "sonnet",
-    "gsd-code-fixer": "sonnet"
+  "model_profile_overrides": {
+    "codex": {
+      "sonnet": "gpt-6-luna"
+    }
   }
 }

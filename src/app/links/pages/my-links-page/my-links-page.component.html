@@ -1,0 +1,55 @@
+<h1 #heading tabindex="-1">My links</h1>
+
+@if (account().status === 'suspended') {
+  <p>You can't edit or delete links while your account is suspended.</p>
+}
+
+@if (links.hasValue()) {
+  @if (links.value().length > 0) {
+    <ul>
+      @for (link of links.value(); track link.id) {
+        <li>
+          <app-link-row [link]="link" [game]="link.game" [headingLevel]="2">
+            @if (mayChange() && !link.removedAt) {
+              <div class="actions">
+                <button appButton type="button" [attr.data-edit]="link.id" [attr.aria-disabled]="outdated() || null" (click)="edit(link)">Edit link<span class="visually-hidden">: {{ link.title }}</span></button>
+                <button appButton type="button" [attr.data-delete]="link.id" (click)="ask(link)">Delete link<span class="visually-hidden">: {{ link.title }}</span></button>
+              </div>
+            }
+          </app-link-row>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-status-message kind="empty" heading="No links yet" text="Open a game and add your first tutorial link.">
+      <a appButton variant="primary" routerLink="/games">Browse games</a>
+    </app-status-message>
+  }
+} @else if (links.isLoading()) {
+  <app-status-message kind="loading" text="Loading your links…" />
+} @else {
+  <!-- After the loading state: a failed reload keeps the old error while it runs. -->
+  <app-status-message
+    kind="error"
+    heading="Your links can't be loaded"
+    text="The server is not responding. It may be paused after a quiet period. Try again in a few minutes. If it still fails, tell the group's admin."
+  >
+    <button appButton variant="primary" type="button" (click)="reload()">Reload links</button>
+  </app-status-message>
+}
+
+<p class="announcement visually-hidden" role="status">{{ announcement() }}</p>
+<app-link-form-dialog
+  [link]="editing()"
+  [open]="editing() !== null"
+  (saved)="saved()"
+  (refused)="refused($event.problem, $event.id)"
+  (rightGone)="refused('notAllowed')"
+  (closed)="closed()"
+/>
+<app-delete-link-dialog
+  [link]="deleting()"
+  (deleted)="deleted($event)"
+  (refused)="refused($event.problem, $event.id)"
+  (closed)="closed()"
+/>

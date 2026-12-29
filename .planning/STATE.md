@@ -1,43 +1,43 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 01
-current_phase_name: Public Game Catalogue
-status: verifying
-stopped_at: Completed 01-11-PLAN.md
-last_updated: "2026-12-27T19:15:46.261Z"
-last_activity: 2026-12-27
-last_activity_desc: Phase 01 execution started
-state_head: ef1dcfab42acdcd20da9279f8f5c39ec119cfeb9
+current_phase: 6
+current_phase_name: Reports and Admin Queue
+status: planning
+stopped_at: Phase 05 complete, ready to plan Phase 6
+last_updated: "2026-12-29T23:04:50.936Z"
+last_activity: 2026-12-30
+last_activity_desc: Phase 05 complete, transitioned to Phase 6
+state_head: 1c63e4d2604bc9c2e7792a43348dd5662c873788
 progress:
   total_phases: 7
-  completed_phases: 0
-  total_plans: 12
-  completed_plans: 11
-  percent: 0
+  completed_phases: 5
+  total_plans: 49
+  completed_plans: 48
+  percent: 71
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-27)
+See: .planning/PROJECT.md (updated 2026-12-30)
 
 **Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
-**Current focus:** Phase 01 — Public Game Catalogue
+**Current focus:** Phase 06 — Reports and Admin Queue
 
 ## Current Position
 
-Phase: 01 (Public Game Catalogue) — EXECUTING
-Plan: 11 of 11
-Status: Phase complete — ready for verification
-Last activity: 2026-12-27 — Phase 01 execution started
+Phase: 6 — Reports and Admin Queue
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-30 — Phase 05 complete, transitioned to Phase 6
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███████░░░] 71%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
+- Total plans completed: 48
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -45,7 +45,11 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01 | 11 | - | - |
+| 02 | 14 | - | - |
+| 03 | 14 | - | - |
+| 04 | 3 | - | - |
+| 05 | 6 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -67,6 +71,31 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P09 | 7min | 2 tasks | 37 files |
 | Phase 01 P10 | 13 min active (5h 16min wall clock) | 3 tasks | 14 files |
 | Phase 01 P11 | 8 min | 3 tasks | 13 files |
+| Phase 02 P01 | 4min | 1 tasks | 21 files |
+| Phase 02 P02 | 6 min | 3 tasks | 8 files |
+| Phase 02 P04 | 6min | 2 tasks | 9 files |
+| Phase 02 P07 | 5 min | 2 tasks | 7 files |
+| Phase 02 P08 | 9 min | 2 tasks | 25 files |
+| Phase 02 P09 | 5 min | 2 tasks | 12 files |
+| Phase 02 P10 | 8 min | 2 tasks | 9 files |
+| Phase 02 P11 | 8 min | 2 tasks | 18 files |
+| Phase 02 P12 | 11 min | 2 tasks | 22 files |
+| Phase 02 P13 | 13 min | 3 tasks | 20 files |
+| Phase 02 P14 | 16 min | 2 tasks | 8 files |
+| Phase 03 P01 | 2h 8min | 2 tasks | 6 files |
+| Phase 03 P02 | 1h 17min | 2 tasks | 14 files |
+| Phase 03 P03 | 22 min | 2 tasks | 14 files |
+| Phase 03 P04 | 8 min | 2 tasks | 13 files |
+| Phase 03 P05 | 11min | 2 tasks | 14 files |
+| Phase 03 P06 | 9min | 2 tasks | 14 files |
+| Phase 03 P08 | 10 min | 2 tasks | 16 files |
+| Phase 03 P07 | 10min | 2 tasks | 12 files |
+| Phase 03 P09 | 9min | 2 tasks | 12 files |
+| Phase 03 P10 | 10min | 2 tasks | 11 files |
+| Phase 03 P11 | 16 min | 2 tasks | 13 files |
+| Phase 03 P13 | 7 min | 1 tasks | 14 files |
+| Phase 03 P12 | 10min | 1 tasks | 14 files |
+| Phase 03 P14 | 12 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -100,6 +129,48 @@ Recent decisions affecting current work:
 - [Phase 01]: Plan 10: Clear filters moves the focus to the search field; the genre filter counts an unknown genre as Other, as the tile does
 - [Phase 01]: Plan 11: the game page asks for loading before failure, because a reloading resource still reports the old error
 - [Phase 01]: Plan 11: both hosting variants (nginx image, Apache with public/.htaccess) must pass the same scripts/smoke.sh
+- [Phase 02]: /join sets its own title; removing the token is a navigation that would reset a route title
+- [Phase 02]: Members write only through security definer functions; the admin link comes from npm run admin on the local stack
+- [Phase 02]: A function postgres creates is executable by nobody until granted (games migration), so the database test of callable functions catches only granted ones; hosted rights are not covered by it
+- [Phase 02]: A dump counts as ours by its pg_dump headings, not by rows; backups go below the --workdir folder
+- [Phase 02]: 02-06: a dead link continues with an existing session whose account exists; account errors carry no cause
+- [Phase 02]: 02-07: A rejected catalogue request clears the refused session if it is still current and retries within the same deadline.
+- [Phase 02]: 02-08: Sign-in returns to the last eligible portal route from router memory.
+- [Phase 02]: 02-09: The access gate leaves the requested route in place and creates the child only after the session qualifies.
+- [Phase 02]: 02-10: Link generation checks the caller through the admin list RPC before invoking privileged Auth operations.
+- [Phase 02]: A sign-out starts a link page over, so nobody stays on a form that can no longer save
+- [Phase 02]: Somebody who has not finished joining is sent from /new-password to /join
+- [Phase 02]: 02-12: app-dialog reports every close; a created link is held by one signal of the page and is gone once the dialog closes
+- [Phase 02]: Member data stay in a resource of the members page; dates are formatted without DatePipe to keep the initial bundle small
+- [Phase 02]: 02-14: a backup empties the tokens of open links, which would otherwise let the holder of the file use them
+- [Phase 02]: 02-14: CI job stack-tests runs the integration and browser tests; not yet run on GitHub
+- [Phase 03]: 03-01: task 2 showed no gap in the applied migration; 20261228130000_links.sql is the only migration of the plan
+- [Phase 03]: After every local model run, check supabase/migrations for edits: in 03-01 it changed an applied migration and tried to open link_tags to visitors
+- [Phase 03]: 03-02: gameLinks shares the call() wrapper of addLink, so a read rejects with a LinksError only and gives up after ten seconds
+- [Phase 03]: A step of the local model gets one attempt and 5 more agent steps after its first own check (user rule); read the diff, because a spec step's check also passes without new tests
+- [Phase 03]: A link added after its form was closed is read and announced, but does not move the focus
+- [Phase 03]: A title of spaces only counts as missing in the add form already, ahead of plan 03-05
+- [Phase 03]: The link row measures its description only while closed and observes it anew after closing, else a row widened while open would keep 'Show more'
+- [Phase 03]: lang stands on a span around a link's title, so the English hint '(opens in new tab)' is not marked with the material's language
+- [Phase 03]: 03-05: a late answer about an address that was changed meanwhile shows nothing
+- [Phase 03]: 03-05: the address check of the form is a short pattern; the database decides
+- [Phase 03]: A fetched YouTube title that was not edited is emptied as soon as the address means another video or playlist
+- [Phase 03]: A title the member typed empties the YouTube line, also when YouTube gave no title
+- [Phase 03]: The limit of 5 tags counts the tags up to the last comma, so the fifth one can still be completed
+- [Phase 03]: my_links has no filter on the status of the game: an author sees every own link
+- [Phase 03]: My links asks for the session again when the database refuses the read, as the member page does
+- [Phase 03]: 03-07: a link that the filters would hide clears both groups of filters
+- [Phase 03]: 03-07: filters are also cleared when the answer for an added link arrives after the form was closed; the focus stays
+- [Phase 03]: A page puts its buttons and notices between the tags of app-link-row; their layout belongs to that page
+- [Phase 03]: The edit form holds no address value, so it asks YouTube nothing and sends no address
+- [Phase 03]: The refused output of the link dialogs says notAllowed only when the right is really gone
+- [Phase 03]: Removed links are derived from the loaded list only while the account state is admin; a change to admin starts one more read instead of being a parameter of the resource
+- [Phase 03]: A restored link moves back into the list at once, without a new read; who removed a link is not stored
+- [Phase 03]: [03-13] The privacy notice names the game of a link and the fingerprint of its address besides the texts of the UI-SPEC
+- [Phase 03]: 03-12: LinkCounts.refresh changes the params of the resource, because a reload during a running read would be dropped
+- [Phase 03]: 03-12: the counts are read each time the catalogue opens and with Reload games; pages that change links do not refresh them
+- [Phase 03]: 03-14: a second demo run removes the example link again when the admin restored it, as it also puts the accounts back
+- [Phase 03]: 03-14: the README says there is no upvoting yet and promises no date
 
 ### Roadmap Evolution
 
@@ -111,13 +182,18 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1]: Visual style (colours, genre, fonts) is open; decide with the user in `/gsd-ui-phase 1`
-- [Phase 2]: Invite link expiry and how the accept page handles the link are unverified; research before planning
 - [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
 - [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
 - [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
+- [Phase 7]: 07-01-PLAN.md was written before Phase 2 and must take over the README checklist "Settings of the hosted project" (email hook, password-guessing limits); backup and restore must reach the hosted database, and risk T-02-18 is judged again then
 - [Phase 7]: The user must create the Supabase project (region is hard to change later)
-- [Phase 5]: Which Wikidata entries may be proposed (DLC, editions, bundles) is undecided
+- [Phase 5]: The MVP uses standalone video games. Explicit DLC, expansion, compilation, bundle and mod classifications are excluded.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Directory |
+|---|-------------|------|-----------|
+| 261230-tst | Reduce the unit tests from 1026 to 433 | 2026-12-30 | [261230-tst-reduce-unit-tests](./quick/261230-tst-reduce-unit-tests/) |
 
 ## Deferred Items
 
@@ -129,6 +205,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-27T19:15:46.215Z
-Stopped at: Phase 1 executed and verified locally, 3 human checks open. Next: /gsd-verify-work 1
-Resume file: .planning/phases/01-public-game-catalogue/01-UAT.md
+Last session: 2026-12-29T23:04:50.249Z
+Stopped at: Phase 05 complete, ready to plan Phase 6
+Resume file: None

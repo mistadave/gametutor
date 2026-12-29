@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+// They hold only a dialog each, so they must not take a gap of the page.
+app-link-dialog,
+app-remove-invite-dialog,
+app-suspend-dialog,
+app-reinstate-dialog {
+  display: contents;
+}

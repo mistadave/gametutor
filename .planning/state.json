@@ -6,27 +6,27 @@
     {
       "number": "1",
       "name": "Public Game Catalogue",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "2",
       "name": "Members by Invitation",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "3",
       "name": "Tutorial Links",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "4",
       "name": "Upvotes and Ranking",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "5",
       "name": "Game Proposals",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "6",
@@ -40,9 +40,9 @@
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 1 of 7 · 0% · ready to verify"
+    "command": "$gsd-progress --next",
+    "label": "Advance to the next step (plan phase 6)",
+    "reason": "Phase 6 of 7 — needs a plan"
   },
-  "updated_at": "2026-12-27T19:15:45.595Z"
+  "updated_at": "2026-12-29T23:04:28.926Z"
 }

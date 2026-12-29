@@ -1,0 +1,30 @@
+<form class="form" [formRoot]="joinForm">
+  <app-input-field label="Email" type="email" name="email" autocomplete="username" [value]="email()" [readonly]="true" />
+  <app-input-field
+    label="Pseudonym"
+    autocomplete="nickname"
+    hint="3 to 24 characters: letters, digits, _ and -. Everyone can see this name."
+    [plain]="true"
+    [maxlength]="24"
+    [formField]="joinForm.pseudonym"
+  />
+  <app-input-field
+    label="Password"
+    autocomplete="new-password"
+    hint="At least 10 characters."
+    [type]="showPassword() ? 'text' : 'password'"
+    [plain]="true"
+    [formField]="joinForm.password"
+  />
+  <app-checkbox label="Show password" [checked]="showPassword()" (checkedChange)="showPassword.set($event)" />
+  <app-checkbox label="I accept the user guidelines" [formField]="joinForm.accepted" />
+  <!-- New tabs, so that nothing typed is lost. -->
+  <a href="/guidelines" target="_blank" rel="noopener">Read the user guidelines (opens in new tab)</a>
+  <a href="/privacy" target="_blank" rel="noopener">Privacy notice (opens in new tab)</a>
+  @if (problem()) {
+    <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
+  }
+  <button appButton variant="primary" type="submit" [attr.aria-disabled]="joinForm().submitting() || null">
+    {{ joinForm().submitting() ? 'Joining…' : 'Join Gametutor' }}
+  </button>
+</form>
