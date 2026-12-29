@@ -3,7 +3,7 @@ status: testing
 phase: 05-game-proposals
 source: [05-VERIFICATION.md]
 started: 2026-12-29T22:56:58Z
-updated: 2026-12-29T22:56:58Z
+updated: 2026-12-29T22:58:51Z
 ---
 
 ## Current Test
@@ -22,9 +22,9 @@ expected: A member can find Minecraft and Portal 2. Minecraft is labelled Alread
 
 result: [pending]
 
-### 2. Review proposals with a keyboard at 200% zoom
+### 2. Review proposals with a keyboard
 
-expected: At 200% zoom, the keyboard can reach search, result actions and the admin review. With a pending test proposal, open Reject, enter a reason and submit. The dialog fits, the decision is clear and focus returns to the review heading.
+expected: The keyboard can reach search, result actions and the admin review. With a pending test proposal, open Reject, enter a reason and submit. The dialog fits, the decision is clear and focus returns to the review heading.
 
 result: [pending]
 

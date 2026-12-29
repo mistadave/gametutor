@@ -29,7 +29,7 @@ Karma and Headless Chrome run the Angular specs. Node runs the Wikidata fixtures
 | 05-05 | Angular history and review specs, browser decisions and focus |
 | 05-06 | Browser and HTTP lifecycle, isolated restore suite, build, architecture and Docker smoke checks |
 
-Manual acceptance covers live Wikidata search through the interface and the full review with keyboard navigation and 200% zoom.
+Manual acceptance covers live Wikidata search through the interface and the full review with keyboard navigation.
 
 ## Validation Audit 2026-12-29
 

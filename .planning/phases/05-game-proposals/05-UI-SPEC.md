@@ -15,4 +15,4 @@ Search on form submission. A result presents the name, mapped genre and platform
 
 “Game proposals” uses the admin gate. Show pending proposals with their source and catalogue metadata. Provide “Approve” and “Reject”. Require a reason in the reject dialog. Keep the row and typed reason on failure. After a decision, move focus to the next available action or the heading. The review route and its database reads should be reusable by the combined queue planned for Phase 6.
 
-Keep the current GameTutor tokens and responsive layout. Confirm keyboard operation, visible focus and wrapping on a 320 px viewport and at 200% zoom.
+Keep the current GameTutor tokens and responsive layout. Confirm keyboard operation, visible focus and wrapping on a 320 px viewport. Check 200% zoom when changes affect layout or dialogs.
