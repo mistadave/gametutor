@@ -101,6 +101,11 @@ export type Database = {
               "can_vote": boolean,"created_at": string,"description": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"upvotes": number,"url": string,"voted": boolean
             }[]
                            },
+"game_proposal_lookup":
+{ Args: { "p_qids": (string)[] }; Returns: {
+              "qid": string,"status": Database["public"]['Enums']["game_status"]
+            }[]
+                           },
 "join_portal":
 { Args: { "p_guidelines_version": number,"p_pseudonym": string }; Returns: undefined
                            },

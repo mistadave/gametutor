@@ -55,7 +55,7 @@ select set_eq(
       and has_function_privilege('authenticated', p.oid, 'execute')$$,
   array['public.add_link', 'public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
     'public.admin_remove_link', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link',
-    'public.game_link_rankings', 'public.game_links',
+    'public.game_link_rankings', 'public.game_links', 'public.game_proposal_lookup',
     'public.join_portal', 'public.link_counts', 'public.link_tags', 'public.my_account', 'public.my_links',
     'public.set_link_vote', 'public.update_link'],
   'authenticated can call exactly the allowed public functions'
