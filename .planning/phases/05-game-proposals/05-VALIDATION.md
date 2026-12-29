@@ -1,9 +1,9 @@
 ---
 phase: "5"
 slug: game-proposals
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 ---
 
 # Phase 5 · Validation strategy
@@ -16,4 +16,25 @@ wave_0_complete: false
 | PRP-04 | pgTAP proves owner-only reads and a browser shows the correct status and reason to the proposer. |
 | Backup and catalogue regression | Existing catalogue, ranking, backup/restore and public-route tests still pass. Restore an earlier backup without proposal metadata. |
 
-After each change run the matching database, edge or Angular check. Use local fixture responses for the required suite. Before acceptance build the local portal, run the stack suite and smoke test, then manually try a real Wikidata search and the keyboard/mobile workflow.
+## Test infrastructure
+
+Karma and Headless Chrome run the Angular specs. Node runs the Wikidata fixtures and the local stack suites. Supabase uses pgTAP for permissions and state transitions. Backup and restore run against an isolated Supabase project.
+
+| Plan | Executed checks |
+|---|---|
+| 05-01 | pgTAP proposal storage, grants, slug collision and three duplicate states |
+| 05-02 | Wikidata fixtures, pgTAP duplicate projection, real lookup through the Edge Runtime |
+| 05-03 | Angular API and page specs, browser submission to a pending local row |
+| 05-04 | pgTAP review, rankings, privacy and suspended owner history |
+| 05-05 | Angular history and review specs, browser decisions and focus |
+| 05-06 | Browser and HTTP lifecycle, isolated restore suite, build, architecture and Docker smoke checks |
+
+Manual acceptance covers live Wikidata search through the interface and the full review with keyboard navigation and 200% zoom.
+
+## Validation Audit 2026-12-29
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
