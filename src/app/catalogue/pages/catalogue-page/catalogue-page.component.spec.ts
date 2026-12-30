@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { SessionService } from '@core/session.service';
+import { FakeSessionService } from '@core/session.testing';
+
 import { LinksApi } from '../../../links';
 import { GamesApi } from '../../data/games.api';
 import { EXAMPLE_GAMES, FakeGamesApi } from '../../data/games.testing';
@@ -11,9 +14,11 @@ describe('CataloguePageComponent', () => {
   let api: FakeGamesApi;
   let linkCounts: jasmine.Spy<(abortSignal: AbortSignal) => Promise<ReadonlyMap<string, number>>>;
   let rankings: jasmine.Spy;
+  let session: FakeSessionService;
 
   beforeEach(() => {
     api = new FakeGamesApi();
+    session = new FakeSessionService();
     linkCounts = jasmine.createSpy('linkCounts').and.resolveTo(new Map());
     rankings = jasmine.createSpy('gameRankings').and.resolveTo(new Map());
     TestBed.configureTestingModule({
@@ -21,6 +26,7 @@ describe('CataloguePageComponent', () => {
         provideRouter([{ path: 'games', component: CataloguePageComponent }]),
         { provide: GamesApi, useValue: api },
         { provide: LinksApi, useValue: { linkCounts, gameRankings: rankings } },
+        { provide: SessionService, useValue: session },
       ],
     });
   });
@@ -307,6 +313,105 @@ describe('CataloguePageComponent', () => {
       expect(pressed()).toEqual([]);
       expect(page.querySelector('input')!.value).toBe('');
       expect(slugs().length).toBe(EXAMPLE_GAMES.length);
+    });
+  });
+
+  describe('the views of the admin', () => {
+    const [first, second] = EXAMPLE_GAMES;
+
+    async function visit(url: string) {
+      const harness = await RouterTestingHarness.create(url);
+      // No whenStable: a held read never ends. Twice, as a new address starts a read first.
+      const settle = async () => {
+        for (let round = 0; round < 2; round++) {
+          await new Promise((done) => setTimeout(done));
+          harness.detectChanges();
+        }
+      };
+      await settle();
+      const page = harness.routeNativeElement as HTMLElement;
+      const button = (name: string) =>
+        [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+      const press = async (name: string) => {
+        button(name)!.click();
+        await settle();
+      };
+      const names = () => [...page.querySelectorAll('app-game-tile h2')].map((h2) => h2.textContent);
+      const address = () => TestBed.inject(Router).url;
+      return { page, settle, button, press, names, address };
+    }
+
+    const asAdmin = (userId = 'admin-1') => session.set({ status: 'admin', userId });
+
+    it('switches to the hidden games and back, keeping the search in the address', async () => {
+      asAdmin();
+      spyOn(api, 'listHiddenGames').and.resolveTo([first, second]);
+      const { page, press, names, address } = await visit('/games?q=a&sort=popular');
+
+      await press('Hidden games');
+
+      expect(address()).toBe('/games?q=a&sort=popular&view=hidden');
+      expect(names()).toEqual([first.name]);
+      // The public counts and rankings know nothing of hidden games.
+      expect(page.querySelector('li .count')?.textContent?.trim()).toBe('');
+      expect(page.querySelector('select')).toBeNull();
+
+      await press('Public games');
+
+      expect(address()).toBe('/games?q=a&sort=popular');
+      expect(names().length).toBeGreaterThan(1);
+    });
+
+    it('offers to reload the hidden games and says when there are none', async () => {
+      asAdmin();
+      spyOn(console, 'error');
+      const hidden = spyOn(api, 'listHiddenGames').and.rejectWith(new Error('down'));
+      const { page, button, press } = await visit('/games?view=hidden');
+
+      expect(page.querySelector('app-status-message')?.textContent).toContain("Hidden games couldn't be loaded.");
+      expect(button('Public games')).toBeDefined();
+
+      hidden.and.resolveTo([]);
+      await press('Reload hidden games');
+
+      expect(page.querySelector('app-status-message')?.textContent).toContain('There are no hidden games.');
+      expect(document.activeElement).toBe(page.querySelector('h1'));
+      expect(button('Public games')).toBeDefined();
+    });
+
+    it('shows nothing of the hidden games without the role, also not a late answer', async () => {
+      const held: ((games: typeof EXAMPLE_GAMES) => void)[] = [];
+      const hidden = spyOn(api, 'listHiddenGames').and.callFake(
+        () => new Promise((resolve) => held.push(resolve)),
+      );
+      api.answer([second]);
+      const { button, settle, names } = await visit('/games?view=hidden');
+
+      // A visitor with the address of the admin reads the public catalogue.
+      expect(hidden).not.toHaveBeenCalled();
+      expect(button('Hidden games')).toBeUndefined();
+      expect(names()).toEqual([second.name]);
+
+      asAdmin();
+      await settle();
+      session.set({ status: 'signedOut' });
+      await settle();
+      held[0]([first]);
+      await settle();
+
+      expect(names()).toEqual([second.name]);
+
+      // Another admin account starts with its own read, without the list of the one before.
+      asAdmin();
+      await settle();
+      held[1]([first]);
+      await settle();
+      expect(names()).toEqual([first.name]);
+
+      asAdmin('admin-2');
+      await settle();
+      expect(names()).toEqual([]);
+      expect(hidden).toHaveBeenCalledTimes(3);
     });
   });
 });

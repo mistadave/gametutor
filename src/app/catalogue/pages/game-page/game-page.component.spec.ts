@@ -14,6 +14,7 @@ import { EXAMPLE_GAMES, FakeGamesApi } from '../../data/games.testing';
 import { Game } from '../../model/game';
 
 const ELDEN_RING: Game = {
+  id: 'elden-ring-id',
   slug: 'elden-ring',
   name: 'Elden Ring',
   mainGenre: 'rpg',
