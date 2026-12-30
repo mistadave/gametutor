@@ -592,6 +592,29 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(element.querySelector('h2'));
     });
 
+    it('announces the outcome of a report whose form was closed while sending', async () => {
+      await open();
+      const sendAndClose = async () => {
+        const held = api.holdReport();
+        await fill();
+        await send();
+        [...dialog().querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Close report form')!.click();
+        await settle();
+        return held;
+      };
+
+      (await sendAndClose()).answer();
+      await settle();
+      expect(status()).toBe('Report sent.');
+
+      reportButton()!.click();
+      await settle();
+      (await sendAndClose()).fail('unreachable');
+      await settle();
+      expect(status()).toBe("Your report couldn't be sent.");
+      expect(dialog().open).toBeFalse();
+    });
+
     it('offers no report without the right to it, and ignores an answer after the reader is gone', async () => {
       await open();
       const held = api.holdReport();

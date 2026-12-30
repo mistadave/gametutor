@@ -250,6 +250,12 @@ export class TutorialsSectionComponent {
     this.toAnnounce.set('Report sent.');
   }
 
+  protected reportAnsweredLate(text: string): void {
+    // Behind an open dialog the page is inert, where nothing is announced.
+    if (this.reporting() || this.removing()) this.toAnnounce.set(text);
+    else this.announcement.set(text);
+  }
+
   /** The link of the report has been removed or deleted, so the list is older than that. */
   protected reportedGone(): void {
     this.stale.set(true);
