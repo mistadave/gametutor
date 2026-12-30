@@ -57,7 +57,7 @@ export async function createDemo(prefix = 'demo') {
     done(await client.auth.verifyOtp({ token_hash: properties.hashed_token, type: properties.verification_type }));
     done(await client.auth.updateUser({ password }));
     // Changes nothing for an account that has joined before.
-    done(await client.rpc('join_portal', { p_pseudonym: `${prefix}-${name}`, p_guidelines_version: 2 }));
+    done(await client.rpc('join_portal', { p_pseudonym: `${prefix}-${name}`, p_guidelines_version: 3 }));
     return { id: user.id, client };
   }
 

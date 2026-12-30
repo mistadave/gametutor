@@ -18,8 +18,8 @@ describe('GuidelinesPageComponent', () => {
   it('has a title, the version the database accepts and eight numbered sections', () => {
     const page = render();
 
-    // join_portal accepts version 2. A new version needs a migration first.
-    expect(GUIDELINES_VERSION).toBe(2);
+    // join_portal accepts version 3. A new version needs a migration first.
+    expect(GUIDELINES_VERSION).toBe(3);
     expect(page.querySelector('h1')?.textContent).toBe('User guidelines');
     expect(page.textContent).toContain(`Version ${GUIDELINES_VERSION} · Last updated `);
     expect(page.querySelector('time')?.getAttribute('datetime')).toMatch(/^\d{4}-\d{2}-\d{2}$/);

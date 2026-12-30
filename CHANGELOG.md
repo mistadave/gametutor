@@ -24,6 +24,7 @@ Reports, the admin queue and hidden games.
 
 - `/admin/game-proposals` leads to the admin queue at `/admin/queue`.
 - The guidelines and the privacy notice describe reports, hidden games and the chat notice.
+- The guidelines are version 3, and new members accept that one. Existing members are not asked again.
 - `npm run backup` includes reports and hidden games, but no waiting notifications.
 - To update an installation, apply the Supabase migrations and rebuild the portal.
 

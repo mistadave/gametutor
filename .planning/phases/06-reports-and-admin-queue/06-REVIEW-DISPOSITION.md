@@ -12,7 +12,7 @@ open: 5
 | WR-02 | warning | fixed | d8a9a0f |
 | WR-03 | warning | fixed | 502a5ae |
 | WR-04 | warning | fixed | ebfe58d |
-| WR-05 | warning | open | the user decides whether the guidelines become version 3, before the release |
+| WR-05 | warning | fixed | guidelines are version 3, migration 20261230110000 (user decision, UAT test 3) |
 | WR-06 | warning | open | harmless loop; replace it when report_link changes next |
 | IN-01 | info | fixed | 5aa44d6 |
 | IN-02 | info | open | only with more than 100 open entries |

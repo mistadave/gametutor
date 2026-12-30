@@ -83,7 +83,7 @@ test('a second run keeps accounts and links, sets a new password and renews the 
   assert.deepEqual(links(), kept);
 
   const invited = await openInvite(demo.invite);
-  const { error } = await invited.rpc('join_portal', { p_pseudonym: `${prefix}-invited`, p_guidelines_version: 2 });
+  const { error } = await invited.rpc('join_portal', { p_pseudonym: `${prefix}-invited`, p_guidelines_version: 3 });
   assert.ok(!error, 'the invited person cannot join');
   assert.equal((await createDemo(prefix)).invite, null);
 });

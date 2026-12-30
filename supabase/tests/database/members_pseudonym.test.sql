@@ -15,7 +15,7 @@ from unnest(array['b1', 'b2']) n;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
-select lives_ok($$select public.join_portal('Uno', 2)$$, 'a member joins');
+select lives_ok($$select public.join_portal('Uno', 3)$$, 'a member joins');
 
 -- Accepted
 
@@ -60,7 +60,7 @@ from (values
 ) t(name, what);
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
-select throws_ok($$select public.join_portal('qw', 2)$$, '23514', null, 'joining keeps the same form rules');
+select throws_ok($$select public.join_portal('qw', 3)$$, '23514', null, 'joining keeps the same form rules');
 
 -- Look-alikes of a name that is taken
 
@@ -69,12 +69,12 @@ select lives_ok($$select public.change_pseudonym('Zoe-Lowe')$$, 'the member take
 select lives_ok($$select public.change_pseudonym('Straße')$$, 'the member takes Straße');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
-select throws_ok(format('select public.join_portal(%L, 2)', name), '23505', null, 'taken: ' || name)
+select throws_ok(format('select public.join_portal(%L, 3)', name), '23505', null, 'taken: ' || name)
 from unnest(array['zoelowe', 'Z0eL0we', 'ZOË_LOWE', 'zoeIowe', 'zoe1owe', 'Strasse']) name;
 
 -- Reserved for nobody
 
-select throws_ok(format('select public.join_portal(%L, 2)', name), '23505', null, 'reserved: ' || name)
+select throws_ok(format('select public.join_portal(%L, 3)', name), '23505', null, 'reserved: ' || name)
 from unnest(array['admin', 'Adm1n', 'Administrator', 'moderator', 'Game-Tutor']) name;
 
 select results_eq(
@@ -89,7 +89,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1","r
 select lives_ok($$select public.change_pseudonym('Umberto')$$, 'the member gives up Zoe-Lowe and Straße');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
-select throws_ok($$select public.join_portal('Zoe-Lowe', 2)$$, '23505', null, 'another person cannot take the old name');
+select throws_ok($$select public.join_portal('Zoe-Lowe', 3)$$, '23505', null, 'another person cannot take the old name');
 
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
 select lives_ok($$select public.change_pseudonym('Zoe-Lowe')$$, 'its owner can take it back');
@@ -99,7 +99,7 @@ delete from auth.users where id = '00000000-0000-0000-0000-0000000000b1';
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
 select throws_ok(
-  $$select public.join_portal('Zoe-Lowe', 2)$$,
+  $$select public.join_portal('Zoe-Lowe', 3)$$,
   '23505', null, 'the name stays taken after its account is deleted'
 );
 
@@ -111,7 +111,7 @@ values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000
   'authenticated', 'authenticated', 'zz-b3@example.com');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b3","role":"authenticated"}';
-select lives_ok($$select public.join_portal('captain-a', 2)$$, 'a new member has one name');
+select lives_ok($$select public.join_portal('captain-a', 3)$$, 'a new member has one name');
 select lives_ok(
   $$select public.change_pseudonym('captain-' || letter)
     from unnest(array['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) letter$$,

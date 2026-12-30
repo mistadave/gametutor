@@ -100,13 +100,14 @@ async function invite(email) {
   return { userId: data.user.id, tokenHash: data.properties.hashed_token };
 }
 
-async function newMember() {
+/** The older database accepts version 2 of the guidelines, the one of this version accepts 3. */
+async function newMember(guidelines = 3) {
   const person = newPerson();
   const { userId, tokenHash } = await invite(person.email);
   const client = connect(env.publishableKey);
   ok(await client.auth.verifyOtp({ token_hash: tokenHash, type: 'invite' }));
   ok(await client.auth.updateUser({ password: person.password }));
-  ok(await client.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 2 }));
+  ok(await client.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: guidelines }));
   return { ...person, userId, client };
 }
 
@@ -160,10 +161,10 @@ let admin, member, suspended, later, openLink, openRecovery, backup, beforePropo
 let remembered, rememberedReports, changed;
 
 test('a portal with an admin, a member, a suspended member, tutorial links and open links is saved', async () => {
-  admin = await newMember();
+  admin = await newMember(2);
   ok(await owner.rpc('set_admin', { p_user: admin.userId }));
-  member = await newMember();
-  suspended = await newMember();
+  member = await newMember(2);
+  suspended = await newMember(2);
   sql(`update private.accounts set suspended_at = now(), suspension_reason = 'Test reason'
        where user_id = '${suspended.userId}'`);
   const listed = await addLink(member, LISTED, ['Boss', 'build']);
