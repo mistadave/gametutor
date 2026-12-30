@@ -122,8 +122,16 @@ export type Database = {
 "change_pseudonym":
 { Args: { "p_pseudonym": string }; Returns: undefined
                            },
+"claim_admin_notifications":
+{ Args: { "p_limit": number }; Returns: {
+              "attempt": number,"claim_id": string,"id": string,"kind": string
+            }[]
+                           },
 "delete_link":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"finish_admin_notification":
+{ Args: { "p_claim_id": string,"p_id": string,"p_result": string,"p_retry_after_seconds"?: number }; Returns: boolean
                            },
 "game_link_rankings":
 { Args: Record<PropertyKey, never>; Returns: {

@@ -1,8 +1,9 @@
--- The notification events for the admin: when one is written, and who can reach the outbox.
+-- The notification events for the admin: when one is written, how a worker takes and finishes it, and
+-- who can reach the outbox.
 -- Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(24);
 
 -- e1 wrote the links, e2 reports and proposes.
 insert into auth.users (id, email)
@@ -80,6 +81,82 @@ update private.link_reports set resolved_at = now(), resolution = 'dismissed';
 update private.game_proposals set reviewed_at = now();
 select is_empty('select 1 from private.admin_notifications',
   'an older item gets no event when it is reported again, resolved or reviewed');
+
+-- Delivery. e11 has waited longer than e12, e13 is not due yet.
+select results_eq(
+  $$select r::text from unnest(array['anon', 'authenticated', 'service_role']) r,
+      unnest(array['public.claim_admin_notifications(integer)',
+        'public.finish_admin_notification(uuid, uuid, text, integer)']) f
+    where has_function_privilege(r, f, 'execute')$$,
+  array['service_role', 'service_role'], 'only the worker can claim and finish');
+
+insert into private.admin_notifications (id, kind, source_id, due_at)
+select ('00000000-0000-0000-0000-000000000' || n)::uuid, kind, gen_random_uuid(), now() + wait
+from (values ('e11', 'link_report', interval '-2 minutes'), ('e12', 'game_proposal', interval '-1 minute'),
+  ('e13', 'link_report', interval '1 hour')) t(n, kind, wait);
+
+-- What the two workers were given. b is the claim of e11 after its lease ran out.
+create temporary table a (id uuid, claim_id uuid, kind text, attempt integer);
+create temporary table b (like a);
+grant all on a, b to service_role;
+
+set local role service_role;
+insert into a select * from public.claim_admin_notifications(1);
+select results_eq('select id::text, kind, attempt from a',
+  $$values ('00000000-0000-0000-0000-000000000e11', 'link_report', 1)$$,
+  'a claim takes as many as asked, the longest due first');
+insert into a select * from public.claim_admin_notifications(10);
+select results_eq('select right(id::text, 3) from a order by 1', array['e11', 'e12'],
+  'another claim gets neither the leased event nor the one due later');
+select ok(not public.finish_admin_notification(id, gen_random_uuid(), 'delivered'), 'a wrong claim cannot finish')
+  from a where right(id::text, 3) = 'e11';
+
+reset role;
+update private.admin_notifications set claimed_until = now() where right(id::text, 3) = 'e11';
+set local role service_role;
+select ok(not public.finish_admin_notification(id, claim_id, 'delivered'), 'an expired claim cannot finish')
+  from a where right(id::text, 3) = 'e11';
+insert into b select * from public.claim_admin_notifications(10);
+select results_eq(
+  'select right(b.id::text, 3), b.claim_id <> a.claim_id, b.attempt from b join a using (id)',
+  $$values ('e11', true, 2)$$, 'an expired lease is claimed again under a new claim');
+select ok(not public.finish_admin_notification(id, claim_id, 'delivered'), 'the earlier claim stays refused')
+  from a where right(id::text, 3) = 'e11';
+select throws_ok($$select public.finish_admin_notification(id, claim_id, 'done') from b$$,
+  '22023', 'invalid_result', 'an unknown result is refused');
+select ok(public.finish_admin_notification(id, claim_id, 'retry', 120), 'the current claim asks for a retry')
+  from b;
+
+reset role;
+select results_eq(
+  $$select state, due_at = now() + interval '120 seconds', claim_id is null
+    from private.admin_notifications where right(id::text, 3) = 'e11'$$,
+  $$values ('retry', true, true)$$, 'the retry waits for the given time, without a lease');
+set local role service_role;
+select is_empty('select 1 from public.claim_admin_notifications(10)', 'a retry is not claimed before it is due');
+
+reset role;
+update private.admin_notifications set due_at = now() where right(id::text, 3) = 'e11';
+set local role service_role;
+delete from b;
+insert into b select * from public.claim_admin_notifications(10);
+select results_eq(
+  $$select public.finish_admin_notification(id, claim_id, 'delivered') from b
+    union all select public.finish_admin_notification(id, claim_id, 'failed') from a
+      where right(id::text, 3) = 'e12'$$,
+  array[true, true], 'a due retry is delivered, and another event fails');
+
+reset role;
+update private.admin_notifications set due_at = now() - interval '1 hour' where right(id::text, 3) <> 'e13';
+set local role service_role;
+select is_empty('select 1 from public.claim_admin_notifications(10)', 'delivered and failed events are final');
+
+reset role;
+insert into private.admin_notifications (kind, source_id)
+  select 'link_report', gen_random_uuid() from generate_series(1, 25);
+set local role service_role;
+select results_eq('select count(*)::int from public.claim_admin_notifications(1000)', array[20],
+  'one claim takes at most 20 events');
 
 select * from finish();
 rollback;
