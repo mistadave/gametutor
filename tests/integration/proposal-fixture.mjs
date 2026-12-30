@@ -71,7 +71,11 @@ export async function proposalFixture() {
     close() {
       server.close();
       server.closeAllConnections();
-      sql(`delete from public.games where provider = 'wikidata' and provider_id in (${fixtures.map(({ id }) => `'${id}'`).join(',')})`);
+      const games = `provider = 'wikidata' and provider_id in (${fixtures.map(({ id }) => `'${id}'`).join(',')})`;
+      // The notifications of the proposals first: they stay when their games go.
+      sql(`delete from private.admin_notifications
+             where kind = 'game_proposal' and source_id in (select id from public.games where ${games});
+           delete from public.games where ${games};`);
     },
   };
 }
