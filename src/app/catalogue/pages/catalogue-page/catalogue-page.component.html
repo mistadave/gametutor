@@ -1,13 +1,16 @@
-<h1 #heading tabindex="-1">Games</h1>
 <!-- Above the states, so that it stays while a view loads, fails or is empty. -->
-@if (isAdmin()) {
-  <app-filter-group
-    label="Visibility"
-    [options]="views"
-    [selected]="[hiddenView() ? 'hidden' : 'public']"
-    (toggled)="changeView($event)"
-  />
-}
+<div class="top">
+  <h1 #heading tabindex="-1">Games</h1>
+  @if (isAdmin()) {
+    <app-filter-group
+      label="Visibility"
+      [hideLabel]="true"
+      [options]="views"
+      [selected]="[hiddenView() ? 'hidden' : 'public']"
+      (toggled)="changeView($event)"
+    />
+  }
+</div>
 @if (list().isLoading()) {
   <app-status-message kind="loading" [text]="hiddenView() ? 'Loading hidden games…' : 'Loading games…'" />
 } @else if (list().error() && hiddenView()) {
@@ -27,33 +30,39 @@
 } @else if (!loaded().length) {
   <app-status-message kind="empty" heading="No games yet" text="The catalogue is empty. Check back soon." />
 } @else {
-  <app-input-field
-    label="Search games"
-    type="search"
-    placeholder="Game name"
-    [value]="filter().q"
-    (valueChange)="change({ q: $event })"
-  >
-    <app-icon name="search" />
-  </app-input-field>
-
-  <div class="filters">
-    @if (!hiddenView()) {
-      <app-select-field label="Sort by" placeholder="Alphabetical" [options]="sortOptions"
-        [value]="filter().sort ?? ''" (valueChange)="changeSort($event)" />
-    }
-    <app-filter-group
+  <div class="bar">
+    <app-input-field
+      label="Search games"
+      [hideLabel]="true"
+      type="search"
+      placeholder="Search games"
+      [value]="filter().q"
+      (valueChange)="change({ q: $event })"
+    >
+      <app-icon name="search" />
+    </app-input-field>
+    <app-filter-menu
       label="Genre"
       [options]="genres()"
       [selected]="filter().genres"
       (toggled)="toggleGenre($event)"
     />
-    <app-filter-group
+    <app-filter-menu
       label="Platform"
       [options]="platforms()"
       [selected]="filter().platforms"
       (toggled)="togglePlatform($event)"
     />
+    @if (!hiddenView()) {
+      <app-select-field
+        label="Sort by"
+        [hideLabel]="true"
+        placeholder="Alphabetical"
+        [options]="sortOptions"
+        [value]="filter().sort ?? ''"
+        (valueChange)="changeSort($event)"
+      />
+    }
   </div>
 
   @if (sort() && rankings.isLoading()) {
@@ -67,6 +76,11 @@
 
   <div class="result">
     <p aria-live="polite">{{ count() }}</p>
+    @for (choice of chosen(); track choice.value) {
+      <button appButton type="button" [attr.aria-label]="'Remove filter ' + choice.label" (click)="remove(choice)">
+        {{ choice.label }} <span aria-hidden="true">×</span>
+      </button>
+    }
     @if (active()) {
       <button appButton type="button" (click)="clearFilters()">Clear filters</button>
     }

@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // The parts of the page from top to bottom, evenly spaced.
 :host {
   display: flex;
@@ -9,14 +11,28 @@ h1 {
   margin: 0;
 }
 
-app-input-field {
-  max-width: var(--search-width);
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
 }
 
-.filters {
+// The panels of the filter menus open below the bar, at its end.
+.bar {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+app-input-field {
+  flex: 1 1 100%;
+
+  @include wide {
+    flex-basis: 0;
+  }
 }
 
 // As high as its button, so that nothing below jumps when the button appears.
@@ -24,7 +40,7 @@ app-input-field {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
   min-height: var(--control-height);
 
   p {

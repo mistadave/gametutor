@@ -13,7 +13,7 @@ let lastId = 0;
   selector: 'app-input-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [for]="id">{{ label() }}</label>
+    <label [for]="id" [class.visually-hidden]="hideLabel()">{{ label() }}</label>
     <div class="control">
       <span class="symbol"><ng-content /></span>
       <input
@@ -45,6 +45,8 @@ let lastId = 0;
 })
 export class InputFieldComponent implements FormValueControl<string> {
   readonly label = input.required<string>();
+  /** For fields whose purpose is plain to see: only screen readers get the label. */
+  readonly hideLabel = input<boolean>(false);
   readonly type = input<'text' | 'search' | 'email' | 'password' | 'url'>('text');
   /** The text as typed; `valueChange` reports every input. */
   readonly value = model<string>('');

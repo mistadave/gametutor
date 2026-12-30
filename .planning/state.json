@@ -34,6 +34,11 @@
       "status": "complete"
     },
     {
+      "number": "7",
+      "name": "UI Refinement",
+      "status": "pending"
+    },
+    {
       "number": "99",
       "name": "Public Release",
       "status": "pending"
@@ -42,7 +47,7 @@
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 99 (public release) deferred · 86% · planned"
+    "reason": "Phase 7 waits for the acceptance of the look · 75% · verifying"
   },
   "updated_at": "2026-12-30T11:15:55.832Z"
 }

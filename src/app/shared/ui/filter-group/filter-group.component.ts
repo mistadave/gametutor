@@ -13,7 +13,7 @@ let lastId = 0;
   imports: [FilterButtonComponent, IconComponent],
   host: { role: 'group', '[attr.aria-labelledby]': 'labelId' },
   template: `
-    <span class="label" [id]="labelId">{{ label() }}</span>
+    <span class="label" [class.visually-hidden]="hideLabel()" [id]="labelId">{{ label() }}</span>
     <div class="buttons">
       @for (option of options(); track option.value) {
         <button
@@ -61,6 +61,8 @@ let lastId = 0;
 })
 export class FilterGroupComponent {
   readonly label = input.required<string>();
+  /** Where the page names the group already: only screen readers get the label. */
+  readonly hideLabel = input<boolean>(false);
   readonly options = input.required<readonly { value: string; label: string; icon?: IconName }[]>();
   readonly selected = input.required<readonly string[]>();
   /** The value of the pressed button. */

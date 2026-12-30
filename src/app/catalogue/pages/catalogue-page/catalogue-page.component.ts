@@ -16,12 +16,14 @@ import { Constants } from '@core/database.types';
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { FilterGroupComponent } from '@shared/ui/filter-group/filter-group.component';
+import { FilterMenuComponent } from '@shared/ui/filter-menu/filter-menu.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { SelectFieldComponent } from '@shared/ui/select-field/select-field.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { LinkCounts, LinksApi } from '../../../links';
 import { GameTileComponent } from '../../components/game-tile/game-tile.component';
+import type { Genre, Platform } from '../../model/game';
 import { GameStore } from '../../data/game.store';
 import { GamesApi, GamesError } from '../../data/games.api';
 import {
@@ -52,6 +54,7 @@ const toggle = <T extends string>(all: readonly T[], selected: readonly T[], val
   imports: [
     ButtonComponent,
     FilterGroupComponent,
+    FilterMenuComponent,
     GameTileComponent,
     IconComponent,
     InputFieldComponent,
@@ -112,6 +115,11 @@ export class CataloguePageComponent {
   });
   protected readonly genres = computed(() => offeredGenres(this.loaded(), this.filter()));
   protected readonly platforms = computed(() => offeredPlatforms(this.loaded(), this.filter()));
+  /** The chosen genres and platforms, shown beside the count because the menus hide them. */
+  protected readonly chosen = computed(() => [
+    ...this.genres().filter(({ value }) => this.filter().genres.includes(value)),
+    ...this.platforms().filter(({ value }) => this.filter().platforms.includes(value)),
+  ]);
   protected readonly visible = computed(() => {
     const filter = this.filter();
     const games = filterGames(this.loaded(), filter);
@@ -178,6 +186,16 @@ export class CataloguePageComponent {
   protected togglePlatform(value: string): void {
     this.keepFocus(offeredPlatforms(this.loaded(), { ...this.filter(), platforms: [] }), value);
     this.change({ platforms: toggle(Constants.public.Enums.platform, this.filter().platforms, value) });
+  }
+
+  protected remove({ value }: { value: Genre | Platform }): void {
+    const { genres, platforms } = this.filter();
+    this.change({
+      genres: genres.filter((genre) => genre !== value),
+      platforms: platforms.filter((platform) => platform !== value),
+    });
+    // The pressed button disappears.
+    this.focusSearch();
   }
 
   protected clearFilters(): void {

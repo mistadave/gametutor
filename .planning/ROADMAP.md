@@ -2,7 +2,7 @@
 
 ## Overview
 
-Gametutor starts as a small Angular app on mock data. Phase 1 builds a real game catalogue that runs locally and in Docker, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from Wikidata. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals. Phase 99 publishes the portal. It needs only Phase 1 and is deferred until the user is ready to publish, hence the number 99; real invites (Phase 2) work for friends only once it is done.
+Gametutor starts as a small Angular app on mock data. Phase 1 builds a real game catalogue that runs locally and in Docker, in the gaming-inspired look that every later page reuses. Phase 2 lets friends join by personal invite, with the guidelines, privacy notice and backup in place before the first real member arrives. Phases 3 and 4 build the core value: members add tutorial links, and upvotes bring the best ones to the top. Phase 5 lets members propose missing games from Wikidata. Phase 6 gives members a way to report bad links, and the admin one place to handle reports and proposals. Phase 7 makes the games page slimmer. Phase 99 publishes the portal. It needs only Phase 1 and is deferred until the user is ready to publish, hence the number 99; real invites (Phase 2) work for friends only once it is done.
 
 Each phase delivers something people can use, from database to screen. Permissions are enforced in the database in the same phase as the feature they protect. Admin tools ship with the feature they serve: link removal comes with links, proposal approval with proposals.
 
@@ -22,6 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first (completed 2026-12-29)
 - [x] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides (completed 2026-12-30)
 - [x] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place (completed 2026-12-30)
+- [ ] **Phase 7: UI Refinement** - Search, filters and sorting take one line, so the games come first
 - [ ] **Phase 99: Public Release** - The portal opens at a public address; deferred until the user is ready to publish
 
 ## Phase Details
@@ -251,6 +252,22 @@ Plans:
 
 **UI hint**: yes
 
+### Phase 7: UI Refinement
+**Goal:** As a visitor, I want search, filters and sorting to take little room, so that I see the games at once.
+**Mode:** mvp
+**Depends on**: Phase 6
+**Requirements**: UI-02
+**Success Criteria** (what must be TRUE):
+  1. Search, genre, platform and sort stand in one line on a wide screen, and the first tiles start in the upper third of a 919px high window
+  2. Chosen filters are visible without opening a menu, and each can be removed on its own
+  3. Everything works with the keyboard and at 360px width, and shared addresses with filters still work
+**Plans:** 1/1 plans executed
+
+Plans:
+- [x] 07-01-PLAN.md — Slim filter bar on the games page
+
+**UI hint**: yes
+
 ### Phase 99: Public Release
 **Goal:** As a visitor, I want to open the portal at a public web address, so that I can use it from anywhere without an account.
 **Mode:** mvp
@@ -268,7 +285,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. New phases continue with 7 and come before it. Phase 99 is deferred and runs only when the user decides
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7. New phases continue with 8 and come before it. Phase 99 is deferred and runs only when the user decides
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -278,4 +295,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. New phases con
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
 | 5. Game Proposals | 6/6 | Complete    | 2026-12-30 |
 | 6. Reports and Admin Queue | 8/8 | Complete    | 2026-12-30 |
+| 7. UI Refinement | 1/1 | Awaiting acceptance | - |
 | 99. Public Release | 0/1 | Not started | - |

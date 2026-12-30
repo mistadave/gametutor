@@ -8,7 +8,7 @@ let lastId = 0;
   selector: 'app-select-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [for]="id">{{ label() }}</label>
+    <label [for]="id" [class.visually-hidden]="hideLabel()">{{ label() }}</label>
     <div class="control">
       <!-- The options carry the choice: a value on the select would be set before they exist. -->
       <select
@@ -33,6 +33,8 @@ let lastId = 0;
 })
 export class SelectFieldComponent implements FormValueControl<string> {
   readonly label = input.required<string>();
+  /** For fields whose purpose is plain to see: only screen readers get the label. */
+  readonly hideLabel = input<boolean>(false);
   readonly options = input.required<readonly { value: string; label: string }[]>();
   readonly value = model<string>('');
   readonly placeholder = input<string>('');

@@ -6,6 +6,17 @@ version stays at 0.x.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+A slimmer games page.
+
+### Changed
+
+- Search, genre, platform and sorting stand in one line above the games. Genre and platform open as menus, on
+  every screen size.
+- The chosen genres and platforms stand beside the number of games, and each can be removed on its own.
+- The admin switches between public and hidden games beside the heading.
+
 ## [0.5.0] - 2026-12-30
 
 Reports, the admin queue and hidden games.
