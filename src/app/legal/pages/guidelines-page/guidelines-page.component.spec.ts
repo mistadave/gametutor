@@ -35,4 +35,13 @@ describe('GuidelinesPageComponent', () => {
     ]);
     expect(page.textContent).toContain('not legal advice');
   });
+
+  it('says how a link is reported and what the admin can do about it and about games', () => {
+    const text = render().textContent!.replace(/\s+/g, ' ');
+
+    expect(text).toContain('members can report it with "Report link" on the game\'s page');
+    expect(text).toContain('decided to dismiss the report or to remove the link');
+    expect(text).toContain('take a game out of the public catalogue and show it again');
+    expect(text).toContain('chat channel for moderators that something new is waiting. It holds nothing you wrote');
+  });
 });

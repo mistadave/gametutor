@@ -1,5 +1,5 @@
 <h1>Privacy notice</h1>
-<p class="meta">Version 2 · Last updated <time datetime="2026-12-29">29 Dec 2026</time></p>
+<p class="meta">Version 3 · Last updated <time datetime="2026-12-30">30 Dec 2026</time></p>
 <p>
   This notice says what Gametutor stores about you, and why. It is a plain-language description of
   how the portal works, not legal advice.
@@ -58,6 +58,11 @@
     <li>the times of your recent successful submissions, to enforce the hourly limit for members</li>
     <li>each link you upvote and when you voted, linked to your account</li>
     <li>
+      each link you report: the link, the reason you choose, your note if you add one, your account
+      and when you sent it. A decision adds the deciding admin, the time and whether the report was
+      dismissed or the link removed.
+    </li>
+    <li>
       each game you propose, its Wikidata ID and catalogue details, your account, when you
       submitted it and its status. A decision adds the reviewing admin, the time and any rejection reason.
     </li>
@@ -83,12 +88,20 @@
   <ul>
     <li>
       Your pseudonym and your links: everyone can see them. A link the admin removed, and the reason,
-      are seen only by you and the admin.
+      are seen only by you and the admin. Links of a game the admin has hidden are not public; you
+      still see your own ones on "My links".
+    </li>
+    <li>
+      Your reports: the admin sees the reported link, its game, the reason, your note and the time in
+      the admin queue. The queue does not show who sent a report, but the database stores it, so the
+      admin can find it there. Visitors and other members, also the author of the link, see no
+      reports.
     </li>
     <li>Your email address: you and the admin.</li>
     <li>The reason for a suspension: you and the admin.</li>
     <li>
-      Everyone can see approved games in the catalogue. Members who can propose games can see whether a
+      Everyone can see approved games in the catalogue, unless the admin has hidden them. Members who
+      can propose games can see whether a
       Wikidata entry is already pending, approved or rejected. The proposal history and any rejection
       reason appear in the proposer's account. The admin can see pending proposals in the review queue.
     </li>
@@ -137,6 +150,10 @@
     <li>Links: to show them on the game's page and to keep a removed address from being added again.</li>
     <li>Game proposals: to review suggested games, show you the decision and prevent duplicate proposals.</li>
     <li>Upvotes and their dates: to rank tutorial links and games.</li>
+    <li>
+      Reports: so that the admin can act on broken or unsuitable links, and so that a member has only
+      one open report per link.
+    </li>
     <li>Moderation log: to trace who removed or restored a link and when.</li>
     <li>Sign-in records and server logs: to keep the portal safe and to find faults.</li>
   </ul>
@@ -153,6 +170,13 @@
     When you search for a game to propose, the portal server sends the search terms to Wikidata.
     It also sends Wikidata the entry IDs it looks up or checks at submission. These requests come
     from the portal server and do not include your account details or the review record.
+  </p>
+  <p>
+    The admin can have a notice sent to a Discord channel for moderators when there is a new report or
+    game proposal. It says only which of the two is new and gives the address of the admin queue. It
+    holds no pseudonym, email address, reason, note, title or other text of a member, and it comes from
+    the portal's server, not from your browser. For this, the database notes for each new report or
+    proposal which of the two it is, its internal number and whether the notice was sent.
   </p>
 </section>
 
@@ -184,13 +208,19 @@
     </li>
     <li>Upvotes: until you withdraw the vote, your account is deleted or the link is deleted.</li>
     <li>
+      Reports: they are kept, also after the admin has decided, with no automatic expiry. A report is
+      deleted together with its link, for example when the author deletes the link. When your account
+      is deleted, your reports and decisions stay without your account; the reason and the note stay.
+    </li>
+    <li>Notes about chat notices: they have no automatic expiry and are not included in backups.</li>
+    <li>
       Moderation log: the database keeps it after a link or account is deleted. The log has no
       automatic expiry and is included in backups.
     </li>
     <li>Server logs: as long as the hosting provider or web server keeps them.</li>
     <li>
-      Backups: the admin makes them by hand, as a file with the accounts, games, proposals and links, but
-      without sign-in records and without the log of sign-in events. A backup is kept until the admin
+      Backups: the admin makes them by hand, as a file with the accounts, games, proposals, links and
+      reports, but without sign-in records and without the log of sign-in events. A backup is kept until the admin
       deletes it, so it can still hold data that was deleted later.
     </li>
   </ul>

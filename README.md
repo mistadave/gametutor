@@ -4,9 +4,10 @@
 
 
 A game tutorial portal for a small group of friends. Games are shown as tiles, and every game has its
-own page with links to tutorials. Members add the links under their pseudonym; anyone can browse them
-and filter them by type and language. Accounts are by invitation only. There is no upvoting yet. What
-changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+own page with links to tutorials. Members add and upvote the links under their pseudonym; anyone can
+browse them and filter them by type and language. Members can propose a missing game and report a bad
+link. The admin decides about both in one queue and can hide a game. Accounts are by invitation only.
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 The frontend is Angular 22. Supabase holds the database, the accounts and the access rules. There is
 no hosted version yet: everything below runs on your own machine.
@@ -106,8 +107,8 @@ npx supabase test db
 npx supabase gen types --lang=typescript > src/app/core/database.types.ts
 ```
 
-The code is split into features (`src/app/catalogue`, `links`, `account`, `members`, `legal`), shared
-interface parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
+The code is split into features (`src/app/catalogue`, `links`, `proposals`, `reports`, `account`,
+`members`, `legal`), shared interface parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
 
 ```bash
 node scripts/check-architecture.mjs
@@ -213,8 +214,9 @@ node --test supabase/functions/invite-member/logic.test.ts
 # access rules, pseudonyms and the starting games, in the database
 npx supabase test db
 
-# tutorial links, invite links, the invite function, the admin and demo accounts, notifications,
-# backup and restore, and in a real browser: joining, signing in, inviting and handling tutorial links
+# tutorial links, reports, game proposals, hidden games, invite links, the invite function, the admin
+# and demo accounts, notifications, backup and restore, and in a real browser: joining, signing in,
+# inviting, handling tutorial links, the admin queue and hiding a game
 npm run build
 npm run test:stack
 ```
@@ -231,6 +233,37 @@ The end-to-end check of the running portal (the check for secret keys reads the 
 npm run build
 bash scripts/smoke.sh http://localhost:8080
 ```
+
+### By hand: reports, the admin queue and hidden games
+
+What the tests do not judge. Make the demo accounts (`npm run demo`) and use the keyboard only (Tab,
+Shift+Tab, Enter, Space, the arrow keys and Escape). Go through the list once in a window 320 pixels
+wide and once at 200% zoom, with a long link title and a long note, for example one word of 80
+letters.
+
+- [ ] Member: "Report link" on a tutorial row opens the form with the focus on "Reason". Sending
+      without a reason says "Choose a reason." and keeps the focus there.
+- [ ] Member: Escape and "Close report form" give the focus back to "Report link".
+- [ ] Member: with the browser offline (developer tools, "Network"), sending keeps reason and note and
+      says "Your report couldn't be sent. Try again."
+- [ ] Member: online again, the form says "Sending report…" and cannot be sent twice. After success
+      it closes, "Report sent." is announced and the focus is back on "Report link".
+- [ ] Admin: "Admin queue" shows "Open reports", "Pending game proposals" and the total of both.
+- [ ] Admin: with the request `admin_open_link_reports` blocked in the developer tools, the proposals
+      still work, the total is said to be unavailable, and "Reload reports" brings the list back after
+      unblocking. The same the other way round with `admin_pending_game_proposals`.
+- [ ] Admin: "Dismiss report", "Remove link" (needs a reason), "Approve" and "Reject" (needs a reason)
+      announce the result once, update the total and move the focus to the next action, after the last
+      row to the heading of the section. Cancelling gives the focus back to the button.
+- [ ] Admin: long titles and notes wrap, and nothing scrolls sideways.
+- [ ] Admin: "Hide game" asks first; "Keep game visible" and Escape give the focus back. After hiding,
+      "Hidden from the public catalogue" is shown, "Game hidden." is announced and the focus is on
+      "Show game". "Back to games" returns to the view you came from.
+- [ ] Admin: under "Visibility", "Hidden games" lists the game; "Show game" brings it back with its
+      links and upvotes.
+- [ ] Visitor: the address of a hidden game says "Game not found".
+- [ ] Only with your own webhook, it sends real messages: a new report and a new proposal appear in
+      the channel with a link to the queue. Starting the worker also sends everything that still waits.
 
 ## Put the portal on a web server
 
@@ -287,7 +320,7 @@ of it before the first real invite.
 - [ ] 4. "Send Email" hook on, as the Postgres function `private.refuse_email`. Without it anybody can
       break an open invite or recovery link.
 - [ ] 5. Asymmetric signing keys for the tokens (the invite function needs them).
-- [ ] 6. Deploy the function `invite-member`.
+- [ ] 6. Deploy the functions `invite-member` and `game-proposals`.
 - [ ] 7. Check two things there again:
       - A request for a password reset of a known address is refused, and a link that was open for
         this address still works afterwards. Use a test address. The request:
@@ -297,8 +330,9 @@ of it before the first real invite.
           --data '{"email":"<test address>"}'
         ```
         The answer must say "This portal sends no email".
-      - Visitors can call two functions only, which read the links and count them. This query, in the
-        SQL editor, must return exactly `public` `game_links` and `public` `link_counts`:
+      - Visitors can call three functions only, which read the links, count and rank them. This query,
+        in the SQL editor, must return exactly `game_link_rankings`, `game_links` and `link_counts`,
+        all in `public`:
         ```sql
         select n.nspname, p.proname
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
