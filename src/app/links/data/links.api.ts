@@ -4,7 +4,7 @@ import type { Database } from '@core/database.types';
 import { withDeadline } from '@core/deadline';
 import { retryAsVisitor } from '@core/refused-session';
 import { SupabaseService } from '@core/supabase.service';
-import { LinkLanguage, LinkType, OwnLink, TutorialLink } from '../model/link';
+import { LinkLanguage, LinkType, OwnLink, ReportReason, TutorialLink } from '../model/link';
 
 type Client = Awaited<ReturnType<SupabaseService['getClient']>>;
 type LinkRow = Database['public']['Functions']['game_links']['Returns'][number];
@@ -188,6 +188,14 @@ export class LinksApi {
 
   async deleteLink(id: string): Promise<void> {
     await this.call((client, signal) => client.rpc('delete_link', { p_id: id }).abortSignal(signal).retry(false));
+  }
+
+  /** For members. A second report of the same link is accepted too, and stored once. */
+  async reportLink(linkId: string, reason: ReportReason, note: string): Promise<void> {
+    await this.call(
+      (client, signal) => client.rpc('report_link', { p_link_id: linkId, p_reason: reason, p_note: note })
+        .abortSignal(signal).retry(false),
+    );
   }
 
   /** For the admin only, as restoring. */

@@ -3,6 +3,7 @@ import type { IconName } from '@shared/ui/icon/icons';
 
 export type LinkType = Database['public']['Enums']['link_type'];
 export type LinkLanguage = Database['public']['Enums']['link_language'];
+export type ReportReason = Database['public']['Enums']['report_reason'];
 
 export interface TutorialLink {
   id: string;
@@ -40,6 +41,15 @@ export const LINK_LANGUAGES: readonly { value: LinkLanguage; label: string }[] =
   { value: 'en', label: 'English' },
   { value: 'fr', label: 'French' },
   { value: 'it', label: 'Italian' },
+  { value: 'other', label: 'Other' },
+];
+
+/** Why a member reports a link, in the order of the form. */
+export const REPORT_REASONS: readonly { value: ReportReason; label: string }[] = [
+  { value: 'broken', label: 'Broken link' },
+  { value: 'wrong_game', label: 'Wrong game' },
+  { value: 'spam', label: 'Spam' },
+  { value: 'breaks_guidelines', label: 'Breaks guidelines' },
   { value: 'other', label: 'Other' },
 ];
 

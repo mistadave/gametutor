@@ -39,6 +39,7 @@ import { LINK_LANGUAGES, LINK_TYPES, TutorialLink } from '../../model/link';
 import { LinkFormDialogComponent } from '../link-form-dialog/link-form-dialog.component';
 import { LinkRowComponent } from '../link-row/link-row.component';
 import { RemoveLinkDialogComponent } from '../remove-link-dialog/remove-link-dialog.component';
+import { ReportLinkDialogComponent } from '../report-link-dialog/report-link-dialog.component';
 
 /** The selection with the value added or taken out, in the fixed order. */
 const toggle = <T extends string>(all: readonly { value: T }[], selected: readonly T[], value: string): T[] =>
@@ -55,6 +56,7 @@ const toggle = <T extends string>(all: readonly { value: T }[], selected: readon
     LinkRowComponent,
     NoticeComponent,
     RemoveLinkDialogComponent,
+    ReportLinkDialogComponent,
     RouterLink,
     StatusMessageComponent,
   ],
@@ -114,7 +116,12 @@ export class TutorialsSectionComponent {
   protected readonly announcement = linkedSignal({ source: this.isAdmin, computation: () => '' });
   /** The link whose removal is asked about. The dialog is outside the list, so reading again cannot close it. */
   protected readonly removing = signal<TutorialLink | null>(null);
-  /** What to announce once that dialog has closed: behind an open one the page is inert. */
+  /** The link that is reported. Gone with another game, another reader or without the right to report. */
+  protected readonly reporting = linkedSignal({
+    source: () => `${this.slug()} ${this.session.state().userId} ${this.canAdd()}`,
+    computation: (): TutorialLink | null => null,
+  });
+  /** What to announce once a dialog of a row has closed: behind an open one the page is inert. */
   private readonly toAnnounce = signal('');
   /** The link whose row leaves the list: its closed dialog leaves the focus on the heading. */
   private readonly goneId = signal<string | null>(null);
@@ -224,6 +231,31 @@ export class TutorialsSectionComponent {
   protected showLink(id: string): void {
     this.wanted.set({ id, focus: true });
     if (![...this.visible(), ...this.removed()].some((link) => link.id === id)) this.stale.set(true);
+  }
+
+  protected report(link: TutorialLink): void {
+    this.announcement.set('');
+    this.reporting.set(link);
+  }
+
+  protected reportSent(): void {
+    this.toAnnounce.set('Report sent.');
+  }
+
+  /** The link of the report has been removed or deleted, so the list is older than that. */
+  protected reportedGone(): void {
+    this.stale.set(true);
+  }
+
+  protected reportClosed(): void {
+    const link = this.reporting();
+    if (!link) return;
+    this.reporting.set(null);
+    this.announcement.set(this.toAnnounce());
+    this.toAnnounce.set('');
+    const button = this.element.querySelector<HTMLElement>(`[data-report="${link.id}"]`);
+    if (button) button.focus();
+    else this.focusHeading();
   }
 
   protected ask(link: TutorialLink): void {

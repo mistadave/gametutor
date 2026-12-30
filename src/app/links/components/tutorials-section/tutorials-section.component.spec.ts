@@ -456,6 +456,96 @@ describe('TutorialsSectionComponent', () => {
     });
   });
 
+  describe('reporting a link', () => {
+    afterEach(() => element.remove());
+
+    // Two rounds: a dialog closes, and reports it, only after the rendering that follows an answer.
+    async function settle() {
+      for (let round = 0; round < 2; round++) {
+        fixture.detectChanges();
+        await new Promise((done) => setTimeout(done, 20));
+        fixture.detectChanges();
+      }
+    }
+
+    const dialog = () => element.querySelector<HTMLDialogElement>('app-report-link-dialog dialog')!;
+    const reportButton = () => element.querySelector<HTMLButtonElement>('[data-report="a"]');
+    const reason = () => dialog().querySelector('select')!;
+    const note = () => dialog().querySelector('textarea')!;
+    const status = () => element.querySelector('[role="status"].visually-hidden')!.textContent!.trim();
+
+    async function open() {
+      session.set({ status: 'member', userId: 'reader' });
+      api.answerLinks([link('a')]);
+      create();
+      document.body.appendChild(element);
+      await settle();
+      reportButton()!.focus();
+      reportButton()!.click();
+      await settle();
+    }
+
+    async function send() {
+      dialog().querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+      await settle();
+    }
+
+    async function fill() {
+      reason().value = 'spam';
+      reason().dispatchEvent(new Event('change'));
+      note().value = 'Only ads';
+      note().dispatchEvent(new Event('input'));
+      await settle();
+    }
+
+    it('asks for a reason, keeps the input after a failure, then closes and announces the receipt', async () => {
+      await open();
+      expect(reportButton()!.textContent).toBe('Report link: Link a');
+      expect(document.activeElement).toBe(reason());
+
+      await send();
+      expect(dialog().textContent).toContain('Choose a reason.');
+      expect(api.reports).toEqual([]);
+
+      const failing = api.holdReport();
+      await fill();
+      await send();
+      await send();
+      failing.fail('unreachable');
+      await settle();
+
+      expect(api.reports).toEqual([['a', 'spam', 'Only ads']]);
+      expect(dialog().textContent).toContain("Your report couldn't be sent. Try again.");
+      expect(reason().value).toBe('spam');
+      expect(note().value).toBe('Only ads');
+
+      const sending = api.holdReport();
+      await send();
+      sending.answer();
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(status()).toBe('Report sent.');
+      expect(document.activeElement).toBe(reportButton());
+    });
+
+    it('offers no report without the right to it, and ignores an answer after the reader is gone', async () => {
+      await open();
+      const held = api.holdReport();
+      await fill();
+      await send();
+
+      session.set({ status: 'signedOut' });
+      await settle();
+      held.answer();
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(status()).toBe('');
+      expect(reportButton()).toBeNull();
+    });
+  });
+
   describe('filters', () => {
     afterEach(() => element.remove());
 
