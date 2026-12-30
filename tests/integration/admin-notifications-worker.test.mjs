@@ -26,8 +26,9 @@ const event = (id, more) => ({ id, claim_id: `claim-${id}`, kind: 'link_report',
 const answer = (status, headers) => new Response(status === 204 ? null : 'zz response body', { status, headers });
 
 /**
- * A database, a Discord and a log that only remember what happened. `batches` answers the claims one
- * after the other, `answers` the messages; an Error in either stands for a request that got no answer.
+ * A database, a Discord and a log that only remember what happened. Each of `batches` holds what is due
+ * at one poll, and claims take from it until one finds it empty. `answers` answers the messages; an Error
+ * in either stands for a request that got no answer.
  */
 function fakes({ batches = [], answers = [], finish = () => ({ data: true, error: null }) } = {}) {
   const trace = [];
@@ -38,8 +39,10 @@ function fakes({ batches = [], answers = [], finish = () => ({ data: true, error
     async rpc(name, args) {
       if (name === 'claim_admin_notifications') {
         trace.push('claim');
-        const batch = batches.shift() ?? [];
-        return batch instanceof Error ? { data: null, error: { code: '' } } : { data: batch, error: null };
+        const batch = batches[0] ?? [];
+        const claimed = batch instanceof Error ? batch : batch.splice(0, args.p_limit);
+        if (batch instanceof Error || !claimed.length) batches.shift();
+        return claimed instanceof Error ? { data: null, error: { code: '' } } : { data: claimed, error: null };
       }
       trace.push('finish');
       finished.push([args.p_id, args.p_result, args.p_retry_after_seconds]);
@@ -109,10 +112,9 @@ test('a report and a proposal are sent as fixed messages with a link to the queu
 });
 
 test('a temporary problem is retried later, and given up after many attempts', async () => {
+  const due = [event('a'), event('b', { attempt: 3 }), event('c', { attempt: 50 }), event('d'), event('e')];
   const fake = fakes({
-    batches: [[
-      event('a'), event('b', { attempt: 3 }), event('c', { attempt: 50 }), event('d'), event('e'),
-    ]],
+    batches: [due],
     answers: [answer(502), new Error('zz secret address'), answer(500), answer(429, { 'Retry-After': '90.5' })],
   });
   const clock = fakeClock(fake, 1);
@@ -121,6 +123,8 @@ test('a temporary problem is retried later, and given up after many attempts', a
   assert.deepEqual(fake.finished, [['a', 'retry', 30], ['b', 'retry', 120], ['c', 'failed', null], ['d', 'retry', 91]]);
   // After "too many requests" the rest is not sent, and nothing else before the time Discord gave.
   assert.equal(fake.sent.length, 4);
+  // What is not sent is not claimed either, so it gets no lease and no attempt.
+  assert.deepEqual(due.map(({ id }) => id), ['e']);
   assert.deepEqual(clock.asked, [91_000]);
   assertNothingPrivate(fake.logs);
 });
@@ -134,7 +138,7 @@ test('a refused message fails for good, and a refused webhook stops all claiming
   await run({ ...fake.options, ...clock.options });
 
   assert.deepEqual(fake.finished, [['a', 'failed', null], ['b', 'failed', null]]);
-  assert.deepEqual(fake.trace, ['claim', 'send', 'finish', 'send', 'finish', 'wait', 'wait']);
+  assert.deepEqual(fake.trace, ['claim', 'send', 'finish', 'claim', 'send', 'finish', 'wait', 'wait']);
   assert.match(fake.logs.join(), /correct DISCORD_WEBHOOK_URL/);
   assertNothingPrivate(fake.logs);
 
@@ -156,7 +160,8 @@ test('the loop polls again after each wait, one run at a time, also after an out
   const fake = fakes({ batches: [[event('a')], new Error(), [event('b')]] });
   const clock = fakeClock(fake, 3);
   assert.equal(await run({ ...fake.options, ...clock.options }), 0);
-  assert.deepEqual(fake.trace, ['claim', 'send', 'finish', 'wait', 'claim', 'wait', 'claim', 'send', 'finish', 'wait']);
+  const poll = ['claim', 'send', 'finish', 'claim', 'wait'];
+  assert.deepEqual(fake.trace, [...poll, 'claim', 'wait', ...poll]);
   assert.deepEqual(clock.asked, [30_000, 30_000, 30_000]);
   assert.match(fake.logs.join(), /claim failed/);
 });
@@ -165,7 +170,8 @@ test('a stop while a message is under way records it, and sends and claims no mo
   let respond;
   let called;
   const sending = new Promise((done) => (called = done));
-  const fake = fakes({ batches: [[event('a'), event('b')]] });
+  const due = [event('a'), event('b')];
+  const fake = fakes({ batches: [due] });
   const stop = new AbortController();
   const transport = () => {
     called();
@@ -179,6 +185,7 @@ test('a stop while a message is under way records it, and sends and claims no mo
   assert.equal(await running, 0);
   assert.deepEqual(fake.trace, ['claim', 'finish']);
   assert.deepEqual(fake.finished, [['a', 'delivered', null]]);
+  assert.deepEqual(due.map(({ id }) => id), ['b']);
 });
 
 test('SIGTERM ends the waiting process at once', { timeout: 20_000 }, async (t) => {

@@ -15,7 +15,8 @@ import { parseArgs } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 
 const LABELS = { link_report: 'New link report', game_proposal: 'New game proposal' };
-// A batch is sent and finished one by one, well within the lease of five minutes.
+// The most messages of one run. Each event is claimed right before it is sent, so none holds a lease or
+// counts an attempt without being sent.
 const BATCH = 10;
 const REQUEST_TIMEOUT_MS = 10_000;
 // With the longest wait of an hour, a temporary problem is retried for about two days.
@@ -86,19 +87,20 @@ async function send(kind, config, transport) {
 }
 
 /**
- * Claims one batch and sends it. `failed` says that something needs the operator or a later run,
- * `refused` that the destination takes no messages at all, `hold` how many seconds Discord wants quiet.
+ * Claims and sends up to `limit` events, one after the other. `failed` says that something needs the
+ * operator or a later run, `refused` that the destination takes no messages at all, `hold` how many
+ * seconds Discord wants quiet.
  */
 export async function deliverBatch({ client, config, transport = fetch, signal, log = console.log, limit = BATCH }) {
-  const claimed = await client.rpc('claim_admin_notifications', { p_limit: limit });
-  if (claimed.error) {
-    log(`claim failed: ${claimed.error.code || 'no answer from the database'}`);
-    return { failed: true };
-  }
   let failed = false;
-  for (const { id, claim_id, kind, attempt } of claimed.data) {
-    // Events that are not sent keep their lease and are offered again when it runs out.
-    if (signal?.aborted) break;
+  for (let count = 0; count < limit && !signal?.aborted; count++) {
+    const claimed = await client.rpc('claim_admin_notifications', { p_limit: 1 });
+    if (claimed.error) {
+      log(`claim failed: ${claimed.error.code || 'no answer from the database'}`);
+      return { failed: true };
+    }
+    if (!claimed.data.length) break;
+    const [{ id, claim_id, kind, attempt }] = claimed.data;
     const sent = await send(kind, config, transport);
     const result = sent.result === 'retry' && attempt >= MAX_ATTEMPTS ? 'failed' : sent.result;
     const delay = result === 'retry' ? Math.max(sent.hold ?? 0, Math.min(30 * 2 ** (attempt - 1), 3600)) : null;
