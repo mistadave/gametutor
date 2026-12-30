@@ -62,6 +62,16 @@ export const routes: Routes = [
     }],
   },
   {
+    path: 'admin/queue',
+    loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
+    data: { access: 'admin' },
+    children: [{
+      path: '',
+      title: 'Admin queue',
+      loadComponent: () => import('./reports').then((m) => m.AdminQueuePageComponent),
+    }],
+  },
+  {
     path: 'guidelines',
     title: 'User guidelines',
     loadComponent: () => import('./legal').then((m) => m.GuidelinesPageComponent),
