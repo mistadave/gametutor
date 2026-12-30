@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Reports and Admin Queue
-status: executing
-stopped_at: Completed 06-07-PLAN.md
-last_updated: "2026-12-30T09:27:10.532Z"
+status: verifying
+stopped_at: Completed 06-08-PLAN.md
+last_updated: "2026-12-30T09:39:30.626Z"
 last_activity: 2026-12-30
 last_activity_desc: Phase 06 execution started
-state_head: 036e7c8014432155f63d848997e0e6d843050117
+state_head: a0d56d35c282f440a45f16a7fd45ee8a4e0124f0
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 57
-  completed_plans: 55
-  percent: 84
+  completed_plans: 56
+  percent: 86
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-12-30)
 
 Phase: 06 (Reports and Admin Queue) — EXECUTING
 Plan: 8 of 8
-Status: In progress
+Status: Phase complete — ready for verification
 Last activity: 2026-12-30 — Phase 06 execution started
 
-Progress: [████████░░] 84%
+Progress: [█████████░] 86%
 
 ## Performance Metrics
 
@@ -103,6 +103,7 @@ Progress: [████████░░] 84%
 | Phase 06 P05 | 8min | 2 tasks | 19 files |
 | Phase 06 P06 | 4 min | 2 tasks | 4 files |
 | Phase 06 P07 | 5 min | 2 tasks | 6 files |
+| Phase 06 P08 | 8min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -191,6 +192,8 @@ Recent decisions affecting current work:
 - [Phase 06]: Notification outbox: one event per new report or proposal by AFTER INSERT trigger; only the service role claims (1-20, 5-minute lease) and finishes; no attempt limit in the database
 - [Phase 06]: A webhook refused with 401, 403 or 404 stops the notification worker claiming until restart, so waiting events are kept
 - [Phase 06]: Notification retries grow from 30 s to 1 h and give up after 50 attempts
+- [Phase 06]: Backups leave out the rows of private.admin_notifications; a restore sends nothing again
+- [Phase 06]: Guidelines keep version 2 after the Phase 6 text change (date only); raising it needs a join_portal migration
 
 ### Roadmap Evolution
 
@@ -225,6 +228,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-30T09:27:10.150Z
-Stopped at: Completed 06-07-PLAN.md
+Last session: 2026-12-30T09:39:30.223Z
+Stopped at: Completed 06-08-PLAN.md
 Resume file: None
