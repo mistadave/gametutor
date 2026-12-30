@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Reports and Admin Queue
 status: executing
-stopped_at: Completed 06-03-PLAN.md
-last_updated: "2026-12-30T08:57:38.410Z"
+stopped_at: Completed 06-04-PLAN.md
+last_updated: "2026-12-30T09:02:49.857Z"
 last_activity: 2026-12-30
 last_activity_desc: Phase 06 execution started
-state_head: 9ba7499f23dd49a855cf85904b6956ca4c027be1
+state_head: f310ccce5b605c2e2693be8e50a58651a6fc1c91
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 57
-  completed_plans: 51
-  percent: 77
+  completed_plans: 52
+  percent: 79
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-30)
 ## Current Position
 
 Phase: 06 (Reports and Admin Queue) — EXECUTING
-Plan: 4 of 8
+Plan: 5 of 8
 Status: In progress
 Last activity: 2026-12-30 — Phase 06 execution started
 
-Progress: [████████░░] 77%
+Progress: [████████░░] 79%
 
 ## Performance Metrics
 
@@ -99,6 +99,7 @@ Progress: [████████░░] 77%
 | Phase 06 P01 | 5min | 3 tasks | 20 files |
 | Phase 06 P02 | 7 min | 2 tasks | 10 files |
 | Phase 6 P03 | 4 min | 3 tasks | 14 files |
+| Phase 06 P04 | 4min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -180,6 +181,8 @@ Recent decisions affecting current work:
 - [Phase 06]: Open reports reports its total before decided; the queue page announces confirmed decisions (plan 06-03)
 - [Phase 6]: [06-03] Each queue section emits its total (null while unknown) before its decision; the queue page sums and announces
 - [Phase 6]: [06-03] After a proposal decision the focus goes to the first action of the next row, not to Approve
+- [Phase 06]: A hidden game (games.is_hidden) is left out of every public read and refuses contributions with the existing messages; contributions lock the game before the link
+- [Phase 06]: Hidden games are read only through admin functions that return the game id; own links, proposals and reports still work for a hidden game
 
 ### Roadmap Evolution
 
@@ -214,6 +217,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-30T08:57:38.191Z
-Stopped at: Completed 06-03-PLAN.md
+Last session: 2026-12-30T09:02:49.595Z
+Stopped at: Completed 06-04-PLAN.md
 Resume file: None
