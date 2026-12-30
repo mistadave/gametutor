@@ -535,6 +535,21 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(reportButton());
     });
 
+    it('asks for no second try when the link is no longer listed', async () => {
+      await open();
+      const held = api.holdReport();
+      await fill();
+      await send();
+      api.answerLinks([]);
+
+      held.fail('linkRemoved');
+      await settle();
+
+      expect(dialog().textContent).toContain("This link is no longer listed, so it can't be reported.");
+      expect(dialog().textContent).not.toContain('Try again');
+      expect(reportButton()).toBeNull();
+    });
+
     it('returns the focus to the row action on "Close report form"', async () => {
       await open();
 

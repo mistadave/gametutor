@@ -11,6 +11,7 @@ import { LinksApi, problemOf } from '../../data/links.api';
 import { REPORT_REASONS, ReportReason, TutorialLink } from '../../model/link';
 
 const NOT_SENT = "Your report couldn't be sent. Try again.";
+const LINK_GONE = "This link is no longer listed, so it can't be reported.";
 
 /** Asks a member why a link is bad. It is open while it has a link. */
 @Component({
@@ -108,8 +109,9 @@ export class ReportLinkDialogComponent {
       const problem = problemOf(error);
       // The session may not know yet that this person may no longer report.
       if (problem === 'notAllowed') void this.session.refresh();
-      if (problem === 'linkRemoved' || problem === 'noSuchLink') this.gone.emit();
-      this.problem.set(NOT_SENT);
+      const gone = problem === 'linkRemoved' || problem === 'noSuchLink';
+      if (gone) this.gone.emit();
+      this.problem.set(gone ? LINK_GONE : NOT_SENT);
       this.pending.set(false);
     }
   }
