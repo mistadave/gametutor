@@ -6,6 +6,44 @@ version stays at 0.x.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+Reports, the admin queue and hidden games.
+
+### Added
+
+- Members can report a tutorial link with a reason and an optional note. The link stays listed until the
+  admin decides.
+- The admin queue shows open reports and pending game proposals on one page. The admin dismisses a report or
+  removes its link, which settles all reports of that link.
+- The admin can hide a game and show it again. Its links and votes are kept.
+- An optional worker (`npm run notify:admin` or the Compose profile `admin-notifications`) tells a Discord
+  channel about new reports and proposals. It is off until it is configured (see README).
+
+### Changed
+
+- `/admin/game-proposals` leads to the admin queue at `/admin/queue`.
+- The guidelines and the privacy notice describe reports, hidden games and the chat notice.
+- The guidelines are version 3, and new members accept that one. Existing members are not asked again.
+- `npm run backup` includes reports and hidden games, but no waiting notifications.
+- To update an installation, apply the Supabase migrations and rebuild the portal.
+
+## [0.4.0] - 2026-12-30
+
+Upvotes, rankings and game proposals.
+
+### Added
+
+- Members can upvote tutorial links from other members and withdraw their votes.
+- The catalogue can sort games by Popular or Trending.
+- Members can search Wikidata for missing games, submit proposals and track their status.
+- Admins can approve a proposal to add the game to the public catalogue or reject it with a reason the proposer can see.
+
+### Changed
+
+- Tutorial links are sorted by upvotes, with newer links first when votes are tied.
+- To update an installation, apply the Supabase migrations and rebuild the portal.
+
 ## [0.3.0] - 2026-12-28
 
 Tutorial links.

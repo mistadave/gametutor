@@ -4,9 +4,10 @@
 
 
 A game tutorial portal for a small group of friends. Games are shown as tiles, and every game has its
-own page with links to tutorials. Members add the links under their pseudonym; anyone can browse them
-and filter them by type and language. Accounts are by invitation only. There is no upvoting yet. What
-changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+own page with links to tutorials. Members add and upvote the links under their pseudonym; anyone can
+browse them and filter them by type and language. Members can propose a missing game and report a bad
+link. The admin decides about both in one queue and can hide a game. Accounts are by invitation only.
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 The frontend is Angular 22. Supabase holds the database, the accounts and the access rules. There is
 no hosted version yet: everything below runs on your own machine.
@@ -106,8 +107,8 @@ npx supabase test db
 npx supabase gen types --lang=typescript > src/app/core/database.types.ts
 ```
 
-The code is split into features (`src/app/catalogue`, `links`, `account`, `members`, `legal`), shared
-interface parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
+The code is split into features (`src/app/catalogue`, `links`, `proposals`, `reports`, `account`,
+`members`, `legal`), shared interface parts (`src/app/shared`) and `src/app/core`. This command checks the rules between them:
 
 ```bash
 node scripts/check-architecture.mjs
@@ -150,6 +151,57 @@ The link works once and for 24 hours. No email is sent. It opens the portal on p
   nothing. To make that person a second admin on purpose, add `--promote`:
   `npm run admin -- friend@example.com --promote`. No command or screen takes the role away again.
 
+## Notifications to a chat channel
+
+A separate worker tells the admin about new link reports and game proposals in a Discord channel. It
+is optional, and the admin queue (`/admin/queue`) works without it. A message holds a fixed text and
+the address of the queue, nothing a member wrote.
+
+Use a private channel for the moderators and create an incoming webhook for it. The worker reads these
+settings:
+
+| Setting | What it is |
+|---------|------------|
+| `NOTIFY_SUPABASE_URL` | The backend as the worker reaches it. With Docker and the local stack: `http://host.docker.internal:54321`. `http` works for this machine only, any other backend needs `https` |
+| `SUPABASE_SERVICE_ROLE_KEY` | The secret key of the backend (`sb_secret_...`). It opens all data |
+| `DISCORD_WEBHOOK_URL` | `https://discord.com/api/webhooks/<id>/<token>`. Whoever has it can post to the channel |
+| `GAMETUTOR_PORTAL_URL` | The address the admin opens the portal at, without a path |
+| `NOTIFICATION_POLL_INTERVAL_SECONDS` | Optional, 30 by default, from 5 to 3600 |
+
+The key and the webhook are secrets. Keep them on the machine of the worker only: in its environment,
+or in the `.env` file next to `compose.yaml` that only your own user can read. The portal container
+does not get them, and they never belong in `config.json` or a build.
+
+With the migrations applied and the settings in place:
+
+```bash
+docker compose --profile admin-notifications up --build --detach admin-notifications
+docker compose --profile admin-notifications logs --follow admin-notifications
+```
+
+Stop it with the command below. This also is the way back: the portal, the queue and the waiting
+notifications stay as they are, and messages that were sent are not sent again.
+
+```bash
+docker compose --profile admin-notifications stop admin-notifications
+```
+
+With the portal on a web host, run the worker on any other machine, with Docker as above or with
+Node 22. Without Docker the backend is given as `SUPABASE_URL` instead of `NOTIFY_SUPABASE_URL`: run
+`npm ci`, then `npm run notify:admin -- --loop` under a service manager. Without `--loop` it sends one
+batch of at most 10 messages, for a scheduler.
+
+How delivery behaves:
+
+- While Discord or the database is not reachable, notifications wait and go out at a later poll. The
+  time between attempts grows to an hour; after 50 attempts, about two days, one is given up.
+- When Discord asks for a pause, the loop sends nothing until it is over.
+- When Discord refuses the webhook (deleted or wrong), that notification is marked as failed and the
+  worker claims nothing more. Correct `DISCORD_WEBHOOK_URL` and run the `up` command again; with
+  `npm run`, restart the process.
+- A failed notification is not sent again. Its report or proposal is still in the queue.
+- A message can arrive twice, when the worker stops after Discord took it and before that was recorded.
+
 ## Tests
 
 ```bash
@@ -162,8 +214,9 @@ node --test supabase/functions/invite-member/logic.test.ts
 # access rules, pseudonyms and the starting games, in the database
 npx supabase test db
 
-# tutorial links, invite links, the invite function, the admin and demo accounts, backup and restore,
-# and in a real browser: joining, signing in, inviting and handling tutorial links
+# tutorial links, reports, game proposals, hidden games, invite links, the invite function, the admin
+# and demo accounts, notifications, backup and restore, and in a real browser: joining, signing in,
+# inviting, handling tutorial links, the admin queue and hiding a game
 npm run build
 npm run test:stack
 ```
@@ -172,7 +225,7 @@ npm run test:stack
 - `test db` needs the local stack running (`npx supabase start`).
 - `test:stack` needs the running stack, Docker and a build. It adds accounts at `example.com` to your
   local database and deletes them again. Its restore test starts a second, temporary stack on the
-  ports 55320 to 55329 and 8084, and leaves your data alone.
+  ports 56320 to 56329 and 8084, and leaves your data alone.
 
 The end-to-end check of the running portal (the check for secret keys reads the build in `dist/`):
 
@@ -180,6 +233,37 @@ The end-to-end check of the running portal (the check for secret keys reads the 
 npm run build
 bash scripts/smoke.sh http://localhost:8080
 ```
+
+### By hand: reports, the admin queue and hidden games
+
+What the tests do not judge. Make the demo accounts (`npm run demo`) and use the keyboard only (Tab,
+Shift+Tab, Enter, Space, the arrow keys and Escape). Go through the list once in a window 320 pixels
+wide and once at 200% zoom, with a long link title and a long note, for example one word of 80
+letters.
+
+- [ ] Member: "Report link" on a tutorial row opens the form with the focus on "Reason". Sending
+      without a reason says "Choose a reason." and keeps the focus there.
+- [ ] Member: Escape and "Close report form" give the focus back to "Report link".
+- [ ] Member: with the browser offline (developer tools, "Network"), sending keeps reason and note and
+      says "Your report couldn't be sent. Try again."
+- [ ] Member: online again, the form says "Sending report…" and cannot be sent twice. After success
+      it closes, "Report sent." is announced and the focus is back on "Report link".
+- [ ] Admin: "Admin queue" shows "Open reports", "Pending game proposals" and the total of both.
+- [ ] Admin: with the request `admin_open_link_reports` blocked in the developer tools, the proposals
+      still work, the total is said to be unavailable, and "Reload reports" brings the list back after
+      unblocking. The same the other way round with `admin_pending_game_proposals`.
+- [ ] Admin: "Dismiss report", "Remove link" (needs a reason), "Approve" and "Reject" (needs a reason)
+      announce the result once, update the total and move the focus to the next action, after the last
+      row to the heading of the section. Cancelling gives the focus back to the button.
+- [ ] Admin: long titles and notes wrap, and nothing scrolls sideways.
+- [ ] Admin: "Hide game" asks first; "Keep game visible" and Escape give the focus back. After hiding,
+      "Hidden from the public catalogue" is shown, "Game hidden." is announced and the focus is on
+      "Show game". "Back to games" returns to the view you came from.
+- [ ] Admin: under "Visibility", "Hidden games" lists the game; "Show game" brings it back with its
+      links and upvotes.
+- [ ] Visitor: the address of a hidden game says "Game not found".
+- [ ] Only with your own webhook, it sends real messages: a new report and a new proposal appear in
+      the channel with a link to the queue. Starting the worker also sends everything that still waits.
 
 ## Put the portal on a web server
 
@@ -236,7 +320,7 @@ of it before the first real invite.
 - [ ] 4. "Send Email" hook on, as the Postgres function `private.refuse_email`. Without it anybody can
       break an open invite or recovery link.
 - [ ] 5. Asymmetric signing keys for the tokens (the invite function needs them).
-- [ ] 6. Deploy the function `invite-member`.
+- [ ] 6. Deploy the functions `invite-member` and `game-proposals`.
 - [ ] 7. Check two things there again:
       - A request for a password reset of a known address is refused, and a link that was open for
         this address still works afterwards. Use a test address. The request:
@@ -246,8 +330,9 @@ of it before the first real invite.
           --data '{"email":"<test address>"}'
         ```
         The answer must say "This portal sends no email".
-      - Visitors can call two functions only, which read the links and count them. This query, in the
-        SQL editor, must return exactly `public` `game_links` and `public` `link_counts`:
+      - Visitors can call three functions only, which read the links, count and rank them. This query,
+        in the SQL editor, must return exactly `game_link_rankings`, `game_links` and `link_counts`,
+        all in `public`:
         ```sql
         select n.nspname, p.proname
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -272,10 +357,16 @@ npm run restore -- backups/<date and time>.sql
 
 A backup holds the games, the tutorial links and the accounts: email addresses, password hashes,
 pseudonyms, the admin role and suspensions with their reasons. The links are saved with their authors,
-removed ones too, with the reasons of their removal. Sessions and invite or recovery links are not in
-it, and neither is the database structure, which comes from `supabase/migrations/`. So restore with
-the same or a newer version of this repository. A backup of an older version has no links, so the
-portal has none after restoring it.
+removed ones too, with the reasons of their removal. Hidden games stay hidden, with their links and
+votes, and the game proposals and link reports are saved with their decisions and notes. Sessions and
+invite or recovery links are not in it, and neither is the database structure, which comes from
+`supabase/migrations/`. So restore with the same or a newer version of this repository. A backup of an
+older version has only what that version knew: one from before reports and hidden games brings back
+every game as public and no reports.
+
+Chat notifications that are still waiting are not saved either, and a restore drops those of the
+running portal, so nothing is sent to the channel again or later. The reports and proposals themselves
+are restored: what is still open is in the admin queue (`/admin/queue`).
 
 The file is not encrypted. It can be read only by your own user and is ignored by Git and Docker.
 Copy it to a private place outside this computer, and never send it by chat or email.
@@ -287,7 +378,7 @@ open invite and recovery links no longer work. A file that is cut off or not a b
 Both commands work on the local stack only. Backing up a hosted database comes with the release.
 
 To check that a backup really restores, on a second, temporary stack that leaves your data alone
-(needs the ports 55320 to 55329 and 8084):
+(needs the ports 56320 to 56329 and 8084):
 
 ```bash
 node --test tests/integration/restore.test.mjs

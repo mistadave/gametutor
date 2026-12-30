@@ -30,7 +30,7 @@ describe('AppHeaderComponent', () => {
     { state: { status: 'joining' }, actions: [['Finish joining', '/join'], ['Sign out', null]] },
     { state: { status: 'member', pseudonym: 'Alex' }, actions: [['My links', '/my-links'], ['My proposals', '/my-proposals'], ['Alex', '/account'], ['Sign out', null]] },
     { state: { status: 'suspended', pseudonym: 'Alex' }, actions: [['My links', '/my-links'], ['My proposals', '/my-proposals'], ['Alex', '/account'], ['Sign out', null]] },
-    { state: { status: 'admin', pseudonym: 'Alex' }, actions: [['Members', '/admin/members'], ['Game proposals', '/admin/game-proposals'], ['My links', '/my-links'], ['My proposals', '/my-proposals'], ['Alex', '/account'], ['Sign out', null]] },
+    { state: { status: 'admin', pseudonym: 'Alex' }, actions: [['Members', '/admin/members'], ['Admin queue', '/admin/queue'], ['My links', '/my-links'], ['My proposals', '/my-proposals'], ['Alex', '/account'], ['Sign out', null]] },
     { state: { status: 'detailsUnavailable' }, actions: [['Account', '/account'], ['Sign out', null]] },
   ];
 

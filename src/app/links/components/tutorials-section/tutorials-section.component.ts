@@ -39,6 +39,7 @@ import { LINK_LANGUAGES, LINK_TYPES, TutorialLink } from '../../model/link';
 import { LinkFormDialogComponent } from '../link-form-dialog/link-form-dialog.component';
 import { LinkRowComponent } from '../link-row/link-row.component';
 import { RemoveLinkDialogComponent } from '../remove-link-dialog/remove-link-dialog.component';
+import { ReportLinkDialogComponent } from '../report-link-dialog/report-link-dialog.component';
 
 /** The selection with the value added or taken out, in the fixed order. */
 const toggle = <T extends string>(all: readonly { value: T }[], selected: readonly T[], value: string): T[] =>
@@ -55,6 +56,7 @@ const toggle = <T extends string>(all: readonly { value: T }[], selected: readon
     LinkRowComponent,
     NoticeComponent,
     RemoveLinkDialogComponent,
+    ReportLinkDialogComponent,
     RouterLink,
     StatusMessageComponent,
   ],
@@ -73,16 +75,22 @@ export class TutorialsSectionComponent {
 
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
+  /** A game out of the public catalogue: only the admin reads its links, and nobody contributes. */
+  readonly gameHidden = input(false);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly rows = viewChildren(LinkRowComponent);
   private readonly voteReader = signal<string | undefined>(undefined);
 
+  /** Whose hidden list is read, so that it goes with the session. */
+  private readonly hiddenReader = computed(() => (this.gameHidden() ? this.session.state().userId : undefined));
   protected readonly links = resource({
-    params: () => this.slug(),
+    params: () => ({ slug: this.slug(), hiddenReader: this.hiddenReader() }),
     loader: async ({ params, abortSignal }) => {
       const reader = this.session.state().userId;
-      const links = await this.api.gameLinks(params, abortSignal);
+      const links = params.hiddenReader === undefined
+        ? await this.api.gameLinks(params.slug, abortSignal)
+        : await this.api.hiddenGameLinks(params.slug, abortSignal);
       if (!abortSignal.aborted) this.voteReader.set(reader);
       return links;
     },
@@ -102,7 +110,7 @@ export class TutorialsSectionComponent {
   // Cosmetic only: the database decides who may add. Never a parameter of the read, or the list
   // would flash while the sign-in is checked.
   protected readonly account = computed(() => this.session.state().status);
-  protected readonly canAdd = computed(() => ['member', 'admin'].includes(this.account()));
+  protected readonly canAdd = computed(() => !this.gameHidden() && ['member', 'admin'].includes(this.account()));
   protected readonly isAdmin = computed(() => this.account() === 'admin');
   // Derived from the account state, so that they are gone as soon as the person is no longer the admin.
   protected readonly removed = computed(() =>
@@ -114,7 +122,14 @@ export class TutorialsSectionComponent {
   protected readonly announcement = linkedSignal({ source: this.isAdmin, computation: () => '' });
   /** The link whose removal is asked about. The dialog is outside the list, so reading again cannot close it. */
   protected readonly removing = signal<TutorialLink | null>(null);
-  /** What to announce once that dialog has closed: behind an open one the page is inert. */
+  // A value, so that reading the session again without a change does not close the report form.
+  private readonly reportContext = computed(() => `${this.slug()} ${this.session.state().userId} ${this.canAdd()}`);
+  /** The link that is reported. Gone with another game, another reader or without the right to report. */
+  protected readonly reporting = linkedSignal({
+    source: this.reportContext,
+    computation: (): TutorialLink | null => null,
+  });
+  /** What to announce once a dialog of a row has closed: behind an open one the page is inert. */
   private readonly toAnnounce = signal('');
   /** The link whose row leaves the list: its closed dialog leaves the focus on the heading. */
   private readonly goneId = signal<string | null>(null);
@@ -224,6 +239,45 @@ export class TutorialsSectionComponent {
   protected showLink(id: string): void {
     this.wanted.set({ id, focus: true });
     if (![...this.visible(), ...this.removed()].some((link) => link.id === id)) this.stale.set(true);
+  }
+
+  protected report(link: TutorialLink): void {
+    this.announcement.set('');
+    this.reporting.set(link);
+  }
+
+  protected reportSent(): void {
+    this.toAnnounce.set('Report sent.');
+  }
+
+  protected reportAnsweredLate(text: string): void {
+    // Behind an open dialog the page is inert, where nothing is announced.
+    if (this.reporting() || this.removing()) this.toAnnounce.set(text);
+    else this.announcement.set(text);
+  }
+
+  /** The link of the report has been removed or deleted, so the list is older than that. */
+  protected reportedGone(): void {
+    this.stale.set(true);
+  }
+
+  /** `sending`: the report is under way, so nobody knows yet whether it arrives. */
+  protected reportClosed({ sending }: { sending: boolean }): void {
+    const link = this.reporting();
+    if (!link) {
+      // The right to report went away under the open form.
+      if (this.canAdd()) return;
+      this.announcement.set(this.toAnnounce() || (sending ? '' : 'Your report was not sent.'));
+      this.toAnnounce.set('');
+      if (document.activeElement === document.body) this.focusHeading();
+      return;
+    }
+    this.reporting.set(null);
+    this.announcement.set(this.toAnnounce());
+    this.toAnnounce.set('');
+    const button = this.element.querySelector<HTMLElement>(`[data-report="${link.id}"]`);
+    if (button) button.focus();
+    else this.focusHeading();
   }
 
   protected ask(link: TutorialLink): void {

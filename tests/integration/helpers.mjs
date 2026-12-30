@@ -45,7 +45,7 @@ export async function joinedMember({ admin = false } = {}) {
   const steps = [
     () => own.auth.verifyOtp({ token_hash: tokenHash, type }),
     () => own.auth.updateUser({ password: person.password }),
-    () => own.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 2 }),
+    () => own.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 3 }),
     ...(admin ? [() => owner.rpc('set_admin', { p_user: userId })] : []),
   ];
   for (const step of steps) {
@@ -88,12 +88,18 @@ export function openSql() {
   };
 }
 
-/** Deletes the links, pseudonym claims and accounts of the people of this file, and no others. */
+/** Deletes the links, notifications, pseudonym claims and accounts of the people of this file, and no others. */
 export function cleanUp() {
   for (const { email } of people) {
-    // The links first: deleting the account only empties their author, and the rows would stay.
-    // Then the claims: deleting the account only empties their owner.
-    sql(`delete from private.links where author_id in (select id from auth.users where email = '${email}');
+    // First the notifications of their reports: nothing deletes them with the report, and a worker would
+    // send them later. Then the links: deleting the account only empties their author, and the rows would
+    // stay. Then the claims: deleting the account only empties their owner.
+    sql(`delete from private.admin_notifications where kind = 'link_report' and source_id in (
+           select r.id from private.link_reports r
+           join private.links l on l.id = r.link_id
+           join auth.users u on u.id in (l.author_id, r.reporter_id)
+           where u.email = '${email}');
+         delete from private.links where author_id in (select id from auth.users where email = '${email}');
          delete from private.pseudonym_claims where user_id in (select id from auth.users where email = '${email}');
          delete from auth.users where email = '${email}';`);
   }

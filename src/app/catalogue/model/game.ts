@@ -5,6 +5,8 @@ export type Platform = Database['public']['Enums']['platform'];
 
 /** A game as the app shows it. */
 export interface Game {
+  /** The ID in the own database, which the admin's changes take. */
+  id: string;
   slug: string;
   name: string;
   mainGenre: Genre;

@@ -62,6 +62,26 @@ describe('PrivacyPageComponent', () => {
     expect(stored).toContain('if the admin removes one of your links, the reason and the time');
   });
 
+  it('names what is stored about a report, who sees it, how long, and what the chat notice holds', async () => {
+    const page = await render();
+
+    expect(texts(page, 3, 'li')).toContain(
+      'each link you report: the link, the reason you choose, your note if you add one, your account ' +
+        'and when you sent it. A decision adds the deciding admin, the time and whether the report was ' +
+        'dismissed or the link removed.',
+    );
+    expect(texts(page, 4, 'li').join(' ')).toContain(
+      'The queue does not show who sent a report, but the database stores it, so the admin can find it there.',
+    );
+    expect(texts(page, 7, 'p').join(' ')).toContain(
+      'It holds no pseudonym, email address, reason, note, title or other text of a member',
+    );
+    expect(texts(page, 8, 'li').join(' ')).toContain(
+      'When your account is deleted, your reports and decisions stay without your account; the reason ' +
+        'and the note stay.',
+    );
+  });
+
   it('says when the browser asks YouTube for a title, and what YouTube then sees', async () => {
     expect(texts(await render(), 5, 'p')).toContain(
       'When you enter the address of a YouTube video or playlist while adding a link, your browser ' +

@@ -14,6 +14,7 @@ import {
 import type { Game } from './game';
 
 const ELDEN_RING: Game = {
+  id: 'elden-ring-id',
   slug: 'elden-ring',
   name: 'Elden Ring',
   mainGenre: 'rpg',

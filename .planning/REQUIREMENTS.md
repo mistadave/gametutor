@@ -28,7 +28,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **CAT-05**: Visitor can sort games by popular (total upvotes on the game's links)
 - [x] **CAT-06**: Visitor can sort games by trending (recent upvotes and new links on the game)
 - [x] **CAT-07**: Visitor can open a game's page showing its name, platforms and genre
-- [ ] **CAT-08**: Admin can hide a game from the public without losing its links
+- [x] **CAT-08**: Admin can hide a game from the public without losing its links
 
 ### Links
 
@@ -60,11 +60,11 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Moderation
 
 - [x] **MOD-01**: Visitor can read the user guidelines
-- [ ] **MOD-02**: Member can report a link with a reason (broken, wrong game, spam, breaks guidelines, other) and an optional note
-- [ ] **MOD-03**: Admin can see open reports and pending proposals in one place, with a count
+- [x] **MOD-02**: Member can report a link with a reason (broken, wrong game, spam, breaks guidelines, other) and an optional note
+- [x] **MOD-03**: Admin can see open reports and pending proposals in one place, with a count
 - [x] **MOD-04**: Admin can remove any link with a reason, and restore it
-- [ ] **MOD-05**: Admin can dismiss a report
-- [ ] **MOD-06**: Admin is notified in a chat channel of a new report or proposal
+- [x] **MOD-05**: Admin can dismiss a report
+- [x] **MOD-06**: Admin is notified in a chat channel of a new report or proposal
 
 ### Design
 
@@ -129,7 +129,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CAT-05 | Phase 4 | Complete |
 | CAT-06 | Phase 4 | Complete |
 | CAT-07 | Phase 1 | Complete |
-| CAT-08 | Phase 6 | Pending |
+| CAT-08 | Phase 6 | Complete |
 | LNK-01 | Phase 3 | Complete |
 | LNK-02 | Phase 3 | Complete |
 | LNK-03 | Phase 3 | Complete |
@@ -149,11 +149,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRP-04 | Phase 5 | Complete |
 | PRP-05 | Phase 1 | Complete |
 | MOD-01 | Phase 2 | Complete |
-| MOD-02 | Phase 6 | Pending |
-| MOD-03 | Phase 6 | Pending |
+| MOD-02 | Phase 6 | Complete |
+| MOD-03 | Phase 6 | Complete |
 | MOD-04 | Phase 3 | Complete |
-| MOD-05 | Phase 6 | Pending |
-| MOD-06 | Phase 6 | Pending |
+| MOD-05 | Phase 6 | Complete |
+| MOD-06 | Phase 6 | Complete |
 | UI-01 | Phase 1 | Complete |
 | REL-01 | Phase 7 | Pending |
 | REL-02 | Phase 2 | Complete |

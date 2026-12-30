@@ -7,6 +7,7 @@ import { GamesApi, GAMES_TIMEOUT_MS } from './games.api';
 /** A row as the Data API answers it. */
 function row(slug: string, name: string) {
   return {
+    id: `${slug}-id`,
     slug,
     name,
     main_genre: 'rpg' as const,
@@ -118,10 +119,11 @@ describe('GamesApi', () => {
     const games = await load(api);
 
     expect(asked as string | null).toBe(
-      'slug,name,main_genre,extra_genres,platforms,provider,provider_id',
+      'id,slug,name,main_genre,extra_genres,platforms,provider,provider_id',
     );
     expect(games).toEqual([
       {
+        id: 'elden-ring-id',
         slug: 'elden-ring',
         name: 'Elden Ring',
         mainGenre: 'rpg',
@@ -141,5 +143,29 @@ describe('GamesApi', () => {
     const games = await load(api);
 
     expect(games.map((game) => game.name)).toEqual(['Apple', 'banana', 'Cherry']);
+  });
+
+  it('reads the hidden games through the functions of the admin', async () => {
+    const asked: string[] = [];
+    const { api } = setup((url) => {
+      asked.push(url.pathname);
+      return json(url.pathname.endsWith('admin_hidden_game') ? [] : [row('celeste', 'Celeste')]);
+    });
+    const signal = new AbortController().signal;
+
+    expect((await api.listHiddenGames(signal)).map((game) => game.id)).toEqual(['celeste-id']);
+    expect(await api.hiddenGame('no-such-game', signal)).toBeNull();
+    expect(asked).toEqual(['/rest/v1/rpc/admin_hidden_games', '/rest/v1/rpc/admin_hidden_game']);
+  });
+
+  it('tells a refusal of the admin call from a server that fails', async () => {
+    let status = 403;
+    const { api } = setup(() => json({ code: status === 403 ? '42501' : 'XX000', message: 'no' }, status));
+
+    await expectAsync(api.setGameHidden('celeste-id', true))
+      .toBeRejectedWith(jasmine.objectContaining({ problem: 'notAllowed' }));
+    status = 500;
+    await expectAsync(api.listHiddenGames(new AbortController().signal))
+      .toBeRejectedWith(jasmine.objectContaining({ problem: 'unavailable' }));
   });
 });

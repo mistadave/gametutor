@@ -1,5 +1,5 @@
 // Stands in for LinksApi in component tests. Import this from spec files of the links only.
-import { OwnLink, TutorialLink } from '../model/link';
+import { OwnLink, ReportReason, TutorialLink } from '../model/link';
 import { AddResult, LinkChange, LinksError, LinksProblem, NewLink } from './links.api';
 
 /** A visible link; `part` overrides what a test is about. */
@@ -214,6 +214,27 @@ export class FakeLinksApi {
   deleteLink(id: string): Promise<void> {
     this.deletions.push(id);
     return this.deletion();
+  }
+
+  /** Every report sent to reportLink, in order: id, reason and note. */
+  readonly reports: [string, ReportReason, string][] = [];
+  private report: () => Promise<void> = () => Promise.resolve();
+
+  /** The next reports wait until the test answers or fails them. */
+  holdReport(): { answer: () => void; fail: (problem: LinksProblem) => void } {
+    let answer!: () => void;
+    let reject!: (error: LinksError) => void;
+    const held = new Promise<void>((resolve, refuse) => {
+      answer = resolve;
+      reject = refuse;
+    });
+    this.report = () => held;
+    return { answer, fail: (problem) => reject(new LinksError(problem)) };
+  }
+
+  reportLink(linkId: string, reason: ReportReason, note: string): Promise<void> {
+    this.reports.push([linkId, reason, note]);
+    return this.report();
   }
 
   /** Every removal sent to removeLink, in order: id and reason. */

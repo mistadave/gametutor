@@ -53,11 +53,12 @@ select set_eq(
   $$select (p.pronamespace::regnamespace || '.' || p.proname) collate "default" from pg_proc p
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
       and has_function_privilege('authenticated', p.oid, 'execute')$$,
-  array['public.add_link', 'public.admin_pending_game_proposals', 'public.admin_review_game_proposal', 'public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
-    'public.admin_remove_link', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link',
+  array['public.add_link', 'public.admin_hidden_game', 'public.admin_hidden_game_links', 'public.admin_hidden_games', 'public.admin_set_game_hidden',
+    'public.admin_open_link_reports', 'public.admin_pending_game_proposals', 'public.admin_review_game_proposal', 'public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
+    'public.admin_remove_link', 'public.admin_resolve_link_report', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link',
     'public.game_link_rankings', 'public.game_links', 'public.game_proposal_lookup',
     'public.join_portal', 'public.link_counts', 'public.link_tags', 'public.my_account', 'public.my_game_proposals', 'public.my_links',
-    'public.set_link_vote', 'public.update_link'],
+    'public.report_link', 'public.set_link_vote', 'public.update_link'],
   'authenticated can call exactly the allowed public functions'
 );
 
@@ -127,11 +128,11 @@ select throws_ok(
   '23514', 'guidelines_not_accepted', 'joining without a guidelines version is refused'
 );
 select throws_ok(
-  $$select public.join_portal('zz-anna', 1)$$,
+  $$select public.join_portal('zz-anna', 2)$$,
   '23514', 'guidelines_not_accepted', 'joining with the earlier guidelines version is refused'
 );
 select throws_ok(
-  $$select public.join_portal('zz-anna', 3)$$,
+  $$select public.join_portal('zz-anna', 4)$$,
   '23514', 'guidelines_not_accepted', 'joining with a later guidelines version is refused'
 );
 
@@ -147,7 +148,7 @@ select results_eq(
 );
 
 set local role authenticated;
-select lives_ok($$select public.join_portal('zz-anna', 2)$$, 'joining with version 2 works');
+select lives_ok($$select public.join_portal('zz-anna', 3)$$, 'joining with version 3 works');
 select results_eq(
   $$select joined, pseudonym, is_admin from public.my_account()$$,
   $$values (true, 'zz-anna', false)$$,
@@ -158,7 +159,7 @@ reset role;
 select results_eq(
   $$select joined_at is not null, guidelines_version, guidelines_accepted_at is not null, role
     from private.accounts where user_id = '00000000-0000-0000-0000-0000000000a1'$$,
-  $$values (true, 2, true, 'member')$$,
+  $$values (true, 3, true, 'member')$$,
   'joining stores the time, the accepted version and when it was accepted'
 );
 -- now() stands still inside a transaction, so old times show whether a second call writes. Version 1 is
@@ -168,8 +169,8 @@ update private.accounts set joined_at = '2000-01-01', guidelines_accepted_at = '
 
 set local role authenticated;
 select lives_ok(
-  $$select public.join_portal('zz-again', 2)$$,
-  'a person who accepted version 1 can call it with 2 without an error'
+  $$select public.join_portal('zz-again', 3)$$,
+  'a person who accepted version 1 can call it with 3 without an error'
 );
 
 reset role;
@@ -211,7 +212,7 @@ select throws_ok(
   $$update public.profiles set pseudonym = 'zz-clio'$$,
   '42501', null, 'a suspended person cannot write their pseudonym directly'
 );
-select lives_ok($$select public.join_portal('zz-clio', 2)$$, 'a suspended person can call join_portal');
+select lives_ok($$select public.join_portal('zz-clio', 3)$$, 'a suspended person can call join_portal');
 select results_eq(
   $$select joined, pseudonym, is_admin, suspension_reason from public.my_account()$$,
   $$values (true, 'zz-cleo', false, 'zz test reason')$$,

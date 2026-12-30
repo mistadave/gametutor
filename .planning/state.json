@@ -31,7 +31,7 @@
     {
       "number": "6",
       "name": "Reports and Admin Queue",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "7",
@@ -40,9 +40,9 @@
     }
   ],
   "next": {
-    "command": "$gsd-progress --next",
-    "label": "Advance to the next step (plan phase 6)",
-    "reason": "Phase 6 of 7 — needs a plan"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 7 of 7 · 86% · planned"
   },
-  "updated_at": "2026-12-29T23:04:28.926Z"
+  "updated_at": "2026-12-30T11:15:55.832Z"
 }

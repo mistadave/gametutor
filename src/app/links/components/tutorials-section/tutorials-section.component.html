@@ -57,12 +57,16 @@
         @for (link of shown(); track link.id) {
           <li>
             <app-link-row [link]="link">
-              @if (canVote(link) || isAdmin()) {
+              <!-- On a hidden game the admin can still remove a link. -->
+              @if (canAdd() || isAdmin()) {
                 <div class="actions">
                   @if (canVote(link)) {
                     <button appButton type="button" [variant]="link.voted ? 'primary' : 'secondary'"
                       [attr.data-vote]="link.id" [attr.aria-pressed]="link.voted"
                       [attr.aria-disabled]="voting().has(link.id) || null" (click)="vote(link)">Upvote<span class="visually-hidden">: {{ link.title }}</span></button>
+                  }
+                  @if (canAdd()) {
+                    <button appButton type="button" [attr.data-report]="link.id" (click)="report(link)">Report link<span class="visually-hidden">: {{ link.title }}</span></button>
                   }
                   @if (isAdmin()) {
                     <button appButton type="button" [attr.data-remove]="link.id" (click)="ask(link)">Remove link<span class="visually-hidden">: {{ link.title }}</span></button>
@@ -146,4 +150,11 @@
   (removed)="linkRemoved($event)"
   (refused)="removalRefused($event)"
   (closed)="removalClosed()"
+/>
+<app-report-link-dialog
+  [link]="reporting()"
+  (sent)="reportSent()"
+  (answeredLate)="reportAnsweredLate($event)"
+  (gone)="reportedGone()"
+  (closed)="reportClosed($event)"
 />

@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 6
-current_phase_name: Reports and Admin Queue
-status: planning
-stopped_at: Phase 05 complete, ready to plan Phase 6
-last_updated: "2026-12-29T23:04:50.936Z"
+current_phase: 07
+current_phase_name: Public Release
+status: planned
+stopped_at: Phase 6 complete, ready to execute Phase 07
+last_updated: "2026-12-30T11:15:55.817Z"
 last_activity: 2026-12-30
-last_activity_desc: Phase 05 complete, transitioned to Phase 6
-state_head: 1c63e4d2604bc9c2e7792a43348dd5662c873788
+last_activity_desc: Phase 6 complete, transitioned to Phase 07
+state_head: e9e28dcc0b9125f55a3a9a64d84a595f21f68b1c
 progress:
   total_phases: 7
-  completed_phases: 5
-  total_plans: 49
-  completed_plans: 48
-  percent: 71
+  completed_phases: 6
+  total_plans: 57
+  completed_plans: 56
+  percent: 86
 ---
 
 # Project State
@@ -23,21 +23,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-30)
 
 **Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
-**Current focus:** Phase 06 — Reports and Admin Queue
+**Current focus:** Phase 07 — Public Release, waits until the user starts it
 
 ## Current Position
 
-Phase: 6 — Reports and Admin Queue
+Phase: 07 — Public Release
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-30 — Phase 05 complete, transitioned to Phase 6
+Status: Ready to execute
+Last activity: 2026-12-30 — Phase 6 complete, transitioned to Phase 07
 
-Progress: [███████░░░] 71%
+Progress: [█████████░] 86%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 48
+- Total plans completed: 56
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -50,6 +50,7 @@ Progress: [███████░░░] 71%
 | 03 | 14 | - | - |
 | 04 | 3 | - | - |
 | 05 | 6 | - | - |
+| 6 | 8 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -96,6 +97,14 @@ Progress: [███████░░░] 71%
 | Phase 03 P13 | 7 min | 1 tasks | 14 files |
 | Phase 03 P12 | 10min | 1 tasks | 14 files |
 | Phase 03 P14 | 12 min | 2 tasks | 10 files |
+| Phase 06 P01 | 5min | 3 tasks | 20 files |
+| Phase 06 P02 | 7 min | 2 tasks | 10 files |
+| Phase 6 P03 | 4 min | 3 tasks | 14 files |
+| Phase 06 P04 | 4min | 2 tasks | 5 files |
+| Phase 06 P05 | 8min | 2 tasks | 19 files |
+| Phase 06 P06 | 4 min | 2 tasks | 4 files |
+| Phase 06 P07 | 5 min | 2 tasks | 6 files |
+| Phase 06 P08 | 8min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -171,6 +180,21 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-12: the counts are read each time the catalogue opens and with Reload games; pages that change links do not refresh them
 - [Phase 03]: 03-14: a second demo run removes the example link again when the admin restored it, as it also puts the accounts back
 - [Phase 03]: 03-14: the README says there is no upvoting yet and promises no date
+- [Phase 06]: report_link answers reported or already_reported with the report id; one open report per member and link
+- [Phase 06]: Report eligibility is joined, not suspended and guidelines accepted in any version; no per-account report limit
+- [Phase 06]: A removal settles the open reports of a link in a trigger on removed_at, so the queue and the game page behave alike
+- [Phase 06]: Open reports reports its total before decided; the queue page announces confirmed decisions (plan 06-03)
+- [Phase 6]: [06-03] Each queue section emits its total (null while unknown) before its decision; the queue page sums and announces
+- [Phase 6]: [06-03] After a proposal decision the focus goes to the first action of the next row, not to Approve
+- [Phase 06]: A hidden game (games.is_hidden) is left out of every public read and refuses contributions with the existing messages; contributions lock the game before the link
+- [Phase 06]: Hidden games are read only through admin functions that return the game id; own links, proposals and reports still work for a hidden game
+- [Phase 06]: 06-05: the catalogue view of the admin is the query parameter view=hidden; hidden tiles show no link count and there is no Sort by there
+- [Phase 06]: 06-05: on a hidden game nobody adds, votes or reports; the admin keeps Remove link and Restore link
+- [Phase 06]: Notification outbox: one event per new report or proposal by AFTER INSERT trigger; only the service role claims (1-20, 5-minute lease) and finishes; no attempt limit in the database
+- [Phase 06]: A webhook refused with 401, 403 or 404 stops the notification worker claiming until restart, so waiting events are kept
+- [Phase 06]: Notification retries grow from 30 s to 1 h and give up after 50 attempts
+- [Phase 06]: Backups leave out the rows of private.admin_notifications; a restore sends nothing again
+- [Phase 06]: Guidelines are version 3 since 2026-12-30 (user decision); existing members are not asked again
 
 ### Roadmap Evolution
 
@@ -182,8 +206,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 3]: Links show an upvote count of 0 until voting arrives in Phase 4 (LNK-01)
-- [Phase 6]: The chat channel for admin notifications is undecided (Discord assumed)
+- [Phase 6]: Live Discord delivery is untested, deferred until the user sets up a webhook; waiting notifications are all sent at the first start
 - [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
 - [Phase 7]: 07-01-PLAN.md was written before Phase 2 and must take over the README checklist "Settings of the hosted project" (email hook, password-guessing limits); backup and restore must reach the hosted database, and risk T-02-18 is judged again then
 - [Phase 7]: The user must create the Supabase project (region is hard to change later)
@@ -205,6 +228,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-29T23:04:50.249Z
-Stopped at: Phase 05 complete, ready to plan Phase 6
+Last session: 2026-12-30T11:16:00Z
+Stopped at: Phase 6 complete, ready to execute Phase 07
 Resume file: None

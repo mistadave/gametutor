@@ -456,6 +456,182 @@ describe('TutorialsSectionComponent', () => {
     });
   });
 
+  describe('reporting a link', () => {
+    afterEach(() => element.remove());
+
+    // Two rounds: a dialog closes, and reports it, only after the rendering that follows an answer.
+    async function settle() {
+      for (let round = 0; round < 2; round++) {
+        fixture.detectChanges();
+        await new Promise((done) => setTimeout(done, 20));
+        fixture.detectChanges();
+      }
+    }
+
+    const dialog = () => element.querySelector<HTMLDialogElement>('app-report-link-dialog dialog')!;
+    const reportButton = () => element.querySelector<HTMLButtonElement>('[data-report="a"]');
+    const reason = () => dialog().querySelector('select')!;
+    const note = () => dialog().querySelector('textarea')!;
+    const status = () => element.querySelector('[role="status"].visually-hidden')!.textContent!.trim();
+
+    async function open() {
+      session.set({ status: 'member', userId: 'reader' });
+      api.answerLinks([link('a')]);
+      create();
+      document.body.appendChild(element);
+      await settle();
+      reportButton()!.focus();
+      reportButton()!.click();
+      await settle();
+    }
+
+    async function send() {
+      dialog().querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+      await settle();
+    }
+
+    async function fill() {
+      reason().value = 'spam';
+      reason().dispatchEvent(new Event('change'));
+      note().value = 'Only ads';
+      note().dispatchEvent(new Event('input'));
+      await settle();
+    }
+
+    it('asks for a reason, keeps the input after a failure, then closes and announces the receipt', async () => {
+      await open();
+      expect(reportButton()!.textContent).toBe('Report link: Link a');
+      expect(document.activeElement).toBe(reason());
+
+      note().focus();
+      await send();
+      expect(dialog().textContent).toContain('Choose a reason.');
+      expect(api.reports).toEqual([]);
+      expect(document.activeElement).toBe(reason());
+
+      const failing = api.holdReport();
+      await fill();
+      await send();
+      const submit = dialog().querySelector('button[type=submit]')!;
+      expect(submit.textContent!.trim()).toBe('Sending report…');
+      expect(submit.getAttribute('aria-disabled')).toBe('true');
+      await send();
+      failing.fail('unreachable');
+      await settle();
+
+      expect(api.reports).toEqual([['a', 'spam', 'Only ads']]);
+      expect(dialog().textContent).toContain("Your report couldn't be sent. Try again.");
+      expect(reason().value).toBe('spam');
+      expect(note().value).toBe('Only ads');
+
+      const sending = api.holdReport();
+      await send();
+      sending.answer();
+      await settle();
+
+      expect(api.reports[1]).toEqual(['a', 'spam', 'Only ads']);
+      expect(dialog().open).toBeFalse();
+      expect(status()).toBe('Report sent.');
+      expect(document.activeElement).toBe(reportButton());
+    });
+
+    it('asks for no second try when the link is no longer listed', async () => {
+      await open();
+      const held = api.holdReport();
+      await fill();
+      await send();
+      api.answerLinks([]);
+
+      held.fail('linkRemoved');
+      await settle();
+
+      expect(dialog().textContent).toContain("This link is no longer listed, so it can't be reported.");
+      expect(dialog().textContent).not.toContain('Try again');
+      expect(reportButton()).toBeNull();
+    });
+
+    it('returns the focus to the row action on "Close report form"', async () => {
+      await open();
+
+      [...dialog().querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Close report form')!.click();
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(api.reports).toEqual([]);
+      expect(document.activeElement).toBe(reportButton());
+    });
+
+    it('keeps the form and its note when the session is read again and nothing changed', async () => {
+      await open();
+      await fill();
+
+      session.set({ status: 'member', userId: 'reader' });
+      await settle();
+
+      expect(dialog().open).toBeTrue();
+      expect(reason().value).toBe('spam');
+      expect(note().value).toBe('Only ads');
+    });
+
+    it('closes the form of somebody who may no longer report, says so and focuses the heading', async () => {
+      await open();
+      const held = api.holdReport();
+      await fill();
+      await send();
+      spyOn(session, 'refresh').and.callFake(async () => {
+        session.set({ status: 'suspended', userId: 'reader' });
+        return session.state();
+      });
+
+      held.fail('notAllowed');
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(reportButton()).toBeNull();
+      expect(status()).toBe('Your report was not sent.');
+      expect(document.activeElement).toBe(element.querySelector('h2'));
+    });
+
+    it('announces the outcome of a report whose form was closed while sending', async () => {
+      await open();
+      const sendAndClose = async () => {
+        const held = api.holdReport();
+        await fill();
+        await send();
+        [...dialog().querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Close report form')!.click();
+        await settle();
+        return held;
+      };
+
+      (await sendAndClose()).answer();
+      await settle();
+      expect(status()).toBe('Report sent.');
+
+      reportButton()!.click();
+      await settle();
+      (await sendAndClose()).fail('unreachable');
+      await settle();
+      expect(status()).toBe("Your report couldn't be sent.");
+      expect(dialog().open).toBeFalse();
+    });
+
+    it('offers no report without the right to it, and ignores an answer after the reader is gone', async () => {
+      await open();
+      const held = api.holdReport();
+      await fill();
+      await send();
+
+      session.set({ status: 'signedOut' });
+      await settle();
+      held.answer();
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(status()).toBe('');
+      expect(reportButton()).toBeNull();
+    });
+  });
+
   describe('filters', () => {
     afterEach(() => element.remove());
 

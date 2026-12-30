@@ -1,4 +1,4 @@
-@if (game() === null) {
+@if (shown() === null) {
   <app-status-message
     kind="empty"
     icon="search"
@@ -14,10 +14,34 @@
     Back to games
   </button>
 
-  <!-- Loading first: while "Reload game" runs, the old failure is still reported. -->
-  @if (games.isLoading()) {
+  @if (shown(); as view) {
+    <app-game-header [game]="view.game" />
+    @if (adminId()) {
+      <div class="visibility">
+        @if (view.hidden) {
+          <p>Hidden from the public catalogue</p>
+        }
+        <!-- One button for both changes, so that it keeps the focus. -->
+        <button #visibility appButton type="button" [attr.aria-disabled]="pending() || null"
+          (click)="view.hidden ? setHidden(view.game, false) : askToHide()">
+          @if (pending()) {
+            {{ view.hidden ? 'Showing game…' : 'Hiding game…' }}
+          } @else {
+            {{ view.hidden ? 'Show game' : 'Hide game' }}
+          }
+        </button>
+      </div>
+      @if (problem() && !confirming()) {
+        <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
+      }
+    }
+    @for (entry of [view.game]; track entry.slug) {
+      <app-tutorials-section [slug]="entry.slug" [gameName]="entry.name" [gameHidden]="view.hidden" />
+    }
+  } @else if (loading()) {
+    <!-- Loading first: while "Reload game" runs, the old failure is still reported. -->
     <app-status-message kind="loading" text="Loading game…" />
-  } @else if (games.error()) {
+  } @else {
     <app-status-message
       kind="error"
       heading="This game can't be loaded"
@@ -25,10 +49,24 @@
     >
       <button appButton variant="primary" type="button" (click)="reload()">Reload game</button>
     </app-status-message>
-  } @else if (game(); as found) {
-    <app-game-header [game]="found" />
-    @for (entry of [found]; track entry.slug) {
-      <app-tutorials-section [slug]="entry.slug" [gameName]="entry.name" />
-    }
+  }
+
+  @if (adminId()) {
+    <p role="status" class="visually-hidden">{{ announcement() }}</p>
+    <app-dialog heading="Hide this game?" [open]="confirming()" (closed)="dialogClosed()">
+      @if (shown(); as view) {
+        <p>{{ view.game.name }} will disappear from the public catalogue. Its tutorial links will be kept.</p>
+        @if (problem()) {
+          <app-notice kind="alert" role="alert"><p>{{ problem() }}</p></app-notice>
+        }
+        <div class="actions">
+          <button appButton variant="danger" type="button" [attr.aria-disabled]="pending() || null"
+            (click)="setHidden(view.game, true)">{{ pending() ? 'Hiding game…' : 'Hide game' }}</button>
+          <button appButton type="button" autofocus (click)="confirming.set(false)">
+            {{ pending() ? 'Close' : 'Keep game visible' }}
+          </button>
+        </div>
+      }
+    </app-dialog>
   }
 }

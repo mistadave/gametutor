@@ -81,8 +81,9 @@ test('members submit games and an admin approves or rejects them through the por
   await browser.click('Sign out');
   await browser.click('Sign in');
   await signIn(admin);
-  await browser.click('Game proposals');
+  await browser.click('Admin queue');
   await browser.waitForText(second.title);
+  await browser.waitForText('to review');
   const action = (label, title) => browser.js(`document.querySelector(
     ${JSON.stringify(`[aria-label="${label} ${title}"]`)}
   ).click()`);
@@ -92,7 +93,10 @@ test('members submit games and an admin approves or rejects them through the por
   await browser.type('Rejection reason', reason);
   await browser.click('Reject proposal');
   await browser.waitForText(`${second.title}: Rejected.`);
-  assert.equal(await browser.js('document.activeElement.tagName'), 'H1');
+  assert.ok(await browser.js(`document.activeElement.matches(
+    'app-review-proposals-page li a, app-review-proposals-page h2')`), 'the focus left the proposals');
+  assert.match(await browser.js('document.querySelector(\'app-admin-queue-page header [role="status"]\').textContent'),
+    / \d+ items? to review\./);
 
   await browser.click('Sign out');
   await browser.click('Sign in');

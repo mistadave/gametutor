@@ -5,6 +5,7 @@ import { Game } from '../model/game';
 /** Made-up entries around the edge cases, in the order GamesApi returns them. */
 export const EXAMPLE_GAMES: Game[] = [
   {
+    id: 'baldurs-gate-3-id',
     slug: 'baldurs-gate-3',
     name: "Baldur's Gate 3",
     mainGenre: 'rpg',
@@ -15,6 +16,7 @@ export const EXAMPLE_GAMES: Game[] = [
   },
   {
     // From another game list than the rest.
+    id: 'celeste-id',
     slug: 'celeste',
     name: 'Celeste',
     mainGenre: 'platformer',
@@ -25,6 +27,7 @@ export const EXAMPLE_GAMES: Game[] = [
   },
   // Two games with the same name, told apart by their slugs.
   {
+    id: 'doom-id',
     slug: 'doom',
     name: 'Doom',
     mainGenre: 'shooter',
@@ -34,6 +37,7 @@ export const EXAMPLE_GAMES: Game[] = [
     providerId: 'Q1001',
   },
   {
+    id: 'doom-2016-id',
     slug: 'doom-2016',
     name: 'Doom',
     mainGenre: 'shooter',
@@ -44,6 +48,7 @@ export const EXAMPLE_GAMES: Game[] = [
   },
   {
     // Neither extra genres nor platforms.
+    id: 'mystery-game-id',
     slug: 'mystery-game',
     name: 'Mystery Game',
     mainGenre: 'other',
@@ -53,6 +58,7 @@ export const EXAMPLE_GAMES: Game[] = [
     providerId: 'Q1003',
   },
   {
+    id: 'pokemon-go-id',
     slug: 'pokemon-go',
     name: 'Pokémon Go',
     mainGenre: 'adventure',
@@ -63,6 +69,7 @@ export const EXAMPLE_GAMES: Game[] = [
   },
   {
     // Two extra genres, not in the order of the genre list.
+    id: 'the-legend-of-zelda-breath-of-the-wild-id',
     slug: 'the-legend-of-zelda-breath-of-the-wild',
     name: 'The Legend of Zelda: Breath of the Wild',
     mainGenre: 'adventure',
@@ -95,5 +102,18 @@ export class FakeGamesApi {
   listGames(): Promise<Game[]> {
     this.calls++;
     return this.next();
+  }
+
+  // The calls of the admin. A test that is about them puts a spy on them.
+  listHiddenGames(_abortSignal: AbortSignal): Promise<Game[]> {
+    return Promise.resolve([]);
+  }
+
+  hiddenGame(_slug: string, _abortSignal: AbortSignal): Promise<Game | null> {
+    return Promise.resolve(null);
+  }
+
+  setGameHidden(_id: string, _hidden: boolean): Promise<void> {
+    return Promise.resolve();
   }
 }

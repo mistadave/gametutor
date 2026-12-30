@@ -1,5 +1,6 @@
 // A backup brings the portal back, up to a member signing in again. Runs on a throwaway stack with its
-// own project id and ports, made and removed here; the project's own database is never touched.
+// own project id and ports, made and removed here; the project's own database is never touched. The
+// stack starts with the database from before reports and hidden games, to make a real backup of it.
 //
 //   node --test tests/integration/restore.test.mjs
 //
@@ -11,6 +12,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 import { createClient } from '@supabase/supabase-js';
@@ -21,6 +23,9 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const PROJECT = 'gametutor-restore-test';
 const CONTAINER = `supabase_db_${PROJECT}`;
 const UNUSED = 'studio,mailpit,realtime,storage-api,imgproxy,logflare,vector,postgres-meta,supavisor';
+const MIGRATIONS = join(ROOT, 'supabase/migrations');
+// Reports, hidden games and chat notifications: the first of these migrations and all after it.
+const NEWER = readdirSync(MIGRATIONS).filter((name) => name >= '20261230100000');
 
 let workdir;
 let ours = false; // true once the copied project is certainly not the project's own
@@ -77,6 +82,12 @@ const rows = () =>
       'proposals', (select json_agg(p order by p.game_id) from private.game_proposals p))`),
   );
 
+/** The rows of the reports; the older database has no such table, so they are apart from rows(). */
+const reports = () => JSON.parse(sql(`select coalesce(json_agg(r order by r.id), '[]') from private.link_reports r`));
+
+/** How many chat notifications are stored. */
+const events = () => Number(sql('select count(*) from private.admin_notifications'));
+
 const sessions = () => Number(sql('select (select count(*) from auth.sessions) + (select count(*) from auth.refresh_tokens)'));
 
 function newPerson() {
@@ -89,13 +100,14 @@ async function invite(email) {
   return { userId: data.user.id, tokenHash: data.properties.hashed_token };
 }
 
-async function newMember() {
+/** The older database accepts version 2 of the guidelines, the one of this version accepts 3. */
+async function newMember(guidelines = 3) {
   const person = newPerson();
   const { userId, tokenHash } = await invite(person.email);
   const client = connect(env.publishableKey);
   ok(await client.auth.verifyOtp({ token_hash: tokenHash, type: 'invite' }));
   ok(await client.auth.updateUser({ password: person.password }));
-  ok(await client.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: 2 }));
+  ok(await client.rpc('join_portal', { p_pseudonym: person.pseudonym, p_guidelines_version: guidelines }));
   return { ...person, userId, client };
 }
 
@@ -114,6 +126,7 @@ before(() => {
   assert.doesNotMatch(config, /\b543\d\d\b/);
   writeFileSync(file, config);
   ours = true;
+  for (const name of NEWER) rmSync(join(workdir, 'supabase/migrations', name));
 
   supabase('start', '-x', UNUSED);
   env = stackEnv(workdir);
@@ -144,13 +157,14 @@ const addLink = async (person, url, tags = []) =>
 const LISTED = 'https://example.com/restore-test/listed';
 const REMOVED = 'https://example.com/restore-test/removed';
 
-let admin, member, suspended, later, openLink, openRecovery, remembered, changed, backup, beforeProposals;
+let admin, member, suspended, later, openLink, openRecovery, backup, beforeProposals;
+let remembered, rememberedReports, changed;
 
 test('a portal with an admin, a member, a suspended member, tutorial links and open links is saved', async () => {
-  admin = await newMember();
+  admin = await newMember(2);
   ok(await owner.rpc('set_admin', { p_user: admin.userId }));
-  member = await newMember();
-  suspended = await newMember();
+  member = await newMember(2);
+  suspended = await newMember(2);
   sql(`update private.accounts set suspended_at = now(), suspension_reason = 'Test reason'
        where user_id = '${suspended.userId}'`);
   const listed = await addLink(member, LISTED, ['Boss', 'build']);
@@ -167,22 +181,52 @@ test('a portal with an admin, a member, a suspended member, tutorial links and o
   const [firstDump] = readdirSync(backups);
   const earlyDump = join(workdir, 'before-proposals-source.sql');
   renameSync(join(backups, firstDump), earlyDump);
+
+  // From here on the database is that of this version.
+  for (const name of NEWER) cpSync(join(MIGRATIONS, name), join(workdir, 'supabase/migrations', name));
+  supabase('migration', 'up');
   beforeProposals = rows();
 
-  const [proposal] = ok(await owner.rpc('submit_game_proposal', {
-    p_actor: member.userId,
-    p_qid: 'Q9926122901',
-    p_name: 'Backup proposal fixture',
-    p_main_genre: 'other',
-    p_extra_genres: [],
-    p_platforms: [],
-  }));
-  assert.equal(proposal.submitted, true);
+  const propose = async (qid) => {
+    const [proposal] = ok(await owner.rpc('submit_game_proposal', {
+      p_actor: member.userId,
+      p_qid: qid,
+      p_name: `Backup proposal fixture ${qid}`,
+      p_main_genre: 'other',
+      p_extra_genres: [],
+      p_platforms: [],
+    }));
+    assert.equal(proposal.submitted, true);
+    return proposal.game_id;
+  };
   ok(await admin.client.rpc('admin_review_game_proposal', {
-    p_id: proposal.game_id, p_approve: false, p_reason: 'Restore this decision',
+    p_id: await propose('Q9926122901'), p_approve: false, p_reason: 'Restore this decision',
   }));
+  await propose('Q9926122902');
+
+  // The API reads the new functions a moment after the migrations.
+  for (let i = 0; i < 100 && (await admin.client.rpc('admin_open_link_reports')).error; i++) await sleep(100);
+  // One report of each state: open, dismissed, and settled by the removal of its link.
+  const report = async (person, id) =>
+    ok(await person.client.rpc('report_link', { p_link_id: id, p_reason: 'broken', p_note: 'Restore this report' }))[0];
+  await report(member, listed.link_id);
+  const { report_id } = await report(admin, listed.link_id);
+  ok(await admin.client.rpc('admin_resolve_link_report', { p_report_id: report_id, p_action: 'dismiss' }));
+  ok(await admin.client.rpc('admin_restore_link', { p_id: link_id }));
+  await report(member, link_id);
+  ok(await admin.client.rpc('admin_remove_link', { p_id: link_id, p_reason: 'Test removal' }));
+  const game = sql("select id from public.games where slug = 'elden-ring'");
+  ok(await admin.client.rpc('admin_set_game_hidden', { p_id: game, p_hidden: true }));
+  // Notifications that wait, one of them held by a worker: neither belongs in a backup.
+  const [claim] = ok(await owner.rpc('claim_admin_notifications', { p_limit: 1 }));
+  assert.equal(events(), 5);
+
   remembered = rows();
-  assert.equal(remembered.proposals[0].rejection_reason, 'Restore this decision');
+  rememberedReports = reports();
+  assert.equal(remembered.proposals.length, 2);
+  assert.ok(remembered.proposals.some((p) => p.rejection_reason === 'Restore this decision'));
+  assert.deepEqual(rememberedReports.map((r) => r.resolution).sort(), ['dismissed', null, 'removed']);
+  assert.equal(remembered.games.find((g) => g.slug === 'elden-ring').is_hidden, true);
   assert.equal(remembered.votes.length, 1);
   assert.deepEqual(
     remembered.links.map((l) => [l.url, l.tags, l.removal_reason, l.url_key.length]).sort(),
@@ -200,6 +244,7 @@ test('a portal with an admin, a member, a suspended member, tutorial links and o
   const saved = readFileSync(backup, 'utf8');
   assert.ok(!saved.includes(openLink.tokenHash), 'the backup holds the token of an open invite link');
   assert.ok(!saved.includes(openRecovery), 'the backup holds the token of an open recovery link');
+  assert.ok(!saved.includes('admin_notifications') && !saved.includes(claim.claim_id), 'the backup holds notifications');
 });
 
 test('a restore that is not confirmed, cut off or broken changes nothing', async () => {
@@ -255,14 +300,19 @@ test('a database without the tables of this version is refused before anything c
   assert.deepEqual(rows(), changed);
 });
 
-test('the good file brings back every row and no session', () => {
+test('the good file brings back every row, no session and no waiting notification', async () => {
+  assert.ok(events() > 0, 'no notification waits before the restore');
   const run = npm('restore', [backup], 'restore\n');
   assert.equal(run.status, 0, run.output);
-  assert.match(run.output, /4 accounts, 16 games and 2 links\./);
+  assert.match(run.output, /4 accounts, 17 games and 2 links\./);
 
   const restored = rows();
   assert.deepEqual(restored, remembered);
-  assert.equal(restored.games.length, 16);
+  assert.deepEqual(reports(), rememberedReports);
+  assert.equal(restored.games.length, 17);
+  // The restored reports and proposals are not announced again.
+  assert.equal(events(), 0);
+  assert.deepEqual(ok(await owner.rpc('claim_admin_notifications', { p_limit: 20 })), []);
   assert.ok(!restored.users.some(({ id }) => id === later.userId), 'the later member is still there');
   assert.equal(sessions(), 0);
 });
@@ -281,6 +331,21 @@ test('everybody signs in with the old password, goes on with the links, and the 
     assert.deepEqual(ok(await client.rpc('my_account')), [{ joined: true, pseudonym, ...expected }]);
     person.client = client;
   }
+
+  // The hidden game is still hidden, the admin has its links and the queue, and showing it brings all back.
+  const visitor = connect(env.publishableKey);
+  const publicly = async () => [
+    ok(await visitor.from('games').select('slug').eq('slug', 'elden-ring')).length,
+    ok(await visitor.rpc('game_links', { p_slug: 'elden-ring' })).map((l) => [l.url, Number(l.upvotes)]),
+  ];
+  assert.deepEqual(await publicly(), [0, []]);
+  const [hidden] = ok(await admin.client.rpc('admin_hidden_games'));
+  assert.equal(hidden.slug, 'elden-ring');
+  assert.equal(ok(await admin.client.rpc('admin_hidden_game_links', { p_slug: 'elden-ring' })).length, 2);
+  assert.deepEqual(ok(await admin.client.rpc('admin_open_link_reports')).map((r) => r.note), ['Restore this report']);
+  assert.equal(ok(await admin.client.rpc('admin_pending_game_proposals')).length, 1);
+  ok(await admin.client.rpc('admin_set_game_hidden', { p_id: hidden.id, p_hidden: false }));
+  assert.deepEqual(await publicly(), [1, [[LISTED, 1]]]);
 
   assert.equal((await addLink(member, 'https://example.com/restore-test/later')).outcome, 'added');
   assert.equal((await addLink(member, LISTED)).outcome, 'listed');
@@ -307,9 +372,11 @@ test('a backup from before voting restores links without votes', () => {
   assert.equal(restored.votes, null);
 });
 
-test('a pre-proposal backup restores the earlier catalogue and starts with an empty proposal table', () => {
+test('a backup from before proposals, reports and hidden games restores a public catalogue without them', () => {
   const older = join(workdir, 'before-proposals.sql');
-  const text = readFileSync(join(workdir, 'before-proposals-source.sql'), 'utf8').replace(
+  const source = readFileSync(join(workdir, 'before-proposals-source.sql'), 'utf8');
+  assert.doesNotMatch(source, /is_hidden|link_reports/);
+  const text = source.replace(
     /\n-- Data for Name: game_proposals; [\s\S]*?(?=\n--\n-- |\nRESET ALL;)/,
     '',
   );
@@ -322,4 +389,7 @@ test('a pre-proposal backup restores the earlier catalogue and starts with an em
   assert.deepEqual(restored.links, beforeProposals.links);
   assert.deepEqual(restored.votes, beforeProposals.votes);
   assert.equal(restored.proposals, null);
+  assert.ok(restored.games.every((g) => g.is_hidden === false));
+  assert.deepEqual(reports(), []);
+  assert.equal(events(), 0);
 });

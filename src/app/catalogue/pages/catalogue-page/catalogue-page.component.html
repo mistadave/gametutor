@@ -1,7 +1,20 @@
 <h1 #heading tabindex="-1">Games</h1>
-@if (games.isLoading()) {
-  <app-status-message kind="loading" text="Loading games…" />
-} @else if (games.error()) {
+<!-- Above the states, so that it stays while a view loads, fails or is empty. -->
+@if (isAdmin()) {
+  <app-filter-group
+    label="Visibility"
+    [options]="views"
+    [selected]="[hiddenView() ? 'hidden' : 'public']"
+    (toggled)="changeView($event)"
+  />
+}
+@if (list().isLoading()) {
+  <app-status-message kind="loading" [text]="hiddenView() ? 'Loading hidden games…' : 'Loading games…'" />
+} @else if (list().error() && hiddenView()) {
+  <app-status-message kind="error" text="Hidden games couldn't be loaded.">
+    <button appButton variant="primary" type="button" (click)="reload()">Reload hidden games</button>
+  </app-status-message>
+} @else if (list().error()) {
   <app-status-message
     kind="error"
     heading="Games can't be loaded"
@@ -9,7 +22,9 @@
   >
     <button appButton variant="primary" type="button" (click)="reload()">Reload games</button>
   </app-status-message>
-} @else if (!games.value()?.length) {
+} @else if (!loaded().length && hiddenView()) {
+  <app-status-message kind="empty" text="There are no hidden games." />
+} @else if (!loaded().length) {
   <app-status-message kind="empty" heading="No games yet" text="The catalogue is empty. Check back soon." />
 } @else {
   <app-input-field
@@ -23,8 +38,10 @@
   </app-input-field>
 
   <div class="filters">
-    <app-select-field label="Sort by" placeholder="Alphabetical" [options]="sortOptions"
-      [value]="filter().sort ?? ''" (valueChange)="changeSort($event)" />
+    @if (!hiddenView()) {
+      <app-select-field label="Sort by" placeholder="Alphabetical" [options]="sortOptions"
+        [value]="filter().sort ?? ''" (valueChange)="changeSort($event)" />
+    }
     <app-filter-group
       label="Genre"
       [options]="genres()"
@@ -39,10 +56,10 @@
     />
   </div>
 
-  @if (filter().sort && rankings.isLoading()) {
+  @if (sort() && rankings.isLoading()) {
     <app-status-message kind="loading" text="Loading rankings…" />
   }
-  @if (filter().sort && rankings.error()) {
+  @if (sort() && rankings.error()) {
     <app-status-message kind="error" heading="Rankings can't be loaded" text="You can still browse and filter games.">
       <button appButton type="button" (click)="reloadRankings()">Reload rankings</button>
     </app-status-message>
@@ -58,7 +75,8 @@
   @if (visible().length) {
     <ul>
       @for (game of visible(); track game.slug) {
-        <li><app-game-tile [game]="game" [linkCount]="linkCounts.of(game.slug)" /></li>
+        <!-- The public counts leave hidden games out, so their tiles show no number. -->
+        <li><app-game-tile [game]="game" [linkCount]="hiddenView() ? undefined : linkCounts.of(game.slug)" /></li>
       }
     </ul>
   } @else {

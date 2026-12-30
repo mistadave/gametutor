@@ -1,0 +1,81 @@
+<section aria-labelledby="open-reports-heading">
+  <h2 #heading id="open-reports-heading" tabindex="-1">Open reports</h2>
+  <p role="status">{{ notice() }}</p>
+  @if (error() && !target()) {
+    <app-status-message kind="error" [text]="error()" />
+  }
+
+  @if (state() === 'failed') {
+    <app-status-message kind="error" text="Reports couldn't be loaded.">
+      <button appButton type="button" (click)="reload()">Reload reports</button>
+    </app-status-message>
+  } @else if (page(); as queue) {
+    @if (!queue.total) {
+      <app-status-message kind="empty" text="There are no open reports." />
+    } @else {
+      <ul>
+        @for (report of queue.reports; track report.id) {
+          <li>
+            <h3>{{ report.linkTitle }}</h3>
+            <p>{{ report.gameName }}</p>
+            <p>{{ reasonLabel(report.reason) }}</p>
+            @if (report.note) {
+              <p class="note">{{ report.note }}</p>
+            }
+            <div class="actions">
+              <button appButton variant="danger" type="button" [attr.aria-disabled]="busy() || null"
+                [attr.aria-label]="'Remove link: ' + report.linkTitle" (click)="ask(report, 'remove')">Remove link</button>
+              <button appButton type="button" [attr.aria-disabled]="busy() || null"
+                [attr.aria-label]="'Dismiss report: ' + report.linkTitle" (click)="ask(report, 'dismiss')">Dismiss report</button>
+            </div>
+          </li>
+        }
+      </ul>
+      @if (moreFailed()) {
+        <app-status-message kind="error" text="Reports couldn't be loaded." />
+      }
+      @if (queue.reports.length < queue.total) {
+        <div class="actions">
+          <button appButton type="button" data-more [attr.aria-disabled]="loadingMore() || null" (click)="loadMore()">
+            {{ loadingMore() ? 'Loading reports…' : 'Load more reports' }}
+          </button>
+        </div>
+      }
+    }
+  } @else {
+    <app-status-message kind="loading" text="Loading reports…" />
+  }
+</section>
+
+<app-dialog [heading]="target()?.action === 'dismiss' ? 'Dismiss this report?' : 'Remove this link?'"
+  [open]="target() !== null" (closed)="dialogClosed()">
+  @if (target(); as chosen) {
+    @if (chosen.action === 'remove') {
+      <p>"{{ chosen.report.linkTitle }}" disappears for visitors. Its author sees your reason on "My links". The address can't be added to this game again until you restore the link.</p>
+      <form class="form" [formRoot]="removeForm">
+        <!-- The first field of the dialog, so the browser gives it the focus. -->
+        <app-input-field label="Reason" [maxlength]="200" [error]="reasonError()" [formField]="removeForm.reason" />
+        @if (error()) {
+          <app-notice kind="alert" role="alert"><p>{{ error() }}</p></app-notice>
+        }
+        <div class="actions">
+          <button appButton variant="danger" type="submit" [attr.aria-disabled]="busy() || null">
+            {{ busy() ? 'Removing…' : 'Remove link' }}
+          </button>
+          <button appButton type="button" [attr.aria-disabled]="busy() || null" (click)="keep()">Keep link</button>
+        </div>
+      </form>
+    } @else {
+      <p>The report will close. The link will stay available.</p>
+      @if (error()) {
+        <app-notice kind="alert" role="alert"><p>{{ error() }}</p></app-notice>
+      }
+      <div class="actions">
+        <button appButton type="button" [attr.aria-disabled]="busy() || null" (click)="decide()">
+          {{ busy() ? 'Dismissing…' : 'Dismiss report' }}
+        </button>
+        <button appButton type="button" autofocus [attr.aria-disabled]="busy() || null" (click)="keep()">Keep report open</button>
+      </div>
+    }
+  }
+</app-dialog>

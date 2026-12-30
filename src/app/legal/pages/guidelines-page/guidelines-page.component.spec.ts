@@ -18,8 +18,8 @@ describe('GuidelinesPageComponent', () => {
   it('has a title, the version the database accepts and eight numbered sections', () => {
     const page = render();
 
-    // join_portal accepts version 2. A new version needs a migration first.
-    expect(GUIDELINES_VERSION).toBe(2);
+    // join_portal accepts version 3. A new version needs a migration first.
+    expect(GUIDELINES_VERSION).toBe(3);
     expect(page.querySelector('h1')?.textContent).toBe('User guidelines');
     expect(page.textContent).toContain(`Version ${GUIDELINES_VERSION} · Last updated `);
     expect(page.querySelector('time')?.getAttribute('datetime')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -34,5 +34,15 @@ describe('GuidelinesPageComponent', () => {
       '8. Changes to these guidelines',
     ]);
     expect(page.textContent).toContain('not legal advice');
+  });
+
+  it('says how a link is reported and what the admin can do about it and about games', () => {
+    const text = render().textContent!.replace(/\s+/g, ' ');
+
+    expect(text).toContain('members can report it with "Report link" on the game\'s page');
+    expect(text).toContain('decided to dismiss the report or to remove the link');
+    expect(text).toContain('also after the decision, unless the link itself is deleted');
+    expect(text).toContain('take a game out of the public catalogue and show it again');
+    expect(text).toContain('chat channel for moderators that something new is waiting. It holds nothing you wrote');
   });
 });
