@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Reports and Admin Queue
 status: executing
-stopped_at: Completed 06-06-PLAN.md
-last_updated: "2026-12-30T09:20:24.403Z"
+stopped_at: Completed 06-07-PLAN.md
+last_updated: "2026-12-30T09:27:10.532Z"
 last_activity: 2026-12-30
 last_activity_desc: Phase 06 execution started
-state_head: 9f713f23a0a334748e75a97afdf83460f26bf18e
+state_head: 036e7c8014432155f63d848997e0e6d843050117
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 57
-  completed_plans: 54
-  percent: 82
+  completed_plans: 55
+  percent: 84
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-30)
 ## Current Position
 
 Phase: 06 (Reports and Admin Queue) — EXECUTING
-Plan: 7 of 8
+Plan: 8 of 8
 Status: In progress
 Last activity: 2026-12-30 — Phase 06 execution started
 
-Progress: [████████░░] 82%
+Progress: [████████░░] 84%
 
 ## Performance Metrics
 
@@ -102,6 +102,7 @@ Progress: [████████░░] 82%
 | Phase 06 P04 | 4min | 2 tasks | 5 files |
 | Phase 06 P05 | 8min | 2 tasks | 19 files |
 | Phase 06 P06 | 4 min | 2 tasks | 4 files |
+| Phase 06 P07 | 5 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -188,6 +189,8 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-05: the catalogue view of the admin is the query parameter view=hidden; hidden tiles show no link count and there is no Sort by there
 - [Phase 06]: 06-05: on a hidden game nobody adds, votes or reports; the admin keeps Remove link and Restore link
 - [Phase 06]: Notification outbox: one event per new report or proposal by AFTER INSERT trigger; only the service role claims (1-20, 5-minute lease) and finishes; no attempt limit in the database
+- [Phase 06]: A webhook refused with 401, 403 or 404 stops the notification worker claiming until restart, so waiting events are kept
+- [Phase 06]: Notification retries grow from 30 s to 1 h and give up after 50 attempts
 
 ### Roadmap Evolution
 
@@ -222,6 +225,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-30T09:20:24.150Z
-Stopped at: Completed 06-06-PLAN.md
+Last session: 2026-12-30T09:27:10.150Z
+Stopped at: Completed 06-07-PLAN.md
 Resume file: None
