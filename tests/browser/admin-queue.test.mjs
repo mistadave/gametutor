@@ -138,7 +138,7 @@ test('the admin decides on reports in the queue that also holds a pending propos
   const inDialog = (text) => `[...document.querySelectorAll('dialog[open] button')]
     .find((button) => button.textContent.trim() === ${JSON.stringify(text)})`;
   const announcement = () =>
-    page.js(`document.querySelector('app-admin-queue-page > [role="status"]').textContent.trim()`);
+    page.js(`document.querySelector('app-admin-queue-page header [role="status"]').textContent.trim()`);
   // Both lists are shorter than a page here, so the total is the number of their rows.
   const assertTotal = async () => {
     const shown = await page.js(`({

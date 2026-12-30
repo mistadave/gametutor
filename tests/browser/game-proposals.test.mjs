@@ -95,7 +95,7 @@ test('members submit games and an admin approves or rejects them through the por
   await browser.waitForText(`${second.title}: Rejected.`);
   assert.ok(await browser.js(`document.activeElement.matches(
     'app-review-proposals-page li a, app-review-proposals-page h2')`), 'the focus left the proposals');
-  assert.match(await browser.js('document.querySelector(\'app-admin-queue-page > [role="status"]\').textContent'),
+  assert.match(await browser.js('document.querySelector(\'app-admin-queue-page header [role="status"]\').textContent'),
     / \d+ items? to review\./);
 
   await browser.click('Sign out');
