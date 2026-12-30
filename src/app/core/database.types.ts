@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "games": {
                   Row: {
-                    "created_at": string,"extra_genres": (Database["public"]['Enums']["genre"])[],"id": string,"main_genre": Database["public"]['Enums']["genre"],"name": string,"platforms": (Database["public"]['Enums']["platform"])[],"provider": string,"provider_id": string,"slug": string,"status": Database["public"]['Enums']["game_status"]
+                    "created_at": string,"extra_genres": (Database["public"]['Enums']["genre"])[],"id": string,"is_hidden": boolean,"main_genre": Database["public"]['Enums']["genre"],"name": string,"platforms": (Database["public"]['Enums']["platform"])[],"provider": string,"provider_id": string,"slug": string,"status": Database["public"]['Enums']["game_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"extra_genres"?: (Database["public"]['Enums']["genre"])[],"id"?: string,"main_genre"?: Database["public"]['Enums']["genre"],"name": string,"platforms"?: (Database["public"]['Enums']["platform"])[],"provider": string,"provider_id": string,"slug": string,"status"?: Database["public"]['Enums']["game_status"]
+                    "created_at"?: string,"extra_genres"?: (Database["public"]['Enums']["genre"])[],"id"?: string,"is_hidden"?: boolean,"main_genre"?: Database["public"]['Enums']["genre"],"name": string,"platforms"?: (Database["public"]['Enums']["platform"])[],"provider": string,"provider_id": string,"slug": string,"status"?: Database["public"]['Enums']["game_status"]
                   }
                   Update: {
-                    "created_at"?: string,"extra_genres"?: (Database["public"]['Enums']["genre"])[],"id"?: string,"main_genre"?: Database["public"]['Enums']["genre"],"name"?: string,"platforms"?: (Database["public"]['Enums']["platform"])[],"provider"?: string,"provider_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["game_status"]
+                    "created_at"?: string,"extra_genres"?: (Database["public"]['Enums']["genre"])[],"id"?: string,"is_hidden"?: boolean,"main_genre"?: Database["public"]['Enums']["genre"],"name"?: string,"platforms"?: (Database["public"]['Enums']["platform"])[],"provider"?: string,"provider_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["game_status"]
                   }
                   Relationships: [
                     
@@ -63,6 +63,21 @@ export type Database = {
 "add_link":
 { Args: { "p_description"?: string,"p_language": Database["public"]['Enums']["link_language"],"p_slug": string,"p_tags"?: (string)[],"p_title": string,"p_type": Database["public"]['Enums']["link_type"],"p_url": string }; Returns: {
               "link_id": string,"link_title": string,"outcome": string
+            }[]
+                           },
+"admin_hidden_game":
+{ Args: { "p_slug": string }; Returns: {
+              "extra_genres": (Database["public"]['Enums']["genre"])[],"id": string,"main_genre": Database["public"]['Enums']["genre"],"name": string,"platforms": (Database["public"]['Enums']["platform"])[],"provider": string,"provider_id": string,"slug": string
+            }[]
+                           },
+"admin_hidden_game_links":
+{ Args: { "p_slug": string }; Returns: {
+              "can_vote": boolean,"created_at": string,"description": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"upvotes": number,"url": string,"voted": boolean
+            }[]
+                           },
+"admin_hidden_games":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "extra_genres": (Database["public"]['Enums']["genre"])[],"id": string,"main_genre": Database["public"]['Enums']["genre"],"name": string,"platforms": (Database["public"]['Enums']["platform"])[],"provider": string,"provider_id": string,"slug": string
             }[]
                            },
 "admin_list_accounts":
@@ -97,6 +112,9 @@ export type Database = {
                            },
 "admin_review_game_proposal":
 { Args: { "p_approve": boolean,"p_id": string,"p_reason"?: string }; Returns: Database["public"]['Enums']["game_status"]
+                           },
+"admin_set_game_hidden":
+{ Args: { "p_hidden": boolean,"p_id": string }; Returns: undefined
                            },
 "admin_suspend":
 { Args: { "p_reason": string,"p_user": string }; Returns: undefined
