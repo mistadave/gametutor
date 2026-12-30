@@ -70,6 +70,11 @@ export type Database = {
               "email": string,"joined_at": string,"link_sent_at": string,"pseudonym": string,"role": string,"suspended_at": string,"suspension_reason": string,"user_id": string
             }[]
                            },
+"admin_open_link_reports":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"game_name": string,"link_id": string,"link_title": string,"note": string,"reason": Database["public"]['Enums']["report_reason"],"report_id": string
+            }[]
+                           },
 "admin_pending_game_proposals":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"extra_genres": (Database["public"]['Enums']["genre"])[],"game_id": string,"main_genre": Database["public"]['Enums']["genre"],"name": string,"platforms": (Database["public"]['Enums']["platform"])[],"qid": string
@@ -142,6 +147,11 @@ export type Database = {
               "can_vote": boolean,"created_at": string,"description": string,"game_name": string,"game_slug": string,"id": string,"language": Database["public"]['Enums']["link_language"],"pseudonym": string,"removal_reason": string,"removed_at": string,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["link_type"],"upvotes": number,"url": string,"voted": boolean
             }[]
                            },
+"report_link":
+{ Args: { "p_link_id": string,"p_note"?: string,"p_reason": Database["public"]['Enums']["report_reason"] }; Returns: {
+              "outcome": string,"report_id": string
+            }[]
+                           },
 "set_admin":
 { Args: { "p_user": string }; Returns: boolean
                            },
@@ -160,7 +170,7 @@ export type Database = {
                            }
           }
           Enums: {
-            "game_status": "proposed"|"approved"|"rejected","genre": "action"|"adventure"|"mmo"|"moba"|"platformer"|"puzzle"|"racing"|"rpg"|"sandbox"|"shooter"|"simulation"|"sports"|"strategy"|"other","link_language": "de"|"en"|"fr"|"it"|"other","link_type": "video"|"article"|"wiki"|"forum"|"tool"|"other","platform": "pc"|"playstation"|"xbox"|"nintendo"|"mobile"
+            "game_status": "proposed"|"approved"|"rejected","genre": "action"|"adventure"|"mmo"|"moba"|"platformer"|"puzzle"|"racing"|"rpg"|"sandbox"|"shooter"|"simulation"|"sports"|"strategy"|"other","link_language": "de"|"en"|"fr"|"it"|"other","link_type": "video"|"article"|"wiki"|"forum"|"tool"|"other","platform": "pc"|"playstation"|"xbox"|"nintendo"|"mobile","report_reason": "broken"|"wrong_game"|"spam"|"breaks_guidelines"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -280,7 +290,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "game_status": ["proposed", "approved", "rejected"],"genre": ["action", "adventure", "mmo", "moba", "platformer", "puzzle", "racing", "rpg", "sandbox", "shooter", "simulation", "sports", "strategy", "other"],"link_language": ["de", "en", "fr", "it", "other"],"link_type": ["video", "article", "wiki", "forum", "tool", "other"],"platform": ["pc", "playstation", "xbox", "nintendo", "mobile"]
+            "game_status": ["proposed", "approved", "rejected"],"genre": ["action", "adventure", "mmo", "moba", "platformer", "puzzle", "racing", "rpg", "sandbox", "shooter", "simulation", "sports", "strategy", "other"],"link_language": ["de", "en", "fr", "it", "other"],"link_type": ["video", "article", "wiki", "forum", "tool", "other"],"platform": ["pc", "playstation", "xbox", "nintendo", "mobile"],"report_reason": ["broken", "wrong_game", "spam", "breaks_guidelines", "other"]
           }
         }
 } as const
