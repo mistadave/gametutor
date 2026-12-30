@@ -1,4 +1,4 @@
-:host,
+section,
 ul,
 form {
   display: flex;
@@ -6,11 +6,19 @@ form {
   gap: var(--space-md);
 }
 
-h1,
+section {
+  gap: var(--space-lg);
+}
+
 h2,
+h3,
 p,
 ul {
   margin: 0;
+}
+
+h3 {
+  font-size: var(--font-size-body);
 }
 
 ul {

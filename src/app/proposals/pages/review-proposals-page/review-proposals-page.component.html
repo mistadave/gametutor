@@ -1,40 +1,51 @@
-<h1 #heading tabindex="-1">Game proposals</h1>
-
-<p role="status">{{ announcement() }}</p>
-@if (error() && !rejectTarget()) {
-  <app-status-message kind="error" [text]="error()" />
-}
-
-@if (pending.isLoading()) {
-  <app-status-message kind="loading" text="Loading game proposals…" />
-} @else if (pending.error()) {
-  <app-status-message kind="error" text="Game proposals could not be loaded.">
-    <button appButton type="button" (click)="reload()">Reload proposals</button>
-  </app-status-message>
-} @else if (pending.value(); as list) {
-  @if (!list.length) {
-    <app-status-message kind="empty" text="There are no pending proposals." />
-  } @else {
-    <ul aria-label="Pending game proposals">
-      @for (game of list; track game.id) {
-        <li>
-          <h2>{{ game.name }}</h2>
-          <p>{{ genres(game) }}</p>
-          @if (platforms(game); as labels) {
-            <p>{{ labels }}</p>
-          }
-          <div class="actions">
-            <a [href]="'https://www.wikidata.org/wiki/' + game.qid" [attr.aria-label]="'Wikidata entry for ' + game.name">Wikidata</a>
-            <button appButton variant="primary" type="button" [attr.aria-disabled]="busy()"
-              [attr.aria-label]="'Approve ' + game.name" (click)="decide(game, null)">Approve</button>
-            <button appButton variant="danger" type="button" [attr.aria-disabled]="busy()"
-              [attr.aria-label]="'Reject ' + game.name" (click)="askToReject(game)">Reject</button>
-          </div>
-        </li>
-      }
-    </ul>
+<section aria-labelledby="pending-proposals-heading">
+  <h2 #heading id="pending-proposals-heading" tabindex="-1">Pending game proposals</h2>
+  <p role="status">{{ notice() }}</p>
+  @if (error() && !rejectTarget()) {
+    <app-status-message kind="error" [text]="error()" />
   }
-}
+
+  @if (state() === 'failed') {
+    <app-status-message kind="error" text="Game proposals could not be loaded.">
+      <button appButton type="button" (click)="reload()">Reload proposals</button>
+    </app-status-message>
+  } @else if (page(); as queue) {
+    @if (!queue.total) {
+      <app-status-message kind="empty" text="There are no pending proposals." />
+    } @else {
+      <ul>
+        @for (game of queue.proposals; track game.id) {
+          <li>
+            <h3>{{ game.name }}</h3>
+            <p>{{ genres(game) }}</p>
+            @if (platforms(game); as labels) {
+              <p>{{ labels }}</p>
+            }
+            <div class="actions">
+              <a [href]="'https://www.wikidata.org/wiki/' + game.qid" [attr.aria-label]="'Wikidata entry for ' + game.name">Wikidata</a>
+              <button appButton variant="primary" type="button" [attr.aria-disabled]="busy() || null"
+                [attr.aria-label]="'Approve ' + game.name" (click)="decide(game, null)">Approve</button>
+              <button appButton variant="danger" type="button" [attr.aria-disabled]="busy() || null"
+                [attr.aria-label]="'Reject ' + game.name" (click)="askToReject(game)">Reject</button>
+            </div>
+          </li>
+        }
+      </ul>
+      @if (moreFailed()) {
+        <app-status-message kind="error" text="Game proposals could not be loaded." />
+      }
+      @if (queue.proposals.length < queue.total) {
+        <div class="actions">
+          <button appButton type="button" data-more [attr.aria-disabled]="loadingMore() || null" (click)="loadMore()">
+            {{ loadingMore() ? 'Loading game proposals…' : 'Load more proposals' }}
+          </button>
+        </div>
+      }
+    }
+  } @else {
+    <app-status-message kind="loading" text="Loading game proposals…" />
+  }
+</section>
 
 <app-dialog heading="Reject proposal" [open]="rejectTarget() !== null" (closed)="dialogClosed()">
   @if (rejectTarget(); as game) {
@@ -46,9 +57,9 @@
         <app-status-message kind="error" [text]="error()" />
       }
       <div class="actions">
-        <button appButton type="button" [attr.aria-disabled]="busy()"
+        <button appButton type="button" [attr.aria-disabled]="busy() || null"
           (click)="!busy() && closeRejection()">Cancel</button>
-        <button appButton variant="danger" type="submit" [attr.aria-disabled]="busy()">Reject proposal</button>
+        <button appButton variant="danger" type="submit" [attr.aria-disabled]="busy() || null">Reject proposal</button>
       </div>
     </form>
   }
