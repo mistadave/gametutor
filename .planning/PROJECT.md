@@ -39,7 +39,7 @@ For any game in the catalogue, a visitor quickly finds the tutorial links the gr
 
 ### Active
 
-- [ ] The portal is reachable at a public web address (Phase 7, at a time the user picks)
+- [ ] The portal is reachable at a public web address (Phase 99, at a time the user picks)
 
 Full list with IDs: `.planning/REQUIREMENTS.md`
 
@@ -87,7 +87,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 - **Modularity**: Features are self-contained modules and the interface is built from reusable components — applies to every phase; rules are D-15 to D-20 in `.planning/phases/01-public-game-catalogue/01-CONTEXT.md`
 - **Game data**: Wikidata, with the provider stored per game — IGDB may be added later; its terms and server-side credentials apply only then
 - **Simplicity (KISS)**: Build the simplest thing that meets the requirement. No abstraction, option, dependency or test tool without a present need. Not a reason to cut database access rules, protection of accounts and links, or tested backups — requested by the user; applies to all phases
-- **Versioning**: Every finished phase and every fix outside a phase updates the version by Semantic Versioning, in `package.json` and `package-lock.json` (`npm version <major|minor|patch> --no-git-tag-version`), and adds an entry to `CHANGELOG.md` in the same commit. Until the public release the version stays at 0.x: MINOR for a finished phase, new features or breaking changes, PATCH for fixes only (Phase 1 is 0.1.0, Phase 2 is 0.2.0). The public release (Phase 7) is 1.0.0; from then on MAJOR is for a change that breaks an existing installation or needs manual steps on update. Check that the README still fits — requested by the user; applies to all phases
+- **Versioning**: Every finished phase and every fix outside a phase updates the version by Semantic Versioning, in `package.json` and `package-lock.json` (`npm version <major|minor|patch> --no-git-tag-version`), and adds an entry to `CHANGELOG.md` in the same commit. Until the public release the version stays at 0.x: MINOR for a finished phase, new features or breaking changes, PATCH for fixes only (Phase 1 is 0.1.0, Phase 2 is 0.2.0). The public release (Phase 99) is 1.0.0; from then on MAJOR is for a change that breaks an existing installation or needs manual steps on update. Check that the README still fits — requested by the user; applies to all phases
 
 ## Key Decisions
 
@@ -103,7 +103,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Supabase as backend | Database, login and access rules as a ready service | ✓ Good locally (Phase 2), hosted untried |
 | Gaming-inspired visual design | Requested by the user; style details are settled in the UI design contract (`/gsd-ui-phase`) | ✓ Good (Phase 1) |
 | Modular app with reusable UI components | Requested by the user; later phases build on the same parts instead of repeating them | ✓ Good (Phase 1) |
-| Public release as its own Phase 7 | The user tests locally for now and publishes at a time of their choice; invites to real friends need it | — Pending |
+| Public release as its own Phase 99 | The user tests locally for now and publishes at a time of their choice; invites to real friends need it | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
 | Vertical MVP phases | Each phase delivers something usable | — Pending |
 | Chat notifications are optional and stay unconfigured for now | The admin queue works without them; the user sets up a webhook later if wanted | ✓ Decided (Phase 6) |

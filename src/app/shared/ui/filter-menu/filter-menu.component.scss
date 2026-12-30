@@ -1,0 +1,63 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  outline: none;
+}
+
+// Flat like the fields beside it, with the same chevron as the select field.
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--control-height);
+  padding: 0 var(--space-sm);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  // Narrow screens have no room for more than the small padding.
+  @include wide {
+    padding-inline-end: var(--space-md);
+  }
+
+  &::after {
+    content: '';
+    width: var(--space-sm);
+    height: var(--space-sm);
+    border-right: var(--border-width) solid var(--color-text-muted);
+    border-bottom: var(--border-width) solid var(--color-text-muted);
+    transform: translateY(-25%) rotate(45deg);
+  }
+
+  &:hover,
+  &.chosen,
+  &[aria-expanded='true'] {
+    border-color: var(--color-accent);
+  }
+
+  &[aria-expanded='true']::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+}
+
+.panel {
+  @include hard-edge;
+
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  // Above the tiles and the symbol of the search field.
+  z-index: 2;
+  width: min(var(--dialog-width), 100%);
+  padding: var(--space-md);
+  background: var(--color-surface-raised);
+
+  &[hidden] {
+    display: none;
+  }
+}

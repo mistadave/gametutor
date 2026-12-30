@@ -341,7 +341,7 @@ of it before the first real invite.
         ```
 - [ ] 8. Limits per IP address for sign-in, link and code requests are on. The local server enforces none.
 - [ ] 9. The commands `admin`, `backup` and `restore` know only the local stack. They have to be
-      extended before the release (Phase 7).
+      extended before the release (Phase 99).
 
 ## Back up and restore
 

@@ -303,6 +303,24 @@ describe('CataloguePageComponent', () => {
       expect(count()).toBe(`2 of ${EXAMPLE_GAMES.length} games`);
     });
 
+    it('shows the chosen filters beside the count and removes one of them', async () => {
+      const { page, router, settle, slugs } = await visit('/games?genre=rpg&genre=shooter&platform=nintendo');
+      const chosen = () => [...page.querySelectorAll<HTMLButtonElement>('.result button[aria-label]')];
+
+      expect(chosen().map((b) => b.getAttribute('aria-label'))).toEqual([
+        'Remove filter RPG',
+        'Remove filter Shooter',
+        'Remove filter Nintendo',
+      ]);
+
+      chosen()[0].click();
+      await settle();
+
+      expect(router.url).toBe('/games?genre=shooter&platform=nintendo');
+      expect(slugs()).toEqual(['doom-2016']);
+      expect(document.activeElement).toBe(page.querySelector('input'));
+    });
+
     it('empties search, genre and platform together with Clear filters', async () => {
       const { press, pressed, slugs, router, page } = await visit('/games?q=doo&genre=shooter&platform=nintendo');
       expect(slugs()).toEqual(['doom-2016']);
