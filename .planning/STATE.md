@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Reports and Admin Queue
 status: executing
-stopped_at: Phase 6 planning verified, ready to execute Wave 1
-last_updated: "2026-12-30T08:33:43.928Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-12-30T08:40:05.326Z"
 last_activity: 2026-12-30
 last_activity_desc: Phase 06 execution started
-state_head: 17ae7febb6521df388f52eef543cf32669be8c28
+state_head: 2a8a8de341999692517389a1f2cca6c3ca465488
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 57
-  completed_plans: 48
-  percent: 71
+  completed_plans: 49
+  percent: 73
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-30)
 ## Current Position
 
 Phase: 06 (Reports and Admin Queue) — EXECUTING
-Plan: 1 of 8
-Status: Executing Phase 06
+Plan: 2 of 8
+Status: In progress
 Last activity: 2026-12-30 — Phase 06 execution started
 
-Progress: [███████░░░] 71%
+Progress: [███████░░░] 73%
 
 ## Performance Metrics
 
@@ -96,6 +96,7 @@ Progress: [███████░░░] 71%
 | Phase 03 P13 | 7 min | 1 tasks | 14 files |
 | Phase 03 P12 | 10min | 1 tasks | 14 files |
 | Phase 03 P14 | 12 min | 2 tasks | 10 files |
+| Phase 06 P01 | 5min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -171,6 +172,8 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-12: the counts are read each time the catalogue opens and with Reload games; pages that change links do not refresh them
 - [Phase 03]: 03-14: a second demo run removes the example link again when the admin restored it, as it also puts the accounts back
 - [Phase 03]: 03-14: the README says there is no upvoting yet and promises no date
+- [Phase 06]: report_link answers reported or already_reported with the report id; one open report per member and link
+- [Phase 06]: Report eligibility is joined, not suspended and guidelines accepted in any version; no per-account report limit
 
 ### Roadmap Evolution
 
@@ -205,6 +208,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-30T08:31:37.747Z
-Stopped at: Phase 6 planning verified, ready to execute Wave 1
-Resume file: .planning/phases/06-reports-and-admin-queue/06-01-PLAN.md
+Last session: 2026-12-30T08:40:05.117Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None
