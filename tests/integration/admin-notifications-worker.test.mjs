@@ -1,5 +1,5 @@
 // The worker that tells the admin's Discord channel. No test sends a message: the transport is a fake,
-// and the webhook below does not exist.
+// and the webhook below does not exist. The last test needs the running local stack.
 //
 //   node --test tests/integration/admin-notifications-worker.test.mjs
 import assert from 'node:assert/strict';
@@ -9,7 +9,10 @@ import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { run } from '../../scripts/admin-notifications.mjs';
+import { databaseClient, deliverBatch, readConfig, run } from '../../scripts/admin-notifications.mjs';
+import { stackEnv } from '../../scripts/stack.mjs';
+import { cleanUp, joinedMember, sql } from './helpers.mjs';
+import { proposalFixture } from './proposal-fixture.mjs';
 
 const WEBHOOK = 'https://discord.com/api/webhooks/1000/fake-webhook-token';
 const ENV = {
@@ -207,4 +210,79 @@ test('SIGTERM ends the waiting process at once', { timeout: 20_000 }, async (t) 
   worker.kill('SIGTERM');
   assert.deepEqual(await ended, [0, null]);
   assert.equal(claims, 1);
+});
+
+test('a new report and proposal reach the settled state in the local database', async (t) => {
+  const [author, member, admin] = [await joinedMember(), await joinedMember(), await joinedMember({ admin: true })];
+  const fixture = await proposalFixture();
+  const items = [];
+  const mine = () => `source_id in (${items.map((id) => `'${id}'`).join(',') || 'null'})`;
+  t.after(() => {
+    try {
+      sql(`delete from private.admin_notifications where ${mine()}`);
+      fixture.close();
+    } finally {
+      cleanUp();
+    }
+  });
+
+  const hex = fixture.fixtures[0].id.toLowerCase();
+  const link = await author.client.rpc('add_link', {
+    p_slug: 'elden-ring', p_url: `https://example.com/${hex}/notify`, p_title: `Notify ${hex}`,
+    p_type: 'article', p_language: 'en',
+  });
+  assert.equal(link.error, null);
+  const note = `zz note ${hex}`;
+  const report = await member.client.rpc('report_link', {
+    p_link_id: link.data[0].link_id, p_reason: 'broken', p_note: note,
+  });
+  assert.equal(report.error, null);
+  items.push(report.data[0].report_id);
+
+  const [{ id: qid, title }] = fixture.fixtures;
+  const { data: { session } } = await member.client.auth.getSession();
+  const submitted = await fetch(fixture.endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ action: 'submit', qid }),
+  });
+  assert.equal(submitted.status, 201);
+  items.push(sql(`select id from public.games where provider = 'wikidata' and provider_id = '${qid}'`));
+
+  // First in line, so that a claim of this size takes no notification but these two.
+  const first = () => sql(`update private.admin_notifications set due_at = '2000-01-01' where ${mine()}`);
+  const states = () =>
+    sql(`select kind, state, attempts from private.admin_notifications where ${mine()} order by kind`).split('\n');
+  const { url, secretKey } = stackEnv();
+  const config = readConfig({ ...ENV, SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: secretKey });
+  const messages = [];
+  let discordIsDown = true;
+  const worker = {
+    client: databaseClient(config),
+    config,
+    log: () => {},
+    transport: async (_url, { body }) => {
+      messages.push(body);
+      return answer(discordIsDown && body.includes('proposal') ? 503 : 200);
+    },
+  };
+
+  first();
+  assert.deepEqual(await deliverBatch({ ...worker, limit: 2 }), { failed: false });
+  assert.deepEqual(states(), ['game_proposal|retry|1', 'link_report|delivered|1']);
+  // The failed delivery changes nothing about what the member sent.
+  const reports = await admin.client.rpc('admin_open_link_reports');
+  assert.ok(reports.data.some((row) => row.report_id === items[0]), 'the report is not in the queue');
+  const proposals = await admin.client.rpc('admin_pending_game_proposals');
+  assert.ok(proposals.data.some((row) => row.game_id === items[1]), 'the proposal is not in the queue');
+
+  discordIsDown = false;
+  first();
+  assert.deepEqual(await deliverBatch({ ...worker, limit: 1 }), { failed: false });
+  assert.deepEqual(states(), ['game_proposal|delivered|2', 'link_report|delivered|1']);
+
+  assert.equal(messages.length, 3);
+  for (const text of [note, title, `Notify ${hex}`, member.pseudonym]) {
+    assert.ok(!messages.join().includes(text), `a message holds "${text}"`);
+  }
 });

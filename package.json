@@ -8,6 +8,7 @@
     "watch": "ng serve --watch --configuration development",
     "admin": "node scripts/admin.mjs",
     "demo": "node scripts/demo.mjs",
+    "notify:admin": "node scripts/admin-notifications.mjs",
     "backup": "node scripts/backup.mjs",
     "restore": "node scripts/restore.mjs",
     "test": "ng test",

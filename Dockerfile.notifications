@@ -1,0 +1,11 @@
+# The worker that tells the admin's chat channel about new reports and proposals. It runs on a server
+# only and holds nothing of the portal. Its settings are given at start, none is part of the image.
+
+FROM node:26-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY scripts/admin-notifications.mjs ./scripts/
+USER node
+ENTRYPOINT ["node", "scripts/admin-notifications.mjs"]

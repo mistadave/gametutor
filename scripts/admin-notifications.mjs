@@ -48,7 +48,7 @@ export function readConfig(env) {
   };
 }
 
-function databaseClient({ supabaseUrl, serviceKey }) {
+export function databaseClient({ supabaseUrl, serviceKey }) {
   return createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }) },

@@ -25,6 +25,30 @@ services:
       timeout: 3s
       retries: 5
 
+  # Tells the admin's chat channel about new reports and proposals. Only on request, it needs settings
+  # that are secret and not for the portal (see README):
+  #   docker compose --profile admin-notifications up --build --detach admin-notifications
+  admin-notifications:
+    image: gametutor-notifications
+    build:
+      context: .
+      dockerfile: Dockerfile.notifications
+    profiles: [admin-notifications]
+    command: ['--loop']
+    restart: unless-stopped
+    # A request that is under way is finished first.
+    stop_grace_period: 30s
+    # So that NOTIFY_SUPABASE_URL can name a backend on this machine.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    environment:
+      # The backend as the worker reaches it, which may differ from the address of the browser.
+      SUPABASE_URL: ${NOTIFY_SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      GAMETUTOR_PORTAL_URL: ${GAMETUTOR_PORTAL_URL:-}
+      NOTIFICATION_POLL_INTERVAL_SECONDS: ${NOTIFICATION_POLL_INTERVAL_SECONDS:-30}
+
   # The same build on an ordinary Apache web host, to check public/.htaccess. Only on request:
   #   npm run build && docker compose --profile webhost up --detach --wait webhost
   webhost:

@@ -150,6 +150,57 @@ The link works once and for 24 hours. No email is sent. It opens the portal on p
   nothing. To make that person a second admin on purpose, add `--promote`:
   `npm run admin -- friend@example.com --promote`. No command or screen takes the role away again.
 
+## Notifications to a chat channel
+
+A separate worker tells the admin about new link reports and game proposals in a Discord channel. It
+is optional, and the admin queue (`/admin/queue`) works without it. A message holds a fixed text and
+the address of the queue, nothing a member wrote.
+
+Use a private channel for the moderators and create an incoming webhook for it. The worker reads these
+settings:
+
+| Setting | What it is |
+|---------|------------|
+| `NOTIFY_SUPABASE_URL` | The backend as the worker reaches it. With Docker and the local stack: `http://host.docker.internal:54321` |
+| `SUPABASE_SERVICE_ROLE_KEY` | The secret key of the backend (`sb_secret_...`). It opens all data |
+| `DISCORD_WEBHOOK_URL` | `https://discord.com/api/webhooks/<id>/<token>`. Whoever has it can post to the channel |
+| `GAMETUTOR_PORTAL_URL` | The address the admin opens the portal at, without a path |
+| `NOTIFICATION_POLL_INTERVAL_SECONDS` | Optional, 30 by default, from 5 to 3600 |
+
+The key and the webhook are secrets. Keep them on the machine of the worker only: in its environment,
+or in the `.env` file next to `compose.yaml` that only your own user can read. The portal container
+does not get them, and they never belong in `config.json` or a build.
+
+With the migrations applied and the settings in place:
+
+```bash
+docker compose --profile admin-notifications up --build --detach admin-notifications
+docker compose --profile admin-notifications logs --follow admin-notifications
+```
+
+Stop it with the command below. This also is the way back: the portal, the queue and the waiting
+notifications stay as they are, and messages that were sent are not sent again.
+
+```bash
+docker compose --profile admin-notifications stop admin-notifications
+```
+
+With the portal on a web host, run the worker on any other machine, with Docker as above or with
+Node 22. Without Docker the backend is given as `SUPABASE_URL` instead of `NOTIFY_SUPABASE_URL`: run
+`npm ci`, then `npm run notify:admin -- --loop` under a service manager. Without `--loop` it sends one
+batch of at most 10 messages, for a scheduler.
+
+How delivery behaves:
+
+- While Discord or the database is not reachable, notifications wait and go out at a later poll. The
+  time between attempts grows to an hour; after 50 attempts, about two days, one is given up.
+- When Discord asks for a pause, the loop sends nothing until it is over.
+- When Discord refuses the webhook (deleted or wrong), that notification is marked as failed and the
+  worker claims nothing more. Correct `DISCORD_WEBHOOK_URL` and run the `up` command again; with
+  `npm run`, restart the process.
+- A failed notification is not sent again. Its report or proposal is still in the queue.
+- A message can arrive twice, when the worker stops after Discord took it and before that was recorded.
+
 ## Tests
 
 ```bash
@@ -162,8 +213,8 @@ node --test supabase/functions/invite-member/logic.test.ts
 # access rules, pseudonyms and the starting games, in the database
 npx supabase test db
 
-# tutorial links, invite links, the invite function, the admin and demo accounts, backup and restore,
-# and in a real browser: joining, signing in, inviting and handling tutorial links
+# tutorial links, invite links, the invite function, the admin and demo accounts, notifications,
+# backup and restore, and in a real browser: joining, signing in, inviting and handling tutorial links
 npm run build
 npm run test:stack
 ```
