@@ -106,6 +106,15 @@ export class LinksApi {
     return rows!.map(toLink);
   }
 
+  /** The links of a hidden game, removed ones too. For the admin only; nobody can vote on them. */
+  async hiddenGameLinks(slug: string, abortSignal: AbortSignal): Promise<TutorialLink[]> {
+    const rows = await this.call(
+      (client, signal) => client.rpc('admin_hidden_game_links', { p_slug: slug }).abortSignal(signal).retry(false),
+      abortSignal,
+    );
+    return rows!.map(toLink);
+  }
+
   /** The number of visible links by the slug of the game. A game without any is not in it. */
   async linkCounts(abortSignal: AbortSignal): Promise<ReadonlyMap<string, number>> {
     const rows = await this.call(

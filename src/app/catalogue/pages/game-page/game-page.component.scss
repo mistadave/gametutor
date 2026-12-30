@@ -7,3 +7,21 @@
   align-self: flex-start;
   margin-bottom: var(--space-lg);
 }
+
+// The status of a hidden game and the button that changes it.
+.visibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+
+  p {
+    margin: 0;
+    font-weight: 700;
+  }
+}
+
+:host > app-notice {
+  margin-top: var(--space-md);
+}

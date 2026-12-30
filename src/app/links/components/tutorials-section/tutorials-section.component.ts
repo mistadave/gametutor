@@ -75,16 +75,22 @@ export class TutorialsSectionComponent {
 
   readonly slug = input.required<string>();
   readonly gameName = input.required<string>();
+  /** A game out of the public catalogue: only the admin reads its links, and nobody contributes. */
+  readonly gameHidden = input(false);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly rows = viewChildren(LinkRowComponent);
   private readonly voteReader = signal<string | undefined>(undefined);
 
+  /** Whose hidden list is read, so that it goes with the session. */
+  private readonly hiddenReader = computed(() => (this.gameHidden() ? this.session.state().userId : undefined));
   protected readonly links = resource({
-    params: () => this.slug(),
+    params: () => ({ slug: this.slug(), hiddenReader: this.hiddenReader() }),
     loader: async ({ params, abortSignal }) => {
       const reader = this.session.state().userId;
-      const links = await this.api.gameLinks(params, abortSignal);
+      const links = params.hiddenReader === undefined
+        ? await this.api.gameLinks(params.slug, abortSignal)
+        : await this.api.hiddenGameLinks(params.slug, abortSignal);
       if (!abortSignal.aborted) this.voteReader.set(reader);
       return links;
     },
@@ -104,7 +110,7 @@ export class TutorialsSectionComponent {
   // Cosmetic only: the database decides who may add. Never a parameter of the read, or the list
   // would flash while the sign-in is checked.
   protected readonly account = computed(() => this.session.state().status);
-  protected readonly canAdd = computed(() => ['member', 'admin'].includes(this.account()));
+  protected readonly canAdd = computed(() => !this.gameHidden() && ['member', 'admin'].includes(this.account()));
   protected readonly isAdmin = computed(() => this.account() === 'admin');
   // Derived from the account state, so that they are gone as soon as the person is no longer the admin.
   protected readonly removed = computed(() =>
