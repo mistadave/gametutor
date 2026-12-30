@@ -503,13 +503,18 @@ describe('TutorialsSectionComponent', () => {
       expect(reportButton()!.textContent).toBe('Report link: Link a');
       expect(document.activeElement).toBe(reason());
 
+      note().focus();
       await send();
       expect(dialog().textContent).toContain('Choose a reason.');
       expect(api.reports).toEqual([]);
+      expect(document.activeElement).toBe(reason());
 
       const failing = api.holdReport();
       await fill();
       await send();
+      const submit = dialog().querySelector('button[type=submit]')!;
+      expect(submit.textContent!.trim()).toBe('Sending report…');
+      expect(submit.getAttribute('aria-disabled')).toBe('true');
       await send();
       failing.fail('unreachable');
       await settle();
@@ -524,8 +529,20 @@ describe('TutorialsSectionComponent', () => {
       sending.answer();
       await settle();
 
+      expect(api.reports[1]).toEqual(['a', 'spam', 'Only ads']);
       expect(dialog().open).toBeFalse();
       expect(status()).toBe('Report sent.');
+      expect(document.activeElement).toBe(reportButton());
+    });
+
+    it('returns the focus to the row action on "Close report form"', async () => {
+      await open();
+
+      [...dialog().querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Close report form')!.click();
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(api.reports).toEqual([]);
       expect(document.activeElement).toBe(reportButton());
     });
 
