@@ -546,6 +546,37 @@ describe('TutorialsSectionComponent', () => {
       expect(document.activeElement).toBe(reportButton());
     });
 
+    it('keeps the form and its note when the session is read again and nothing changed', async () => {
+      await open();
+      await fill();
+
+      session.set({ status: 'member', userId: 'reader' });
+      await settle();
+
+      expect(dialog().open).toBeTrue();
+      expect(reason().value).toBe('spam');
+      expect(note().value).toBe('Only ads');
+    });
+
+    it('closes the form of somebody who may no longer report, says so and focuses the heading', async () => {
+      await open();
+      const held = api.holdReport();
+      await fill();
+      await send();
+      spyOn(session, 'refresh').and.callFake(async () => {
+        session.set({ status: 'suspended', userId: 'reader' });
+        return session.state();
+      });
+
+      held.fail('notAllowed');
+      await settle();
+
+      expect(dialog().open).toBeFalse();
+      expect(reportButton()).toBeNull();
+      expect(status()).toBe('Your report was not sent.');
+      expect(document.activeElement).toBe(element.querySelector('h2'));
+    });
+
     it('offers no report without the right to it, and ignores an answer after the reader is gone', async () => {
       await open();
       const held = api.holdReport();

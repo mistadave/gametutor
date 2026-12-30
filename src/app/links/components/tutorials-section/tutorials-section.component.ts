@@ -122,9 +122,11 @@ export class TutorialsSectionComponent {
   protected readonly announcement = linkedSignal({ source: this.isAdmin, computation: () => '' });
   /** The link whose removal is asked about. The dialog is outside the list, so reading again cannot close it. */
   protected readonly removing = signal<TutorialLink | null>(null);
+  // A value, so that reading the session again without a change does not close the report form.
+  private readonly reportContext = computed(() => `${this.slug()} ${this.session.state().userId} ${this.canAdd()}`);
   /** The link that is reported. Gone with another game, another reader or without the right to report. */
   protected readonly reporting = linkedSignal({
-    source: () => `${this.slug()} ${this.session.state().userId} ${this.canAdd()}`,
+    source: this.reportContext,
     computation: (): TutorialLink | null => null,
   });
   /** What to announce once a dialog of a row has closed: behind an open one the page is inert. */
@@ -253,9 +255,17 @@ export class TutorialsSectionComponent {
     this.stale.set(true);
   }
 
-  protected reportClosed(): void {
+  /** `sending`: the report is under way, so nobody knows yet whether it arrives. */
+  protected reportClosed({ sending }: { sending: boolean }): void {
     const link = this.reporting();
-    if (!link) return;
+    if (!link) {
+      // The right to report went away under the open form.
+      if (this.canAdd()) return;
+      this.announcement.set(this.toAnnounce() || (sending ? '' : 'Your report was not sent.'));
+      this.toAnnounce.set('');
+      if (document.activeElement === document.body) this.focusHeading();
+      return;
+    }
     this.reporting.set(null);
     this.announcement.set(this.toAnnounce());
     this.toAnnounce.set('');

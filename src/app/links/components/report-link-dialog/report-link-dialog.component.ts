@@ -49,7 +49,7 @@ export class ReportLinkDialogComponent {
   readonly sent = output<void>();
   /** The database no longer has the link for the public. */
   readonly gone = output<void>();
-  readonly closed = output<void>();
+  readonly closed = output<{ sending: boolean }>();
 
   protected readonly reasons = REPORT_REASONS;
   protected readonly open = linkedSignal(() => this.link() !== null);
@@ -58,6 +58,8 @@ export class ReportLinkDialogComponent {
   protected readonly problem = linkedSignal(() => (this.link(), ''));
   /** Counts the closings: an answer to a form that was closed is too late. */
   private closings = 0;
+  /** A report is under way in the form that is open. */
+  private sending = false;
 
   private readonly data = signal({ reason: '', note: '' });
 
@@ -76,9 +78,11 @@ export class ReportLinkDialogComponent {
   );
 
   protected close(): void {
+    const sending = this.sending;
+    this.sending = false;
     this.closings++;
     this.reportForm().reset({ reason: '', note: '' });
-    this.closed.emit();
+    this.closed.emit({ sending });
   }
 
   private async send(): Promise<void> {
@@ -88,16 +92,19 @@ export class ReportLinkDialogComponent {
     const reader = this.session.state().userId;
     const late = () =>
       closings !== this.closings || link !== this.link() || reader !== this.session.state().userId;
+    this.sending = true;
     this.pending.set(true);
     this.problem.set('');
     try {
       const { reason, note } = this.data();
       await this.api.reportLink(link.id, reason as ReportReason, note);
       if (late()) return;
+      this.sending = false;
       this.sent.emit();
       this.open.set(false);
     } catch (error) {
       if (late()) return;
+      this.sending = false;
       const problem = problemOf(error);
       // The session may not know yet that this person may no longer report.
       if (problem === 'notAllowed') void this.session.refresh();
