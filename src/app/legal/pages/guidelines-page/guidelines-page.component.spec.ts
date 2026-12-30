@@ -41,6 +41,7 @@ describe('GuidelinesPageComponent', () => {
 
     expect(text).toContain('members can report it with "Report link" on the game\'s page');
     expect(text).toContain('decided to dismiss the report or to remove the link');
+    expect(text).toContain('also after the decision, unless the link itself is deleted');
     expect(text).toContain('take a game out of the public catalogue and show it again');
     expect(text).toContain('chat channel for moderators that something new is waiting. It holds nothing you wrote');
   });
