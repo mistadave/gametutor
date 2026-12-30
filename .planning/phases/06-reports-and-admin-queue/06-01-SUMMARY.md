@@ -168,3 +168,7 @@ None.
 ## Self-Check: PASSED
 
 All created files and the commits `42beacc`, `8be917c` and `2a8a8de` exist; the coverage block was classified without errors.
+
+## Migration state (checked by the orchestrator)
+
+The migration `20261230100000` is applied to the local stack: `npx supabase migration list` shows it on both sides, and `npx supabase db push --dry-run` reports "Local database is up to date". No hosted database was touched.
