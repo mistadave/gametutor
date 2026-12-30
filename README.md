@@ -162,7 +162,7 @@ settings:
 
 | Setting | What it is |
 |---------|------------|
-| `NOTIFY_SUPABASE_URL` | The backend as the worker reaches it. With Docker and the local stack: `http://host.docker.internal:54321` |
+| `NOTIFY_SUPABASE_URL` | The backend as the worker reaches it. With Docker and the local stack: `http://host.docker.internal:54321`. `http` works for this machine only, any other backend needs `https` |
 | `SUPABASE_SERVICE_ROLE_KEY` | The secret key of the backend (`sb_secret_...`). It opens all data |
 | `DISCORD_WEBHOOK_URL` | `https://discord.com/api/webhooks/<id>/<token>`. Whoever has it can post to the channel |
 | `GAMETUTOR_PORTAL_URL` | The address the admin opens the portal at, without a path |

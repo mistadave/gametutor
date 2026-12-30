@@ -19,6 +19,8 @@ const LABELS = { link_report: 'New link report', game_proposal: 'New game propos
 // counts an attempt without being sent.
 const BATCH = 10;
 const REQUEST_TIMEOUT_MS = 10_000;
+// The service key opens all data, so it goes unencrypted only to this machine.
+const THIS_MACHINE = ['localhost', '127.0.0.1', 'host.docker.internal'];
 // With the longest wait of an hour, a temporary problem is retried for about two days.
 const MAX_ATTEMPTS = 50;
 // The webhook is gone or its token is wrong: every further message would fail the same way.
@@ -30,10 +32,11 @@ export function readConfig(env) {
     const url = URL.parse(value ?? '');
     return url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url : null;
   };
+  const backend = address(env.SUPABASE_URL);
   const portal = address(env.GAMETUTOR_PORTAL_URL);
   const interval = Number(env.NOTIFICATION_POLL_INTERVAL_SECONDS || 30);
   const bad = Object.entries({
-    SUPABASE_URL: !address(env.SUPABASE_URL),
+    SUPABASE_URL: !backend || (backend.protocol === 'http:' && !THIS_MACHINE.includes(backend.hostname)),
     SUPABASE_SERVICE_ROLE_KEY: !env.SUPABASE_SERVICE_ROLE_KEY,
     DISCORD_WEBHOOK_URL: !/^https:\/\/discord\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(env.DISCORD_WEBHOOK_URL ?? ''),
     GAMETUTOR_PORTAL_URL: !portal || portal.pathname !== '/' || portal.search !== '' || portal.hash !== '',

@@ -80,6 +80,7 @@ function assertNothingPrivate(logs) {
 
 test('without a complete configuration nothing is claimed', async () => {
   for (const [name, value] of [
+    ['SUPABASE_URL', 'http://project.supabase.co'],
     ['SUPABASE_SERVICE_ROLE_KEY', ''],
     ['DISCORD_WEBHOOK_URL', undefined],
     ['DISCORD_WEBHOOK_URL', 'https://discord.com.example.com/api/webhooks/1000/fake-webhook-token'],
@@ -94,6 +95,8 @@ test('without a complete configuration nothing is claimed', async () => {
     assert.match(fake.logs.join(), new RegExp(`nothing claimed.*${name}`));
     assertNothingPrivate(fake.logs);
   }
+  // The backend on this machine, as the worker in Docker reaches it.
+  assert.ok(readConfig({ ...ENV, SUPABASE_URL: 'http://host.docker.internal:54321' }));
 });
 
 test('a report and a proposal are sent as fixed messages with a link to the queue', async () => {
