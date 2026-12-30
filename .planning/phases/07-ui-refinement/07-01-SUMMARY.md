@@ -25,4 +25,4 @@ Search, genre, platform and sort stand in one bar. The first tiles start at 304p
 - The placeholder of the search reads "Search games" instead of "Game name", as the label is no longer visible
 - At 360px or with chosen filters the sort field can wrap into a third line
 
-Open: the user's acceptance of the look.
+The user accepted the look on 2026-12-30.

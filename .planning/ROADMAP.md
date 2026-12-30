@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first (completed 2026-12-29)
 - [x] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides (completed 2026-12-30)
 - [x] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place (completed 2026-12-30)
-- [ ] **Phase 7: UI Refinement** - Search, filters and sorting take one line, so the games come first
+- [x] **Phase 7: UI Refinement** - Search, filters and sorting take one line, so the games come first (completed 2026-12-30)
 - [ ] **Phase 99: Public Release** - The portal opens at a public address; deferred until the user is ready to publish
 
 ## Phase Details
@@ -295,5 +295,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7. New phas
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
 | 5. Game Proposals | 6/6 | Complete    | 2026-12-30 |
 | 6. Reports and Admin Queue | 8/8 | Complete    | 2026-12-30 |
-| 7. UI Refinement | 1/1 | Awaiting acceptance | - |
+| 7. UI Refinement | 1/1 | Complete    | 2026-12-30 |
 | 99. Public Release | 0/1 | Not started | - |
