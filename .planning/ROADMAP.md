@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Tutorial Links** - Members add and manage links, visitors filter them, the admin can remove them (completed 2026-12-29)
 - [x] **Phase 4: Upvotes and Ranking** - The most useful links and most active games come first (completed 2026-12-29)
 - [x] **Phase 5: Game Proposals** - Members propose missing games from Wikidata and the admin decides (completed 2026-12-30)
-- [ ] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place
+- [x] **Phase 6: Reports and Admin Queue** - Members report bad links and the admin handles everything open in one place (completed 2026-12-30)
 - [ ] **Phase 7: Public Release** - The portal opens at a public address; the user picks the time, any time after Phase 1
 
 ## Phase Details
@@ -228,7 +228,7 @@ Plans:
   3. Admin can settle a report from there by removing the link with a reason or by dismissing the report
   4. Admin gets a message in the chosen chat channel when a new report or proposal comes in
   5. Admin can hide a game, which removes it from the public catalogue, and make it visible again with all its links intact
-**Plans:** 8/8 plans executed
+**Plans:** 8/8 plans complete
 **Wave 1**
 - [x] 06-01-PLAN.md · Prove the member-to-admin report flow
 
@@ -277,5 +277,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
 | 5. Game Proposals | 6/6 | Complete    | 2026-12-30 |
-| 6. Reports and Admin Queue | 8/8 | In Progress | - |
+| 6. Reports and Admin Queue | 8/8 | Complete    | 2026-12-30 |
 | 7. Public Release | 0/1 | Not started | - |

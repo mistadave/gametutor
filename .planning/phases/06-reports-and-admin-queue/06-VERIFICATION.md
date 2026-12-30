@@ -1,8 +1,8 @@
 ---
 phase: 06-reports-and-admin-queue
-verified: 2026-12-30T10:09:27Z
-status: human_needed
-score: 15/17 must-haves verified
+verified: 2026-12-30T11:14:20Z
+status: passed
+score: 16/17 must-haves verified
 covered_files:
   - ".planning/phases/06-reports-and-admin-queue/06-01-PLAN.md"
   - ".planning/phases/06-reports-and-admin-queue/06-01-SUMMARY.md"
@@ -28,6 +28,7 @@ covered_files:
   - "package.json"
   - "scripts/admin-notifications.mjs"
   - "scripts/backup.mjs"
+  - "scripts/demo.mjs"
   - "scripts/restore.mjs"
   - "src/app/app-header.component.html"
   - "src/app/app-header.component.spec.ts"
@@ -45,6 +46,7 @@ covered_files:
   - "src/app/catalogue/pages/game-page/game-page.component.spec.ts"
   - "src/app/catalogue/pages/game-page/game-page.component.ts"
   - "src/app/core/database.types.ts"
+  - "src/app/core/guidelines.ts"
   - "src/app/legal/pages/guidelines-page/guidelines-page.component.html"
   - "src/app/legal/pages/guidelines-page/guidelines-page.component.spec.ts"
   - "src/app/legal/pages/privacy-page/privacy-page.component.html"
@@ -76,41 +78,47 @@ covered_files:
   - "supabase/migrations/20261230100200_game_visibility.sql"
   - "supabase/migrations/20261230100300_admin_notifications.sql"
   - "supabase/migrations/20261230100400_admin_notification_delivery.sql"
+  - "supabase/migrations/20261230110000_guidelines_v3.sql"
   - "supabase/tests/database/admin_notifications.test.sql"
   - "supabase/tests/database/game_visibility.test.sql"
   - "supabase/tests/database/link_reports.test.sql"
   - "supabase/tests/database/members_access.test.sql"
+  - "supabase/tests/database/members_pseudonym.test.sql"
   - "supabase/tests/database/report_moderation.test.sql"
   - "tests/browser/admin-queue.test.mjs"
   - "tests/browser/game-proposals.test.mjs"
   - "tests/browser/game-visibility.test.mjs"
   - "tests/integration/admin-notifications-worker.test.mjs"
+  - "tests/integration/demo.test.mjs"
   - "tests/integration/game-visibility.test.mjs"
   - "tests/integration/helpers.mjs"
+  - "tests/integration/invite.test.mjs"
   - "tests/integration/link-reports.test.mjs"
+  - "tests/integration/links.test.mjs"
   - "tests/integration/proposal-fixture.mjs"
   - "tests/integration/restore.test.mjs"
-covered_digest: "v5:sha256:40e17460555846821bdad2909781481b9c131b43a880449aa9fb7b04c82fd9c8"
+  - "tsconfig.json"
+covered_digest: "v5:sha256:b1508ad30a6fd58c92d54893f462c14745ddc3c9540246336042699e048be319"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: human_needed
+  previous_score: 15/17
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 human_verification:
-  - test: "Configure a webhook of a private moderator channel (06-USER-SETUP.md), start the worker with `docker compose --profile admin-notifications up --build --detach admin-notifications`, then report a link and propose a game."
+  - test: "When a webhook is set up (06-USER-SETUP.md), start the worker with `docker compose --profile admin-notifications up --build --detach admin-notifications`, then report a link and propose a game."
     expected: "Each arrives in that channel within about 30 seconds, as \"New link report\" or \"New game proposal\" with a working link to /admin/queue, no member text and no mention. The worker log shows `delivered:`."
-    why_human: "Roadmap criterion 4 (MOD-06). No message has ever been sent to a real Discord channel; all automated checks use a fake transport, and a live send needs the operator's webhook and permission."
-  - test: "Go through README, \"By hand: reports, the admin queue and hidden games\", with the keyboard only, at 320px and at real 200% browser zoom, with a long title and note; also listen with a screen reader."
-    expected: "Focus, loading, retry, success and error states behave as listed; long text wraps; decisions and hide or show are announced."
-    why_human: "Looks, real zoom and screen reader output are not tested automatically (06-08 human-check; still open in 06-VALIDATION.md)."
-  - test: "Read the changed guidelines and privacy notice."
-    expected: "The wording on reports, hidden games and the chat notice is right. Decide whether the guidelines become version 3 (WR-05)."
-    why_human: "Only the operator can accept legal wording; the version decision is the user's."
+    why_human: "Roadmap criterion 4 (MOD-06). No message to a real Discord channel has been observed. It needs the operator's webhook and permission. The user deferred it on 2026-12-30 (06-UAT.md test 1, skipped, not passed)."
 ---
 
 # Phase 6: Reports and Admin Queue Verification Report
 
 **Phase Goal:** As a member, I want to report bad links to the admin, so that the portal stays useful and follows our guidelines.
-**Verified:** 2026-12-30T10:09:27Z
+**Verified:** 2026-12-30T11:14:20Z (code at commit 71e116c; HEAD e9e28dc adds planning files only since)
 **Status:** human_needed
-**Re-verification:** No, initial verification
+**Re-verification:** Yes, a regeneration after commit 71e116c made the previous report stale. The previous report had no gaps, so this is a full verification.
 **Mode:** mvp
 
 ## User Flow Coverage
@@ -125,6 +133,7 @@ User story: "As a member, I want to report bad links to the admin, so that the p
 | Admin opens the queue | Reports and proposals on one page with a total | `admin-queue-page.component.ts` at `/admin/queue`; browser test | VERIFIED |
 | Admin decides | Dismiss, or remove with a reason; the total goes down | `admin_resolve_link_report`, `open-reports.component.ts`; browser test | VERIFIED |
 | Outcome | The bad link is gone for the public, or kept after a dismissal; a whole game can be hidden | Browser and HTTP tests of removal and visibility | VERIFIED |
+| Follows the guidelines | The guidelines describe reporting and hiding; new members accept that text | Version 3 in `guidelines.ts`, `join_portal` and the page; pgTAP and join browser test; UAT test 3 | VERIFIED |
 
 ## Goal Achievement
 
@@ -135,32 +144,48 @@ Truths 1 to 5 are the roadmap success criteria, with the restating plan truths m
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
 | 1 | A member reports a link with one of five reasons and an optional note | VERIFIED | Enum and `report_link` (M1, redefined in M3); dialog with `REPORT_REASONS`, 500 character note; `link-reports.test.mjs` 5/5; browser test |
-| 2 | Open reports and pending proposals in one place, with a count that goes down | VERIFIED | Queue page adds the exact totals of both sections; browser test asserts total = rows after a dismissal and a removal; `game-proposals.test.mjs` passes for proposal decisions |
-| 3 | The admin removes the link with a reason or dismisses the report; a removal settles all reports of the link and keeps the author's reason | VERIFIED | `admin_resolve_link_report`, trigger `settle_link_reports`; HTTP tests (also concurrent decisions); browser test |
-| 4 | The admin gets a message in the chosen chat channel | UNCERTAIN | Triggers, claim and finish RPCs, worker and Compose profile exist and are wired; worker tests 9/9 including the real local database. No live message: human item 1 |
-| 5 | The admin hides a game and shows it again with all links intact; only the admin can, and hidden games leave every public read and write | VERIFIED | M3 policy and predicates in `game_links`, `link_counts`, `link_tags`, `game_link_rankings`, `add_link`, `set_link_vote`, `report_link`; `game-visibility.test.mjs` HTTP 2/2 and browser 1/1; same link id and vote after showing |
-| 6 | The report dialog restores focus and keeps the input after a failure | VERIFIED | Tutorials section spec (462/462); browser test asserts focus return |
-| 7 | The reports section works through load, stale, failure and empty states | VERIFIED | `open-reports.component.spec.ts` (1,001 rows, stale decision, failed read and retry) |
-| 8 | Members and visitors cannot open the queue; the old proposal address goes through the admin gate | VERIFIED | `app.routes.ts`; browser test checks both addresses as a member; SQL functions check `is_admin()` |
-| 9 | Returning from a game keeps view and filters; sign-out or role loss clears privileged results | VERIFIED | Browser visibility test (return to `q=...&view=hidden`); catalogue and game page specs for role loss and late answers |
+| 2 | Open reports and pending proposals in one place, with a count that goes down | VERIFIED | Queue page adds the exact totals of both sections; `admin-queue.test.mjs` 2/2, `game-proposals.test.mjs` 1/1 |
+| 3 | The admin removes the link with a reason or dismisses the report; a removal settles all reports of the link | VERIFIED | `admin_resolve_link_report`, trigger `settle_link_reports`; HTTP and browser tests |
+| 4 | The admin gets a message in the chosen chat channel | UNCERTAIN | Triggers, claim and finish RPCs, worker and Compose profile exist and are wired; worker tests 9/9. No live message observed: see Human Verification |
+| 5 | The admin hides a game and shows it again with all links intact; only the admin can, and hidden games leave every public read and write | VERIFIED | M3 policy and predicates in `game_links`, `link_counts`, `link_tags`, `game_link_rankings`, `add_link`, `set_link_vote`, `report_link`; HTTP 2/2 and browser 1/1 |
+| 6 | The report dialog restores focus and keeps the input after a failure | VERIFIED | Tutorials section spec (in 462/462); browser test; UAT test 2 |
+| 7 | The reports section works through load, stale, failure and empty states | VERIFIED | `open-reports.component.spec.ts` (in 462/462) |
+| 8 | Members and visitors cannot open the queue; the old proposal address goes through the admin gate | VERIFIED | `app.routes.ts`; SQL functions check `is_admin()`; browser test |
+| 9 | Returning from a game keeps view and filters; sign-out or role loss clears privileged results | VERIFIED | Browser visibility test; catalogue and game page specs |
 | 10 | One event per new report or proposal in the same transaction; none for a rollback, duplicate or old row | VERIFIED | M4 AFTER INSERT triggers, unique `(kind, source_id)`, no backfill; `admin_notifications.test.sql` |
-| 11 | Claims are bounded, exclusive, recoverable leases; only the current claim can finish | VERIFIED | M5 (`skip locked`, 5 minute lease); pgTAP for wrong, expired and earlier claims |
+| 11 | Claims are bounded, exclusive, recoverable leases; only the current claim can finish | VERIFIED | M5 (`skip locked`, 5 minute lease); pgTAP |
 | 12 | A delivery failure changes nothing about a submission; retries and terminal failures are tested | VERIFIED | Worker test: 503 leaves report and proposal in the queue, later delivered |
 | 13 | An unconfigured worker claims nothing; credentials stay server side | VERIFIED | `readConfig` runs before `connect`; worker test; secrets only in the worker environment in `compose.yaml` |
 | 14 | The opt-in worker polls on its own and stops without the portal | VERIFIED | `--loop`, stop and SIGTERM tests; profile `admin-notifications`. The image build and run are recorded in 06-07-SUMMARY, not repeated here |
-| 15 | An older backup restores with public defaults; a current one keeps reports, hidden games, links, votes and proposals | VERIFIED (recorded) | `restore.test.mjs` assertions read; recorded `test:stack` 75/75; not re-run here, and no later commit touched backup, restore or their tests |
-| 16 | A restore replays no notification; backups hold no outbox rows | VERIFIED (recorded) | `backup.mjs` excludes `private.admin_notifications`; same restore test |
-| 17 | Portal and disclosures match the approved UI on both hosting variants | UNCERTAIN | Smoke 24/24 per variant recorded in 06-08 (before the later review and UI fixes); looks and wording need a person: human items 2 and 3 |
+| 15 | An older backup restores with public defaults; a current one keeps reports, hidden games, links, votes and proposals | VERIFIED (reported) | `restore.test.mjs` read, including the version 2 to 3 handling added by 71e116c. Not run by the verifier, as it starts containers; the orchestrator reports it passing on 71e116c |
+| 16 | A restore replays no notification; backups hold no outbox rows | VERIFIED (reported) | `backup.mjs` excludes `private.admin_notifications`; same restore test |
+| 17 | Portal and disclosures match the approved UI on both hosting variants | VERIFIED | UAT tests 2 and 3 pass (user). Docker variant smoke 24/24 run now, serving the same bundle names as a build of HEAD. The Apache variant (24/24 in 06-08, before later UI fixes) was not re-run; the phase does not change its configuration |
 
-**Score:** 15/17 truths verified (0 present, behavior-unverified)
+**Score:** 16/17 truths verified (0 present, behavior-unverified)
+
+### Change since the previous report: guidelines version 3
+
+| Check | Status | Evidence |
+|-------|--------|----------|
+| The app, the page and the database agree on version 3 | VERIFIED | `GUIDELINES_VERSION = 3`; `AccountApi` sends the constant; migration `20261230110000_guidelines_v3.sql` accepts 3 only and is applied locally |
+| The function differs from version 2 in the number only | VERIFIED | Diff of the two `join_portal` bodies: one changed line |
+| 2 and 4 are refused, 3 is accepted, joined members are not asked again | VERIFIED | `members_access.test.sql` (pgTAP 415/415) |
+| Demo script and integration tests follow | VERIFIED | invite 10/10, links 14/14, demo 2/2, browser join 1/1 and invite 1/1 |
+| CHANGELOG | VERIFIED | Entry under 0.5.0 |
+
+WR-05 of the review is closed by this change.
+
+### Advisory (New Scope, Unevidenced)
+
+None.
 
 ### Required Artifacts
 
-`gsd-tools verify.artifacts` passed for all eight plans (22 of 22). Read in full or in the relevant part: the five migrations, the queue page, both queue sections, the report dialog, the tutorials section, the game and catalogue pages, the APIs, the worker, `compose.yaml` and `Dockerfile.notifications`. No stub found.
+`verify.artifacts` passed for all eight plans (22 of 22). The five phase migrations, the guidelines migration, the queue page, the open reports section, the report dialog, the reports API, the routes, the worker, `compose.yaml` and `Dockerfile.notifications` were also read. No stub found.
 
 ### Key Link Verification
 
-`verify.key-links` reported 16 of 17 links as "Target not referenced in source": it looks for the literal target path. Checked by hand:
+`verify.key-links` reports most links as "Target not referenced in source", because it looks for the literal target path. Checked by hand through the imports, RPC names and tests:
 
 | From | To | Status |
 |------|----|--------|
@@ -174,7 +199,7 @@ Truths 1 to 5 are the roadmap success criteria, with the restating plan truths m
 | Catalogue and game pages | `GamesApi` hidden reads and `setGameHidden` | WIRED |
 | M4 triggers | `link_reports`, `game_proposals` | WIRED |
 | Worker | claim and finish RPCs | WIRED |
-| `package.json`, `compose.yaml` (through the Dockerfile entry point) | Worker script | WIRED |
+| `compose.yaml` (through the Dockerfile entry point) | Worker script | WIRED |
 | `backup.mjs`, `restore.test.mjs` | outbox exclusion, visibility state | WIRED |
 
 ### Data-Flow Trace (Level 4)
@@ -188,21 +213,22 @@ Truths 1 to 5 are the roadmap success criteria, with the restating plan truths m
 
 ### Behavioral Spot-Checks
 
-Run by the verifier on the local stack, one after the other.
+Run by the verifier. Tests that share the local database ran one after the other.
 
 | Check | Result | Status |
 |-------|--------|--------|
-| `npx supabase test db` | 415/415 in 17 files | PASS |
-| `tests/integration/link-reports.test.mjs` | 5/5 | PASS |
-| `tests/integration/game-visibility.test.mjs` | 2/2 | PASS |
-| `tests/integration/admin-notifications-worker.test.mjs` | 9/9 | PASS |
-| `tests/browser/admin-queue.test.mjs` | 2/2 | PASS |
-| `tests/browser/game-visibility.test.mjs` | 1/1 | PASS |
-| `tests/browser/game-proposals.test.mjs` | 1/1 | PASS |
 | `npm run test:ci` | 462/462 | PASS |
+| `npx supabase test db` | 415/415 in 17 files | PASS |
 | `node scripts/check-architecture.mjs` | 216 files, 0 problems | PASS |
+| `npm run build` | succeeded | PASS |
+| Integration: link-reports, game-visibility, admin-notifications-worker | 5/5, 2/2, 9/9 | PASS |
+| Integration: invite, links, demo | 10/10, 14/14, 2/2 | PASS |
+| Browser: join, invite, admin-queue, game-visibility, game-proposals | 1/1, 1/1, 2/2, 1/1, 1/1 | PASS |
+| `bash scripts/smoke.sh http://localhost:8080` | 24 PASS, 0 FAIL | PASS |
+| Browser: tutorials | not re-run: `baldurs-gate-3` is hidden in the local data (user's own test). Orchestrator: passes on 71e116c while the game is visible | PASS (reported) |
+| Integration: restore | not re-run: it starts its own containers. Orchestrator: passes on 71e116c | PASS (reported) |
 
-The notification outbox held 0 rows before and after. No Discord call was made.
+The two rows marked "reported" are the orchestrator's observation, not the verifier's. No Discord call was made. Counts and checksums of accounts, games, links, reports, notification events, pseudonym claims and proposals were the same before and after the database, integration and browser tests.
 
 ### Probe Execution
 
@@ -215,14 +241,14 @@ None declared for this phase.
 | MOD-02 | 01, 03, 04, 08 | SATISFIED | Truths 1, 6 |
 | MOD-03 | 01, 02, 03, 08 | SATISFIED | Truths 2, 7, 8 |
 | MOD-05 | 02, 03, 08 | SATISFIED | Truth 3 |
-| MOD-06 | 06, 07, 08 | NEEDS HUMAN | Truths 10 to 14 verified; live delivery open. REQUIREMENTS.md already marks it Complete |
+| MOD-06 | 06, 07, 08 | NEEDS HUMAN | Truths 10 to 14 verified; live delivery not observed. REQUIREMENTS.md already marks it Complete |
 | CAT-08 | 04, 05, 08 | SATISFIED | Truths 5, 9 |
 
 All five IDs are claimed by plans; REQUIREMENTS.md maps no other ID to Phase 6, so none is orphaned.
 
 ### Test Quality Audit
 
-No skipped, focused or todo test in `src/app`, `tests` or `supabase/tests`. Expected values are written in the tests, not generated from the code under test. Assertions are on values and multi-step behaviour. No blocker. Deciding a report of a hidden game is covered by `game_visibility.test.sql` (dismissal).
+No skipped, focused or todo test in `src/app`, `tests` or `supabase/tests`. Expected values are written in the tests, not generated from the code under test. Assertions are on values and multi-step behaviour. The delivery to Discord is tested against a fake transport only, which proves the request and the handling of answers, not that Discord accepts it. No blocker.
 
 ### Decision Coverage
 
@@ -230,29 +256,34 @@ Skipped: the phase has no CONTEXT.md.
 
 ### Anti-Patterns Found
 
-No `TBD`, `FIXME` or `XXX` in the files changed by the phase. No blocker. Open items, all known and left to the user:
+No `TBD`, `FIXME`, `XXX`, `TODO` or `HACK` in the lines added by the phase. No blocker. Open items:
 
 | Item | Severity | Impact |
 |------|----------|--------|
-| WR-05: guidelines text changed, version still 2 (the page says a change gets a new number) | Warning | Cannot tell which text a member accepted; decide before release |
 | IN-03: reports have no rate limit | Info | One member can fill the queue and the channel |
 | A queue row links neither to the reported address nor to its game | Warning | The admin has to find the link on the game page before deciding |
 | "Report sent." reaches screen readers only; sighted members see the form close | Warning | A member may report again (stored once) |
 | WR-06, IN-02, IN-06 (retry loop, offset paging above 100, duplicated list logic) | Info | No effect on the goal |
+| Without a running worker, events stay `pending`; the first start sends all of them, also for items already handled. 06-USER-SETUP.md says waiting ones are sent, the README does not say it plainly. One event waits in the local database now | Info | Possible burst of old notices at first setup |
+| 06-REVIEW-DISPOSITION.md says `open: 5` but lists four open rows; the last line of 06-VALIDATION.md still names zoom, screen reader and legal wording as open | Info | Planning records lag behind the UAT |
 
-Version 0.5.0 is set in `package.json` and `package-lock.json`, with a CHANGELOG entry and README updates.
+### When no channel is configured
+
+The portal, the report form and the admin queue work as usual. Nothing is sent. The worker is not started by a plain `docker compose up`, and if started without complete settings it logs "not configured, nothing claimed" and exits with code 1. Under Compose, `restart: unless-stopped` then starts it again until it is stopped or the settings are complete.
 
 ## Human Verification Required
 
-1. **Live chat notice.** Configure the webhook, start the worker, report a link and propose a game. Expected: both arrive in the chosen channel with a working queue link and no member text. Why human: needs the operator's webhook and permission.
-2. **Hand checks.** README, "By hand: reports, the admin queue and hidden games": keyboard, 320px, real 200% zoom, screen reader. Expected: focus, states and wrapping as listed. Why human: not judged by tests.
-3. **Legal wording.** Read the changed guidelines and privacy notice and decide on version 3. Why human: the operator's acceptance.
+1. **Live chat notice (deferred by the user).** When a webhook is set up, start the worker, report a link and propose a game. Expected: both arrive in the chosen channel with a working queue link and no member text. Why human: needs the operator's webhook and permission.
+
+The hand checks and the legal wording of the previous report are done (06-UAT.md tests 2 and 3, pass).
 
 ## Gaps Summary
 
-No gaps found. The code delivers reporting, the combined queue, both decisions, hiding and showing, and the notification pipeline up to the Discord request. The status is `human_needed` because a live message, the hand checks and the legal wording need a person.
+No gaps found. The code delivers reporting, the combined queue, both decisions, hiding and showing, guidelines that describe them, and the notification pipeline up to the Discord request.
+
+The status stays `human_needed` for one reason: a message in a real channel has not been observed. The user chose to defer that check, which is recorded as skipped and not as passed. Proceeding with it open is the user's decision; no code change is called for.
 
 ---
 
-_Verified: 2026-12-30T10:09:27Z_
+_Verified: 2026-12-30T11:14:20Z_
 _Verifier: Claude (gsd-verifier)_

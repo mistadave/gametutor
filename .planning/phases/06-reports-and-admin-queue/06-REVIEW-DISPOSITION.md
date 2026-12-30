@@ -1,7 +1,7 @@
 ---
 phase: 06-reports-and-admin-queue
 source: 06-REVIEW.md
-open: 5
+open: 4
 ---
 
 # Phase 6: Review disposition

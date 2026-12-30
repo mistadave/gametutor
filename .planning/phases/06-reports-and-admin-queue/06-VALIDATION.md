@@ -37,4 +37,4 @@ Use each plan's targeted verification commands when its fixtures land. Full veri
 | MOD-06 | `admin_notifications.test.sql`, `admin-notifications-worker.test.mjs` (fake transport), `restore.test.mjs` |
 | CAT-08 | `game_visibility.test.sql`, `game-visibility.test.mjs` (HTTP and browser), catalogue and game page specs |
 
-Manual only and still open: a live Discord message, real browser zoom, a screen reader and the wording of the legal pages.
+Manual only: the user passed the hand checks and the wording of the legal pages on 2026-12-30 (06-UAT.md). A live Discord message is still untested, deferred until a webhook is set up.

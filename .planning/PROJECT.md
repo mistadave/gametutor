@@ -25,21 +25,21 @@ For any game in the catalogue, a visitor quickly finds the tutorial links the gr
 - ✓ Games and accounts can be backed up and restored on the local stack — Phase 2
 - ✓ Members propose missing games using Wikidata and can see their proposal status and rejection reasons — Phase 5
 - ✓ The admin approves a game into the public catalogue or rejects it with a reason — Phase 5
+- ✓ A game's page lists its real tutorial links, best-voted first — Phases 3 and 4
+- ✓ Anyone can browse links without an account — Phase 3
+- ✓ Everything a member adds shows their pseudonym; anonymous posting is impossible — Phase 3
+- ✓ Members can add a link with URL, title, type, tags, short description and language — Phase 3
+- ✓ Links can be filtered by type and language — Phase 3
+- ✓ Members can edit and delete their own links — Phase 3
+- ✓ Members can upvote links — Phase 4
+- ✓ Games can be sorted by popular and trending — Phase 4
+- ✓ Members can report broken or unsuitable links to the admin — Phase 6
+- ✓ The admin can remove links that violate the user guidelines, and hide games — Phases 3 and 6
+- ✓ The admin can be notified in a Discord channel of new reports and proposals (optional; live delivery untested) — Phase 6
 
 ### Active
 
-- [ ] A game's page lists its real tutorial links, best-voted first
 - [ ] The portal is reachable at a public web address (Phase 7, at a time the user picks)
-- [ ] Anyone can browse links without an account
-- [ ] Everything a member adds shows their pseudonym; anonymous posting is impossible
-- [ ] Members can add a link with URL, title, type, tags, short description and language
-- [ ] Links can be filtered by type and language
-- [ ] Games can be sorted by popular and trending
-- [ ] Members can edit and delete their own links
-- [ ] Members can upvote links
-- [ ] Members can report broken or unsuitable links to the admin
-- [ ] Admin can delete posts and links that violate the user guidelines
-- [ ] Admin is notified in a chat channel of new reports and proposals
 
 Full list with IDs: `.planning/REQUIREMENTS.md`
 
@@ -77,7 +77,6 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 
 **Open questions:**
 - Which server or web provider runs the public portal, and under which domain (Docker first; needed at the end of Phase 1)
-- Which chat channel receives admin notifications (Discord assumed)
 
 ## Constraints
 
@@ -96,7 +95,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 |----------|-----------|---------|
 | Build for friends / a small group | Reliable for real use, without the abuse handling a public site needs | — Pending |
 | Public reading, accounts by invitation only | Easy to share, keeps spam out, needs no email service | ✓ Good (Phase 2) |
-| Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | — Pending |
+| Upvotes plus reporting, no downvotes | Ranks good links and flags bad ones to the admin | ✓ Good (Phases 4 and 6) |
 | Members propose games, admin approves | Keeps the catalogue relevant and free of duplicates | ✓ Good (Phase 5) |
 | Wikidata as game data source instead of IGDB | Needs no account, and its data is CC0; has no covers, so tiles are designed. IGDB possible later as a second provider | ✓ Good (Phase 1) |
 | Docker image first, provider-independent build | Everything can be tested locally, and the host stays the user's choice | ✓ Good (Phase 1) |
@@ -107,6 +106,7 @@ Full list with IDs: `.planning/REQUIREMENTS.md`
 | Public release as its own Phase 7 | The user tests locally for now and publishes at a time of their choice; invites to real friends need it | — Pending |
 | Interface in English | Matches the existing app; links carry their own language | — Pending |
 | Vertical MVP phases | Each phase delivers something usable | — Pending |
+| Chat notifications are optional and stay unconfigured for now | The admin queue works without them; the user sets up a webhook later if wanted | ✓ Decided (Phase 6) |
 | Comments deferred to v2 | Finish the core loop first | — Pending |
 
 ## Evolution
@@ -127,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-30 after Phase 5*
+*Last updated: 2026-12-30 after Phase 6*
