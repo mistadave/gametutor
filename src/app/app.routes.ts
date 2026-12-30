@@ -51,16 +51,8 @@ export const routes: Routes = [
       loadComponent: () => import('./members').then((m) => m.MembersPageComponent),
     }],
   },
-  {
-    path: 'admin/game-proposals',
-    loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
-    data: { access: 'admin' },
-    children: [{
-      path: '',
-      title: 'Game proposals',
-      loadComponent: () => import('./proposals').then((m) => m.ReviewProposalsPageComponent),
-    }],
-  },
+  // The address of the proposals before they moved into the queue.
+  { path: 'admin/game-proposals', redirectTo: 'admin/queue' },
   {
     path: 'admin/queue',
     loadComponent: () => import('./access-gate.component').then((m) => m.AccessGateComponent),
