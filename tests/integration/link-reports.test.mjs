@@ -1,4 +1,5 @@
-// Reports of tutorial links over HTTP, against the running local stack: a member reports, the admin reads.
+// Reports of tutorial links over HTTP, against the running local stack: a member reports, the admin reads
+// and decides.
 //
 //   node --test tests/integration/link-reports.test.mjs
 import assert from 'node:assert/strict';
@@ -29,6 +30,20 @@ async function addLink() {
 }
 
 const report = (id, note) => member.client.rpc('report_link', { p_link_id: id, p_reason: 'broken', p_note: note });
+
+const resolve = (id, action, reason, who = admin) =>
+  who.client.rpc('admin_resolve_link_report', { p_report_id: id, p_action: action, p_reason: reason });
+
+/** The ids of an open report of the member and one of the admin, on the same link. */
+async function reportedTwice(linkId) {
+  const answers = [];
+  for (const person of [member, admin]) {
+    const { data, error } = await person.client.rpc('report_link', { p_link_id: linkId, p_reason: 'spam' });
+    assert.equal(error, null);
+    answers.push(data[0].report_id);
+  }
+  return answers;
+}
 
 async function queued(id) {
   const { data, error } = await admin.client.rpc('admin_open_link_reports');
@@ -74,6 +89,56 @@ test('a report waits for a removal that is under way, and is then refused', asyn
     assert.equal(await answer, 'link_removed');
   } finally {
     removal.close();
+  }
+  assert.equal((await queued(link.id)).length, 0);
+});
+
+test('of two decisions at once one counts, and the link of a dismissed report stays public', async () => {
+  const link = await addLink();
+  const [first, second] = await reportedTwice(link.id);
+
+  assert.equal((await resolve(first, 'dismiss', undefined, member)).error?.code, '42501');
+  const answers = await Promise.all([resolve(first, 'dismiss'), resolve(first, 'dismiss')]);
+  assert.deepEqual(answers.map(({ data }) => data).sort(), ['already_handled', 'dismissed']);
+  assert.deepEqual((await queued(link.id)).map((row) => row.report_id), [second]);
+  const { data } = await client().rpc('game_links', { p_slug: 'elden-ring' });
+  assert.ok(data.some((entry) => entry.id === link.id), 'the link is no longer public');
+});
+
+test('a removal settles all reports of the link, and the author keeps the reason', async () => {
+  const link = await addLink();
+  const [first, second] = await reportedTwice(link.id);
+
+  assert.equal((await resolve(first, 'remove', ' ')).error?.message, 'invalid_reason');
+  assert.equal((await queued(link.id)).length, 2);
+  assert.equal((await resolve(first, 'remove', 'zz advertising')).data, 'removed');
+  assert.equal((await queued(link.id)).length, 0);
+  assert.equal((await resolve(second, 'dismiss')).data, 'already_handled');
+
+  const own = async () => (await author.client.rpc('my_links')).data.find((entry) => entry.id === link.id);
+  assert.equal((await own()).removal_reason, 'zz advertising');
+  assert.equal((await admin.client.rpc('admin_restore_link', { p_id: link.id })).error, null);
+  assert.equal((await own()).removed_at, null);
+  assert.equal((await queued(link.id)).length, 0);
+});
+
+test('a removal waits for a report that is under way, and settles it too', async () => {
+  const link = await addLink();
+  const reporting = openSql();
+  try {
+    await reporting.run(`begin;
+      set local role authenticated;
+      set local request.jwt.claims = '{"sub":"${member.userId}","role":"authenticated"}';
+      select outcome from public.report_link('${link.id}', 'broken');`);
+    let answered = false;
+    const removal = admin.client.rpc('admin_remove_link', { p_id: link.id, p_reason: 'zz test' })
+      .then((answer) => ((answered = true), answer));
+    await sleep(500);
+    assert.equal(answered, false, 'the removal did not wait');
+    await reporting.run('commit;');
+    assert.equal((await removal).error, null);
+  } finally {
+    reporting.close();
   }
   assert.equal((await queued(link.id)).length, 0);
 });

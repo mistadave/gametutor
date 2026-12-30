@@ -54,7 +54,7 @@ select set_eq(
     where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
       and has_function_privilege('authenticated', p.oid, 'execute')$$,
   array['public.add_link', 'public.admin_open_link_reports', 'public.admin_pending_game_proposals', 'public.admin_review_game_proposal', 'public.admin_list_accounts', 'public.admin_reinstate', 'public.admin_remove_invite',
-    'public.admin_remove_link', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link',
+    'public.admin_remove_link', 'public.admin_resolve_link_report', 'public.admin_restore_link', 'public.admin_suspend', 'public.change_pseudonym', 'public.delete_link',
     'public.game_link_rankings', 'public.game_links', 'public.game_proposal_lookup',
     'public.join_portal', 'public.link_counts', 'public.link_tags', 'public.my_account', 'public.my_game_proposals', 'public.my_links',
     'public.report_link', 'public.set_link_vote', 'public.update_link'],

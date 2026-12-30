@@ -89,6 +89,9 @@ export type Database = {
 "admin_remove_link":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
+"admin_resolve_link_report":
+{ Args: { "p_action": string,"p_reason"?: string,"p_report_id": string }; Returns: string
+                           },
 "admin_restore_link":
 { Args: { "p_id": string }; Returns: undefined
                            },
