@@ -1,9 +1,9 @@
 ---
 phase: "6"
 slug: reports-and-admin-queue
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 ---
 
 # Phase 6 validation strategy
@@ -18,4 +18,23 @@ wave_0_complete: false
 
 Use each plan's targeted verification commands when its fixtures land. Full verification includes `npm run test:ci`, `node scripts/check-architecture.mjs`, `npm run build`, `npx supabase test db`, and `npm run test:stack` using the local stack. Verify clean upgrade and backup compatibility through the existing restore suite. Run the smoke checks for both supported hosting variants where affected.
 
-Validation status remains draft until execution records the actual outcomes.
+## Outcomes of 2026-12-30
+
+| Check | Result |
+|---|---|
+| `npm run test:ci` | 462 of 462 |
+| `npx supabase test db` | 415 of 415 in 17 files |
+| `npm run test:stack` | 75 of 75, before the last UI fixes; the 14 browser tests again after them, 14 of 14 |
+| `node scripts/check-architecture.mjs` | 216 files, 0 problems |
+| `npm run build` | succeeded |
+| Smoke checks of both hosting variants | 24 of 24 each, in plan 06-08 |
+
+| Requirement | Tests |
+|---|---|
+| MOD-02 | `link_reports.test.sql`, `link-reports.test.mjs`, `admin-queue.test.mjs`, tutorials section spec |
+| MOD-03 | `report_moderation.test.sql`, admin queue specs, `admin-queue.test.mjs`, `game-proposals.test.mjs` |
+| MOD-05 | `report_moderation.test.sql`, `link-reports.test.mjs`, open reports spec |
+| MOD-06 | `admin_notifications.test.sql`, `admin-notifications-worker.test.mjs` (fake transport), `restore.test.mjs` |
+| CAT-08 | `game_visibility.test.sql`, `game-visibility.test.mjs` (HTTP and browser), catalogue and game page specs |
+
+Manual only and still open: a live Discord message, real browser zoom, a screen reader and the wording of the legal pages.
