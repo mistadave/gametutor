@@ -6,6 +6,22 @@ version stays at 0.x.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+Upvotes, rankings and game proposals.
+
+### Added
+
+- Members can upvote tutorial links from other members and withdraw their votes.
+- The catalogue can sort games by Popular or Trending.
+- Members can search Wikidata for missing games, submit proposals and track their status.
+- Admins can approve a proposal to add the game to the public catalogue or reject it with a reason the proposer can see.
+
+### Changed
+
+- Tutorial links are sorted by upvotes, with newer links first when votes are tied.
+- To update an installation, apply the Supabase migrations and rebuild the portal.
+
 ## [0.3.0] - 2026-12-28
 
 Tutorial links.
