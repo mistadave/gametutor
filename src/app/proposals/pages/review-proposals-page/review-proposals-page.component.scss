@@ -17,8 +17,11 @@ ul {
   margin: 0;
 }
 
+// The pixel font is too small to read at this size.
 h3 {
+  font-family: var(--font-body);
   font-size: var(--font-size-body);
+  font-weight: 700;
 }
 
 ul {
@@ -31,6 +34,7 @@ li {
   gap: var(--space-sm);
   border: var(--border-width) solid var(--color-border);
   padding: var(--space-md);
+  background: var(--color-surface);
   overflow-wrap: anywhere;
 }
 

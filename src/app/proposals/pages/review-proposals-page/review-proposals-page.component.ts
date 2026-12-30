@@ -6,6 +6,7 @@ import {
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
+import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { TextAreaComponent } from '@shared/ui/text-area/text-area.component';
 import { GameStore, genreLabels, platformInfos } from '../../../catalogue';
@@ -22,7 +23,7 @@ const BAD_REASON = 'Enter a reason of 1 to 200 characters.';
 @Component({
   selector: 'app-review-proposals-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, DialogComponent, StatusMessageComponent, TextAreaComponent],
+  imports: [ButtonComponent, DialogComponent, NoticeComponent, StatusMessageComponent, TextAreaComponent],
   templateUrl: './review-proposals-page.component.html',
   styleUrl: './review-proposals-page.component.scss',
 })

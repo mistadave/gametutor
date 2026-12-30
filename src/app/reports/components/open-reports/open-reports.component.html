@@ -56,7 +56,7 @@
         <!-- The first field of the dialog, so the browser gives it the focus. -->
         <app-input-field label="Reason" [maxlength]="200" [error]="reasonError()" [formField]="removeForm.reason" />
         @if (error()) {
-          <app-status-message kind="error" [text]="error()" />
+          <app-notice kind="alert" role="alert"><p>{{ error() }}</p></app-notice>
         }
         <div class="actions">
           <button appButton variant="danger" type="submit" [attr.aria-disabled]="busy() || null">
@@ -68,13 +68,13 @@
     } @else {
       <p>The report will close. The link will stay available.</p>
       @if (error()) {
-        <app-status-message kind="error" [text]="error()" />
+        <app-notice kind="alert" role="alert"><p>{{ error() }}</p></app-notice>
       }
       <div class="actions">
         <button appButton type="button" [attr.aria-disabled]="busy() || null" (click)="decide()">
           {{ busy() ? 'Dismissing…' : 'Dismiss report' }}
         </button>
-        <button appButton type="button" [attr.aria-disabled]="busy() || null" (click)="keep()">Keep report open</button>
+        <button appButton type="button" autofocus [attr.aria-disabled]="busy() || null" (click)="keep()">Keep report open</button>
       </div>
     }
   }

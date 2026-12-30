@@ -13,9 +13,11 @@ const OUTCOMES = { dismissed: 'Report dismissed.', removed: 'Link removed.' };
   imports: [OpenReportsComponent, ReviewProposalsPageComponent],
   template: `
     @if (isAdmin()) {
-      <h1>Admin queue</h1>
-      <p class="total">{{ summary() || 'The total is unavailable until both lists load.' }}</p>
-      <p role="status">{{ announcement() }}</p>
+      <header>
+        <h1>Admin queue</h1>
+        <p class="total">{{ summary() || 'The total is unavailable until both lists load.' }}</p>
+        <p role="status">{{ announcement() }}</p>
+      </header>
       <app-open-reports (totalChange)="count(reports, $event)" (decided)="announce(outcomes[$event])" />
       <app-review-proposals-page (totalChange)="count(proposals, $event)" (decided)="announce($event)" />
     }
@@ -25,6 +27,12 @@ const OUTCOMES = { dismissed: 'Report dismissed.', removed: 'Link removed.' };
       display: flex;
       flex-direction: column;
       gap: var(--space-2xl);
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
     }
 
     h1,

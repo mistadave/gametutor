@@ -54,7 +54,7 @@
       <app-text-area label="Rejection reason" hint="The proposer can see this reason." [required]="true"
         [maxlength]="200" [error]="reasonError()" [(value)]="reason" />
       @if (error()) {
-        <app-status-message kind="error" [text]="error()" />
+        <app-notice kind="alert" role="alert"><p>{{ error() }}</p></app-notice>
       }
       <div class="actions">
         <button appButton type="button" [attr.aria-disabled]="busy() || null"

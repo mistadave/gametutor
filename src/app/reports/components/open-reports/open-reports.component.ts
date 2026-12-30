@@ -7,6 +7,7 @@ import { form, FormField, FormRoot, required, validate } from '@angular/forms/si
 import { SessionService } from '@core/session.service';
 import { ButtonComponent } from '@shared/ui/button/button.component';
 import { DialogComponent } from '@shared/ui/dialog/dialog.component';
+import { NoticeComponent } from '@shared/ui/notice/notice.component';
 import { InputFieldComponent } from '@shared/ui/input-field/input-field.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { REPORT_REASONS, ReportReason } from '../../../links';
@@ -22,7 +23,7 @@ const STALE = 'This item has already been handled. The queue has been updated.';
 @Component({
   selector: 'app-open-reports',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, DialogComponent, FormField, FormRoot, InputFieldComponent, StatusMessageComponent],
+  imports: [ButtonComponent, DialogComponent, FormField, FormRoot, InputFieldComponent, NoticeComponent, StatusMessageComponent],
   templateUrl: './open-reports.component.html',
   styleUrl: './open-reports.component.scss',
 })

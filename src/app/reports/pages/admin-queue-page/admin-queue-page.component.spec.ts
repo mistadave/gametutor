@@ -63,7 +63,7 @@ describe('Admin queue', () => {
 
   const total = () => page.querySelector('.total')!.textContent!.trim();
   /** The status of the page itself, not the ones of its sections. */
-  const announcement = () => page.querySelector(':scope > [role="status"]')!.textContent!.trim();
+  const announcement = () => page.querySelector('header [role="status"]')!.textContent!.trim();
 
   /** The first button with this text, within the selector. */
   async function press(text: string, within = ':scope'): Promise<void> {
