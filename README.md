@@ -223,7 +223,7 @@ npm run test:stack
 - `test db` needs the local stack running (`npx supabase start`).
 - `test:stack` needs the running stack, Docker and a build. It adds accounts at `example.com` to your
   local database and deletes them again. Its restore test starts a second, temporary stack on the
-  ports 55320 to 55329 and 8084, and leaves your data alone.
+  ports 56320 to 56329 and 8084, and leaves your data alone.
 
 The end-to-end check of the running portal (the check for secret keys reads the build in `dist/`):
 
@@ -323,10 +323,16 @@ npm run restore -- backups/<date and time>.sql
 
 A backup holds the games, the tutorial links and the accounts: email addresses, password hashes,
 pseudonyms, the admin role and suspensions with their reasons. The links are saved with their authors,
-removed ones too, with the reasons of their removal. Sessions and invite or recovery links are not in
-it, and neither is the database structure, which comes from `supabase/migrations/`. So restore with
-the same or a newer version of this repository. A backup of an older version has no links, so the
-portal has none after restoring it.
+removed ones too, with the reasons of their removal. Hidden games stay hidden, with their links and
+votes, and the game proposals and link reports are saved with their decisions and notes. Sessions and
+invite or recovery links are not in it, and neither is the database structure, which comes from
+`supabase/migrations/`. So restore with the same or a newer version of this repository. A backup of an
+older version has only what that version knew: one from before reports and hidden games brings back
+every game as public and no reports.
+
+Chat notifications that are still waiting are not saved either, and a restore drops those of the
+running portal, so nothing is sent to the channel again or later. The reports and proposals themselves
+are restored: what is still open is in the admin queue (`/admin/queue`).
 
 The file is not encrypted. It can be read only by your own user and is ignored by Git and Docker.
 Copy it to a private place outside this computer, and never send it by chat or email.
@@ -338,7 +344,7 @@ open invite and recovery links no longer work. A file that is cut off or not a b
 Both commands work on the local stack only. Backing up a hosted database comes with the release.
 
 To check that a backup really restores, on a second, temporary stack that leaves your data alone
-(needs the ports 55320 to 55329 and 8084):
+(needs the ports 56320 to 56329 and 8084):
 
 ```bash
 node --test tests/integration/restore.test.mjs

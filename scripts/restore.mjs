@@ -13,7 +13,8 @@ import { parseArgs } from 'node:util';
 import { stackEnv } from './stack.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-// Empties every table of the portal and every account, with what hangs on it.
+// Empties every table of the portal and every account, with what hangs on it, the waiting chat
+// notifications too. In replica mode, here and in the dump, no trigger runs, so none is queued anew.
 const CLEAR = `set session_replication_role = replica;
 do $$
 declare t text;

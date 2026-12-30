@@ -13,9 +13,11 @@ import { parseArgs } from 'node:util';
 import { stackEnv } from './stack.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-// Sessions and one-time tokens stay out: they must not come back with a restore.
+// Sessions and one-time tokens stay out: they must not come back with a restore. Neither do the waiting
+// chat notifications, or a restore would send them again. Their items are saved and stay in the admin queue.
 const LEFT_OUT = ['sessions', 'refresh_tokens', 'mfa_amr_claims', 'one_time_tokens', 'audit_log_entries', 'flow_state']
   .map((table) => `auth.${table}`)
+  .concat('private.admin_notifications')
   .join(',');
 // The token of an open invite or recovery link stands in the account's row. With it, whoever
 // holds the file could use the link, so it is emptied in that part of the dump.
