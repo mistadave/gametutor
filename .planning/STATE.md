@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Reports and Admin Queue
 status: executing
-stopped_at: Completed 06-04-PLAN.md
-last_updated: "2026-12-30T09:02:49.857Z"
+stopped_at: Completed 06-05-PLAN.md
+last_updated: "2026-12-30T09:14:58.979Z"
 last_activity: 2026-12-30
 last_activity_desc: Phase 06 execution started
-state_head: f310ccce5b605c2e2693be8e50a58651a6fc1c91
+state_head: 2212087b404bcfb9f5ece2212d1a5871cc6f5941
 progress:
   total_phases: 7
   completed_phases: 5
   total_plans: 57
-  completed_plans: 52
-  percent: 79
+  completed_plans: 53
+  percent: 80
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-30)
 ## Current Position
 
 Phase: 06 (Reports and Admin Queue) — EXECUTING
-Plan: 5 of 8
+Plan: 6 of 8
 Status: In progress
 Last activity: 2026-12-30 — Phase 06 execution started
 
-Progress: [████████░░] 79%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
@@ -100,6 +100,7 @@ Progress: [████████░░] 79%
 | Phase 06 P02 | 7 min | 2 tasks | 10 files |
 | Phase 6 P03 | 4 min | 3 tasks | 14 files |
 | Phase 06 P04 | 4min | 2 tasks | 5 files |
+| Phase 06 P05 | 8min | 2 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -183,6 +184,8 @@ Recent decisions affecting current work:
 - [Phase 6]: [06-03] After a proposal decision the focus goes to the first action of the next row, not to Approve
 - [Phase 06]: A hidden game (games.is_hidden) is left out of every public read and refuses contributions with the existing messages; contributions lock the game before the link
 - [Phase 06]: Hidden games are read only through admin functions that return the game id; own links, proposals and reports still work for a hidden game
+- [Phase 06]: 06-05: the catalogue view of the admin is the query parameter view=hidden; hidden tiles show no link count and there is no Sort by there
+- [Phase 06]: 06-05: on a hidden game nobody adds, votes or reports; the admin keeps Remove link and Restore link
 
 ### Roadmap Evolution
 
@@ -217,6 +220,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-30T09:02:49.595Z
-Stopped at: Completed 06-04-PLAN.md
+Last session: 2026-12-30T09:14:58.735Z
+Stopped at: Completed 06-05-PLAN.md
 Resume file: None
