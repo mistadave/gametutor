@@ -228,7 +228,27 @@ Plans:
   3. Admin can settle a report from there by removing the link with a reason or by dismissing the report
   4. Admin gets a message in the chosen chat channel when a new report or proposal comes in
   5. Admin can hide a game, which removes it from the public catalogue, and make it visible again with all its links intact
-**Plans**: TBD
+**Plans:** 0/8 plans executed
+**Wave 1**
+- [ ] 06-01-PLAN.md · Prove the member-to-admin report flow
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 06-02-PLAN.md · Resolve reports and verify paginated report access
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 06-03-PLAN.md · Combine reports and proposals in the admin queue
+- [ ] 06-04-PLAN.md · Enforce game visibility in the database
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 06-05-PLAN.md · Manage hidden games from the catalogue
+- [ ] 06-06-PLAN.md · Record notification events with reports and proposals
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 06-07-PLAN.md · Deliver queued notifications through the optional Discord worker
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 06-08-PLAN.md · Verify backups, disclosures and full-stack acceptance
+
 **UI hint**: yes
 
 ### Phase 7: Public Release
@@ -257,5 +277,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6. Phase 7 can ru
 | 3. Tutorial Links | 14/14 | Complete    | 2026-12-29 |
 | 4. Upvotes and Ranking | 3/3 | Complete    | 2026-12-29 |
 | 5. Game Proposals | 6/6 | Complete    | 2026-12-30 |
-| 6. Reports and Admin Queue | 0/TBD | Not started | - |
+| 6. Reports and Admin Queue | 0/8 | Planned | - |
 | 7. Public Release | 0/1 | Not started | - |
