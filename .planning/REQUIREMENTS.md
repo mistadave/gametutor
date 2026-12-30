@@ -155,7 +155,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MOD-05 | Phase 6 | Complete |
 | MOD-06 | Phase 6 | Complete |
 | UI-01 | Phase 1 | Complete |
-| REL-01 | Phase 7 | Pending |
+| REL-01 | Phase 99 | Pending |
 | REL-02 | Phase 2 | Complete |
 | REL-03 | Phase 2 | Complete |
 

@@ -34,7 +34,7 @@
       "status": "complete"
     },
     {
-      "number": "7",
+      "number": "99",
       "name": "Public Release",
       "status": "pending"
     }
@@ -42,7 +42,7 @@
   "next": {
     "command": "/gsd-progress --next",
     "label": "Advance to the next step",
-    "reason": "Phase 7 of 7 · 86% · planned"
+    "reason": "Phase 99 (public release) deferred · 86% · planned"
   },
   "updated_at": "2026-12-30T11:15:55.832Z"
 }

@@ -1,12 +1,12 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 07
+current_phase: 99
 current_phase_name: Public Release
 status: planned
-stopped_at: Phase 6 complete, ready to execute Phase 07
+stopped_at: Phase 6 complete, Phase 99 (public release) deferred by the user
 last_updated: "2026-12-30T11:15:55.817Z"
 last_activity: 2026-12-30
-last_activity_desc: Phase 6 complete, transitioned to Phase 07
+last_activity_desc: Phase 6 complete, public release deferred as Phase 99
 state_head: e9e28dcc0b9125f55a3a9a64d84a595f21f68b1c
 progress:
   total_phases: 7
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-30)
 
 **Core value:** For any game in the catalogue, a visitor quickly finds the tutorial links the group considers most useful.
-**Current focus:** Phase 07 — Public Release, waits until the user starts it
+**Current focus:** Phase 99 — Public Release, waits until the user starts it
 
 ## Current Position
 
-Phase: 07 — Public Release
+Phase: 99 — Public Release (deferred)
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-30 — Phase 6 complete, transitioned to Phase 07
+Status: Deferred until the user is ready to publish
+Last activity: 2026-12-30 — Phase 6 complete, public release deferred as Phase 99
 
 Progress: [█████████░] 86%
 
@@ -113,7 +113,7 @@ Progress: [█████████░] 86%
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
-- [Roadmap]: The public release is Phase 7 since 2026-12-27; the user starts it at any time after Phase 1. Invite links for real friends need it, because they need a public address
+- [Roadmap]: The public release is its own phase since 2026-12-27, numbered 99 since 2026-12-30; the user starts it when ready to publish. Invite links for real friends need it, because they need a public address
 - [Roadmap]: The starting games carry their IGDB ID, cover and link, so IGDB is credited from Phase 1 (PRP-05) and duplicate checks work in Phase 5
 - [Roadmap]: Guidelines, privacy notice and a tested backup come in Phase 2, before real members are invited
 - [Roadmap]: Proposals come before the admin queue, because the queue and the notifications cover both reports and proposals
@@ -199,6 +199,7 @@ Recent decisions affecting current work:
 ### Roadmap Evolution
 
 - Phase 7 added: Public Release (plan 01-12 moved there as 07-01, with REL-01)
+- Phase 7 renumbered to 99 on 2026-12-30: the user is not ready to publish yet. Records of finished phases still say Phase 7 and 07-01; new phases continue with 7
 
 ### Pending Todos
 
@@ -207,9 +208,9 @@ None yet.
 ### Blockers/Concerns
 
 - [Phase 6]: Live Discord delivery is untested, deferred until the user sets up a webhook; waiting notifications are all sent at the first start
-- [Phase 7]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 7
-- [Phase 7]: 07-01-PLAN.md was written before Phase 2 and must take over the README checklist "Settings of the hosted project" (email hook, password-guessing limits); backup and restore must reach the hosted database, and risk T-02-18 is judged again then
-- [Phase 7]: The user must create the Supabase project (region is hard to change later)
+- [Phase 99]: Server or web provider and domain for the public portal are open; test only locally with the local Supabase instance until the user starts Phase 99
+- [Phase 99]: 99-01-PLAN.md was written before Phase 2 and must take over the README checklist "Settings of the hosted project" (email hook, password-guessing limits); backup and restore must reach the hosted database, and risk T-02-18 is judged again then
+- [Phase 99]: The user must create the Supabase project (region is hard to change later)
 - [Phase 5]: The MVP uses standalone video games. Explicit DLC, expansion, compilation, bundle and mod classifications are excluded.
 
 ### Quick Tasks Completed
@@ -229,5 +230,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-30T11:16:00Z
-Stopped at: Phase 6 complete, ready to execute Phase 07
+Stopped at: Phase 6 complete, Phase 99 (public release) deferred by the user
 Resume file: None
